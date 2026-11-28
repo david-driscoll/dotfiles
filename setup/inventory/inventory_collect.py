@@ -537,11 +537,25 @@ def spotlight_attrs(app: Path) -> Json:
 
 def info_plist(app: Path) -> Json:
     """The app bundle's Info.plist, or {} if unreadable."""
+    path = app / "Contents" / "Info.plist"
     try:
-        with open(app / "Contents" / "Info.plist", "rb") as handle:
+        with open(path, "rb") as handle:
             return plistlib.load(handle)
-    except (OSError, plistlib.InvalidFileException, ValueError):
+    except OSError:
         return {}
+    except Exception:  # pylint: disable=broad-except
+        # plistlib's XML parser raises expat errors (not ValueError) on
+        # plists Apple's own parser accepts, e.g. an XML declaration naming
+        # an encoding expat rejects. Let plutil normalise it to plain XML.
+        pass
+    out = run_out(["plutil", "-convert", "xml1", "-o", "-", str(path)])
+    if not out:
+        return {}
+    try:
+        data = plistlib.loads(out.encode("utf-8"))
+    except Exception:  # pylint: disable=broad-except
+        return {}
+    return data if isinstance(data, dict) else {}
 
 
 def activity_time(bundle_id: Optional[str], name: str) -> Optional[float]:
