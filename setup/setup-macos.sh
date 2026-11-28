@@ -182,44 +182,65 @@ install_oh_my_zsh() {
 	log "oh-my-zsh installed to ~/.oh-my-zsh"
 }
 
-# --- ~/.config/mise symlink ---------------------------------------------
+# --- ~/.config/mise config links ------------------------------------------
 #
-# Same logic as install.sh's link_mise_config() — duplicated rather than
-# shared (there's no existing "lib" convention in setup/ to source a
-# function from without inventing one; flagged in the PR as worth
-# factoring into e.g. setup/lib/link-mise-config.sh if a third caller ever
-# shows up). Handles every state this can be in on a real machine: already
-# correct (idempotent no-op), a stale/dangling symlink (relink — this is
-# David's current state today), or a real directory (back it up rather
-# than deleting anything).
+# Same logic as install.sh's link_mise_config(), duplicated rather than
+# shared (setup/ has no lib convention yet).
+#
+# ~/.config/mise is a REAL directory holding per-file symlinks. It must not
+# be a symlink to the checkout: [dotfiles] declares "~/.config/mise/config.toml"
+# and "~/.config/mise/scripts", so through a directory link mise replaces the
+# repo's own files with links to themselves ("Too many levels of symbolic
+# links").
+#
+# Links are spelled via ~/dotfiles so they match the [dotfiles] `source`
+# strings byte for byte and mise treats them as already applied.
 link_mise_config() {
 	local target="$HOME/.config/mise"
-	local source="$REPO_DIR/.config/mise"
+	local source="$HOME/dotfiles/.config/mise"
+
+	[ "$(cd "$HOME/dotfiles" 2>/dev/null && pwd -P)" = "$(cd "$REPO_DIR" && pwd -P)" ] ||
+		die "~/dotfiles must be this checkout ($REPO_DIR): [dotfiles] sources are spelled ~/dotfiles/..."
 
 	[ -d "$source" ] || die "expected $source to exist (this repo's mise config) but it doesn't"
 
 	mkdir -p "$HOME/.config"
 
 	if [ -L "$target" ]; then
-		local current
-		current="$(readlink "$target")"
-		if [ "$current" = "$source" ]; then
-			log "~/.config/mise already links to $source"
-			return 0
-		fi
-		log "~/.config/mise is a symlink to '$current' (stale, dangling, or pointing at a different checkout) — relinking to $source"
+		log "~/.config/mise is a whole-directory symlink to '$(readlink "$target")' (the old layout) — replacing it with a real directory of per-file links"
 		rm -f "$target"
-	elif [ -d "$target" ]; then
-		local backup
-		backup="${target}.bak.$(date +%Y%m%d%H%M%S)"
-		log "~/.config/mise exists as a real directory (not a symlink) — moving it aside to $backup rather than overwriting it"
-		mv "$target" "$backup"
-	elif [ -e "$target" ]; then
+		mkdir -p "$target"
+		# The old layout put the age PRIVATE key inside the checkout
+		# (gitignored). Carry it over so ensure_age_key() doesn't mint a new
+		# key that can't decrypt the existing secrets.
+		if [ -f "$source/age.key" ] && [ ! -L "$source/age.key" ]; then
+			mv "$source/age.key" "$target/age.key"
+			chmod 600 "$target/age.key"
+			log "moved the age key out of the checkout to $target/age.key"
+		fi
+		[ -L "$source/age.txt" ] && rm -f "$source/age.txt"
+	elif [ -e "$target" ] && [ ! -d "$target" ]; then
 		die "~/.config/mise exists and is neither a directory nor a symlink — refusing to touch it, please move it aside manually"
 	fi
+	mkdir -p "$target"
 
-	ln -s "$source" "$target"
-	log "linked ~/.config/mise -> $source"
+	local cfg name link
+	for cfg in "$source/config.toml" "$source/config.macos.toml"; do
+		[ -f "$cfg" ] || continue
+		name="$(basename -- "$cfg")"
+		link="$target/$name"
+		if [ -L "$link" ]; then
+			[ "$(readlink "$link")" = "$cfg" ] && continue
+			rm -f "$link"
+		elif [ -e "$link" ]; then
+			local backup
+			backup="${link}.bak.$(date +%Y%m%d%H%M%S)"
+			log "$link is a real file — moving it aside to $backup rather than overwriting it"
+			mv "$link" "$backup"
+		fi
+		ln -s "$cfg" "$link"
+		log "linked $link -> $cfg"
+	done
 }
 
 # --- age.key for fnox and mise decryption --------------------------------
