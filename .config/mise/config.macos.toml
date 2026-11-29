@@ -86,7 +86,8 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "brew-cask:purge" = "latest"
 "mas:441258766" = "latest" # Magnet
 "mas:1160435653" = "latest" # AutoMounter
-"mas:470158793" = "latest" # Keka
+"brew-cask:macpacker" = "latest" # archive tool (replaces Keka)
+"brew-cask:macusb" = "latest"
 "mas:6444444273" = "latest" # Autostarter
 "mas:446243721" = "latest" # Disk Space Analyzer
 "mas:1569813296" = "latest" # 1Password for Safari
@@ -169,6 +170,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 [bootstrap.hooks]
 post-packages = [
     "brew list --cask netbird-ui >/dev/null 2>&1 || brew install --cask netbirdio/tap/netbird-ui",
+    "bash ~/dotfiles/.config/mise/scripts/install-mactap.sh", # MacTap has no cask
 ]
 pre-user = [
     "mise install powershell",
