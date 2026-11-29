@@ -330,9 +330,9 @@ link gets relinked, and a real directory in the way gets moved aside
 | Table | Scope | Owns |
 | --- | --- | --- |
 | `[tools]` (`config.toml`) | every platform | CLI tools mise/aqua can install directly — pinned versions |
-| `[dotfiles]` (`config.toml` + platform layers) | symlinks/copies from repo → `$HOME`, gated per-platform via the layering above | `.zshrc`, `~/.ssh`, `~/.gitconfig` (seeded once, then machine-owned), `.gitconfig.local` (template, every OS), `starship.toml`, `~/.config/powershell`, macOS-only entries (karabiner, 1Password SSH agent), Linux-only entries (`.wslrc`) |
+| `[dotfiles]` (`config.toml` + platform layers) | symlinks/copies from repo → `$HOME`, gated per-platform via the layering above | `.zshrc`, `~/.ssh`, `~/.gitconfig` (seeded once, then machine-owned), `.gitconfig.local` (template, every OS), `starship.toml`, `~/.config/powershell`, macOS-only entries (karabiner, linearmouse, 1Password SSH agent), Linux-only entries (`.wslrc`) |
 | `[bootstrap.packages]` (`config.macos.toml`) | macOS only | Homebrew **formulae** mise's registry can't provide, Homebrew **casks** (`brew-cask:`, GUI apps) and Mac App Store apps (`mas:`) |
-| `[bootstrap.macos.*]` (`config.macos.toml`) | macOS only | Dock/Finder/keyboard/trackpad `defaults` |
+| `[bootstrap.settings.macos.*]` (`config.macos.toml`) | macOS only | Dock/Finder/keyboard/trackpad `defaults`, Open at Login items, and per-app settings (Alcove, DockDoor, Hidden Bar, LinearMouse) |
 | `[bootstrap.user]` (`config.macos.toml`) | macOS only | `login_shell` for `chsh` |
 
 ### Lockfile and version bumps
@@ -561,8 +561,20 @@ setup/capture-defaults.sh type <domain> <key>   # confirm the true stored type
 ```
 
 Then encode the result in `.config/mise/config.macos.toml`'s
-`[bootstrap.macos.*]` tables. This script never runs `defaults write` or
+`[bootstrap.settings.macos.*]` tables. This script never runs `defaults write` or
 `defaults delete` — it only reads and diffs.
+
+**Capture an app's settings** — for a whole third-party app rather than one
+key, print its plist as a ready-to-paste TOML block (read-only; it drops
+window positions, updater state, licences, tokens and Mac-local ids):
+
+```sh
+setup/capture-app-defaults.py com.ethanbills.DockDoor
+```
+
+Replace that app's `[bootstrap.settings.macos.defaults."<bundle-id>"]` block
+in `config.macos.toml` with the output, and read it before committing: this
+repo is public.
 
 **Roll back the pwsh login shell** (macOS) back to zsh:
 

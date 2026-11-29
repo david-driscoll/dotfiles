@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schema.linearmouse.app/0.10.4",
+  "schemes": [
+    {
+      "buttons": {
+        "universalBackForward": true
+      },
+      "if": {
+        "device": {
+          "category": "mouse",
+          "productID": "0xc52b",
+          "productName": "USB Receiver",
+          "vendorID": "0x46d"
+        }
+      },
+      "scrolling": {
+        "reverse": true
+      }
+    },
+    {
+      "buttons": {
+        "universalBackForward": true
+      },
+      "if": {
+        "device": {
+          "category": "mouse",
+          "productID": "0xb023",
+          "productName": "MX Master 3",
+          "vendorID": "0x46d"
+        }
+      },
+      "scrolling": {
+        "reverse": {
+          "horizontal": false,
+          "vertical": true
+        }
+      }
+    }
+  ]
+}
