@@ -154,7 +154,7 @@ composable layers driven by `mise`, `fnox`, and `SOPS + age`:
 4. **Persona layer (`personas/<name>.yaml`)** — SOPS + age encrypted YAML files
    with strict one-way recipient rules in `.sops.yaml`, managed by PowerShell
    file tasks in `.config/mise/tasks/persona/` (`persona:apply`,
-   `persona:keychain`, `persona:status`, `persona:reset`).
+   `persona:status`, `persona:reset`).
 
 Common persona commands:
 
@@ -162,8 +162,8 @@ Common persona commands:
 # Apply a persona once per machine (also invoked automatically by `mise bootstrap`)
 PERSONA=neo mise bootstrap --yes
 
-# Bootstrap the OS keychain with this machine's age private key
-SOPS_AGE_KEY_FILE=~/.config/fnox/age.txt mise run persona:keychain
+# Re-apply a persona (also stores its age key in the OS keychain)
+PERSONA=neo mise run persona:apply
 
 # Inspect active persona and generated files
 mise run persona:status
