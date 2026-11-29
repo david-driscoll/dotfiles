@@ -2,6 +2,39 @@
 
 lockfile_version = 4
 
+[[tools.azure-functions-core-tools]]
+version = "4.17.0"
+backend = "vfox:jdx/vfox-azure-functions-core-tools"
+specifiers = ["4.17.0"]
+
+[tools.azure-functions-core-tools."platforms.linux-arm64"]
+checksum = "sha256:5cac628fc65beabf8bce9119183bccb0aa5808294f596a9b7cbc839e2e68bfe6"
+url = "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0/Azure.Functions.Cli.linux-arm64.4.17.0.zip"
+
+[tools.azure-functions-core-tools."platforms.linux-arm64-musl"]
+checksum = "sha256:5cac628fc65beabf8bce9119183bccb0aa5808294f596a9b7cbc839e2e68bfe6"
+url = "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0/Azure.Functions.Cli.linux-arm64.4.17.0.zip"
+
+[tools.azure-functions-core-tools."platforms.linux-x64"]
+checksum = "sha256:39a83314502804bcfb70b5a9f280ae9a1afe7fe6a6c33386a05087a2c424ecd3"
+url = "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0/Azure.Functions.Cli.linux-x64.4.17.0.zip"
+
+[tools.azure-functions-core-tools."platforms.linux-x64-musl"]
+checksum = "sha256:39a83314502804bcfb70b5a9f280ae9a1afe7fe6a6c33386a05087a2c424ecd3"
+url = "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0/Azure.Functions.Cli.linux-x64.4.17.0.zip"
+
+[tools.azure-functions-core-tools."platforms.macos-arm64"]
+checksum = "sha256:b5b4aa59baeddeb8b624fe604c0044134da88fcbeea6f13b1ae9109c879b1920"
+url = "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0/Azure.Functions.Cli.osx-arm64.4.17.0.zip"
+
+[tools.azure-functions-core-tools."platforms.macos-x64"]
+checksum = "sha256:bb84cb1eb949b521c27ec7df074875ec662084ef2de4db4516dea21dfc38ec4a"
+url = "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0/Azure.Functions.Cli.osx-x64.4.17.0.zip"
+
+[tools.azure-functions-core-tools."platforms.windows-x64"]
+checksum = "sha256:ef359eabe676d72544d3a729949697266f4fc63a9fd5681093eb09199c9f339b"
+url = "https://github.com/Azure/azure-functions-core-tools/releases/download/4.17.0/Azure.Functions.Cli.win-x64.4.17.0.zip"
+
 [[tools."cargo:forgejo-cli"]]
 version = "0.7.0"
 backend = "cargo:forgejo-cli"
@@ -348,6 +381,18 @@ checksum = "sha256:969e4872b21eeee7c9b4cd312e77027e624528ca7bc9dc2361311b97e34e6
 url = "https://github.com/openbao/openbao/releases/download/v2.7.3/openbao_2.7.3_windows_amd64.zip"
 url_api = "https://api.github.com/repos/openbao/openbao/releases/assets/768934018"
 provenance = "cosign"
+
+[[tools."pipx:b2"]]
+version = "5.0.3"
+backend = "pipx:b2"
+specifiers = ["5.0.3"]
+uv = { path = "locks/mise.macos/pipx-b2/5.0.3", digest = "sha256:13904b82715a86019811667971125a23f04d7cd0f6d1e8ee64c9cecef5d79211" }
+
+[[tools."pipx:jupyterlab"]]
+version = "4.6.6"
+backend = "pipx:jupyterlab"
+specifiers = ["4.6.6"]
+uv = { path = "locks/mise.macos/pipx-jupyterlab/4.6.6", digest = "sha256:8d94f46250ed94aba6f402b19d6dca17cf919cbf77f4a0f802504d46ff73942e" }
 
 [[tools.pulumi]]
 version = "3.278.0"
