@@ -176,6 +176,30 @@ def add_hook_casks(declared: Declared, hooks: Json) -> None:
             declared["brew-cask"].add(token.split("/")[-1])
 
 
+def hook_script_text(command: str, dotfiles: Path) -> str:
+    """The contents of every script file a hook command names."""
+    # Hooks say `bash ~/dotfiles/.config/mise/scripts/x.sh`. Read the copy in
+    # the dotfiles being reported on, which may be a checkout elsewhere.
+    texts = []
+    for token in (t.strip("'\"") for t in command.split()):
+        if not token.startswith(("~", "/")):
+            continue
+        candidates = [Path(token).expanduser()]
+        if token.startswith("~/dotfiles/"):
+            candidates.insert(0, dotfiles / token[len("~/dotfiles/"):])
+        path = next((p for p in candidates if p.is_file()), None)
+        if path:
+            texts.append(path.read_text(errors="replace"))
+    return "\n".join(texts)
+
+
+def add_hook_apps(declared: Declared, hooks: Json, dotfiles: Path) -> None:
+    """Apps a hook installs itself (no cask), named by their /Applications path."""
+    for command in hook_commands(hooks):
+        text = command + "\n" + hook_script_text(command, dotfiles)
+        declared["apps"] |= set(re.findall(r"/Applications/([^/\"'\s$]+\.app)", text))
+
+
 def load_declared(dotfiles: Path) -> Optional[Declared]:
     """Read what the dotfiles' mise config declares, by manager."""
     # Needs tomllib (Python 3.11+); returns None on older Pythons so the
@@ -185,7 +209,8 @@ def load_declared(dotfiles: Path) -> Optional[Declared]:
     except ImportError:
         log("python < 3.11: skipping drift checks (run via `mise run`, which uses mise's python)")
         return None
-    declared: Declared = {"tools": set(), **{m: set() for m in DECLARED_MANAGERS}}
+    # "apps": app bundle names a hook script installs (no package manager).
+    declared: Declared = {"tools": set(), "apps": set(), **{m: set() for m in DECLARED_MANAGERS}}
     for file in config_files(dotfiles):
         with open(file, "rb") as handle:
             cfg = tomllib.load(handle)
@@ -193,4 +218,5 @@ def load_declared(dotfiles: Path) -> Optional[Declared]:
         bootstrap = cfg.get("bootstrap", {})
         add_packages(declared, bootstrap.get("packages", {}))
         add_hook_casks(declared, bootstrap.get("hooks", {}))
+        add_hook_apps(declared, bootstrap.get("hooks", {}), dotfiles)
     return declared
