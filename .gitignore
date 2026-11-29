@@ -51,3 +51,4 @@ age.txt
 .agents/skills/hk-debug
 .agents/skills/hk-configure
 .agents/skills/fnox
+setup/inventory/__pycache__
