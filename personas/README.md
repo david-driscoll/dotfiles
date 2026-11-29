@@ -6,7 +6,7 @@ Per-machine identity and secret-backend definitions stored as SOPS + age encrypt
 
 Machine setup composes four clean layers managed natively by **mise** and **fnox**:
 
-1. **Base layer** — `.config/mise/config.toml` (shared tools, dotfiles, `bootstrap` task) + `.config/mise/tasks/persona/*.ps1` (mise PowerShell file tasks: `persona:apply`, `persona:keychain`, `persona:status`, `persona:reset`) + `.config/fnox/config.toml` (`[audit]`, daemon TTLs, OS keychain provider, `import = ["./config.local.toml"]`).
+1. **Base layer** — `.config/mise/config.toml` (shared tools, dotfiles, `bootstrap` task) + `.config/mise/tasks/persona/*.ps1` (mise PowerShell file tasks: `persona:apply`, `persona:status`, `persona:reset`) + `.config/fnox/config.toml` (`[audit]`, daemon TTLs, OS keychain provider, `import = ["./config.local.toml"]`).
 2. **OS / Workspace layer** — `.config/mise/config.macos.toml`, `config.linux.toml`, `config.coder.toml` (no hardcoded secret manager or `SSH_AUTH_SOCK`).
 3. **Secret-backend layer** — selectable mise (`.config/mise/backends/mise.backend-<backend>.toml`, deployed as a `conf.d` folder at `~/.config/mise/conf.d/backends` and matched natively by Renovate's `**/mise{,.*}.toml` pattern) and fnox (`.config/fnox/backends/<backend>.toml`) layers for:
    - `1password` — 1Password CLI (`op`), 1Password SSH agent socket + `~/.config/1Password/ssh/agent.toml`
@@ -70,7 +70,7 @@ Omitting `PERSONA` runs a clean base bootstrap (ideal for ephemeral Codespaces /
 - `~/.ssh/allowed_signers` — signing public keys paired with email(s)
 - `~/.ssh/authorized_keys` — authorized SSH public keys
 - `~/.ssh/config.persona` — backend `IdentityAgent` (or `AddKeysToAgent yes` for `gopass`/`local`) and per-host `IdentityFile`/`IdentitiesOnly` routing (included at the top of `~/.ssh/config` via mise's managed edit)
-- `~/.config/1Password/ssh/agent.toml` — generated for `1password` personas
+- 1Password SSH agent `agent.toml` — generated for `1password` personas at `~/.config/1Password/ssh/agent.toml` (`$XDG_CONFIG_HOME/1Password/ssh/` when set; `%LOCALAPPDATA%\1Password\config\ssh\` on Windows). 1Password only reads this file and never syncs it, so it is not tracked in this repo; a leftover symlink there is replaced with a real file.
 - `~/.config/fnox/config.local.toml` — imports `./backends/<backend>.toml`, configures `[providers.age]` with OS keychain + fallback identities, backend overrides, and persona fnox providers/secrets
 - `~/.config/mise/conf.d/persona.local.toml` (gitignored) — static `DOTFILES_ACTIVE_PERSONA`, `PERSONA_BACKEND`, OS-appropriate `SSH_AUTH_SOCK` (for `1password`/`bitwarden` only), `PERSONA_WSL_SSH_RELAY = "1"` (on WSL with `1password`/`bitwarden` only), and macOS `[bootstrap.macos.launchd.agents.persona-ssh-agent]`
 - `~/.config/mise/miserc.local.toml` (gitignored) — selects `backend-<backend>` while preserving workspace environments such as `coder`
@@ -79,7 +79,7 @@ Omitting `PERSONA` runs a clean base bootstrap (ideal for ephemeral Codespaces /
 
 Private age keys are **never** generated or stored inside `~/.config/mise` (which is symlinked/junctioned into this repository on macOS and Windows).
 
-During `mise run persona:apply` (or standalone via `mise run persona:keychain`), the age private key is resolved from the first available source:
+During `mise run persona:apply`, the age private key is resolved from the first available source:
 
 1. `SOPS_AGE_KEY` or `FNOX_AGE_KEY` (inline `AGE-SECRET-KEY-1...`)
 2. `SOPS_AGE_KEY_FILE` or `FNOX_AGE_KEY_FILE` (path to key file)
@@ -87,13 +87,19 @@ During `mise run persona:apply` (or standalone via `mise run persona:keychain`),
 4. SOPS default key path (`~/.config/sops/age/keys.txt` on Unix, `%APPDATA%\sops\age\keys.txt` on Windows)
 5. Existing OS keychain entry (`fnox` keychain provider, service `fnox-global`, account `age-key`)
 6. External vault lookup when `PERSONA_KEY_PROVIDER` (`1password` | `bitwarden` | `gopass`) and `PERSONA_KEY_REF` are set
+7. The persona file's own plaintext `secret_backend` + `secret_key` (see `.sops.yaml`; `PERSONA_OP_VAULT` defaults to `Development`, `PERSONA_BW_CLIENT` to `bw`)
+8. Interactive prompt (terminal only): choose 1Password, Bitwarden, gopass, or paste the key, then answer that provider's questions (vault/item/field, client/item/field, or mount/path). On success it prints the `PERSONA_KEY_*` env vars that skip the prompt next time. Set `PERSONA_NONINTERACTIVE=1` to disable prompting (it is also off under `CI` or when stdin is not a terminal).
 
-Once resolved, the key is stored into the OS keychain via `fnox` (macOS Keychain, Windows Credential Manager, or Linux Secret Service) so subsequent runs and `fnox` commands unlock without keeping a plaintext key file on disk. On headless machines without a Secret Service, bootstrap warns and falls back cleanly to file-based identity.
+Every source is tried in order, and only a key whose public key is an actual SOPS recipient of the persona file is used, so an unrelated key in an earlier source does not block the rest.
+
+Once resolved and verified, the key is stored into the OS keychain via `fnox` (macOS Keychain, Windows Credential Manager, or Linux Secret Service) so subsequent runs and `fnox` commands unlock without keeping a plaintext key file on disk. On headless machines without a Secret Service, bootstrap warns and falls back cleanly to file-based identity.
+
+On macOS the keychain entry is protected with Touch ID when fnox's signed `Fnox.app` helper is installed (in `/Applications`, `~/Applications`, or beside `fnox`). Touch ID items live under the `<service>.touch-id` keychain service. Set `PERSONA_KEYCHAIN_TOUCH_ID=1` / `0` to force it on / off.
 
 ```sh
-# Bootstrap OS keychain explicitly from a key file or vault
-SOPS_AGE_KEY_FILE=/path/to/age.txt mise run persona:keychain
-PERSONA_KEY_PROVIDER=1password PERSONA_OP_VAULT=Development PERSONA_KEY_REF=age.key/credential mise run persona:keychain
+# Store the key in the OS keychain from a key file or vault (re-applies the persona)
+SOPS_AGE_KEY_FILE=/path/to/age.txt PERSONA=neo mise run persona:apply
+PERSONA_KEY_PROVIDER=1password PERSONA_OP_VAULT=Development PERSONA_KEY_REF=age.key/credential PERSONA=neo mise run persona:apply
 ```
 
 ## Editing, adding, and re-encrypting personas with SOPS

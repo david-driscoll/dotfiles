@@ -9,14 +9,19 @@
 
 persona: trinity
 secret_backend: 1password # one of: 1password | bitwarden | gopass | local
+# Where secret_backend holds this persona's age private key (fnox reference:
+# 1Password "item/field", Bitwarden "item" or "item/field", gopass "path").
+# persona, secret_backend and secret_key stay plaintext (see .sops.yaml) so
+# persona:apply can fetch the key before decrypting the rest.
+secret_key: age.key/credential
+secret_key: '' # e.g., age.key/credential
 
 age:
   # Public age recipient(s) owned by this persona (never put private keys here).
   # .sops.yaml enforces that only these keys + the neo admin key may decrypt/edit.
   public_keys:
     - age1replacewithpersonaagepublickey000000000000000000000000000000
-  # Optional initial key recovery source for `mise run persona:keychain` / bootstrap
-  # when no local key file, env var, or OS keychain entry exists yet.
+  # Legacy key recovery source (encrypted); prefer the plaintext secret_key above.
   key_source:
     provider: op # op | bitwarden | gopass | file
     value: age.key/credential
