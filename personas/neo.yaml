@@ -1,59 +1,56 @@
-persona: ENC[AES256_GCM,data:Z/P1,iv:ucZBus52WFpVtPflE+uslcrmfePwz91/MJ0lcdk0oJo=,tag:rVCaWieROBRegKyM3dbhoQ==,type:str]
-secret_backend: ENC[AES256_GCM,data:seRosbxwzwkG,iv:iNYDVLyDD76utHkF0wo4bt2UHJhrYd57N6H1RBquG3M=,tag:iykkITaEfQ5nP5CnCG++hg==,type:str]
+persona: neo
+secret_backend: 1password
+secret_key: age.key/credential
 age:
     public_keys:
-        - ENC[AES256_GCM,data:S+zBaBLLYPP9TcVmXifh6Dsvk3vcxMOeNDDXFEShKjN6km9STQF53RvHazGRYRznlSxNLpBDMrsihI78c5E=,iv:cTg7IeGACgD8AxpHWvBvbkeegJ8EElsZ8syYODS4BQw=,tag:QHSnVn9lL/AK0LcJUBcvWg==,type:str]
+        - ENC[AES256_GCM,data:ySKmYTQdeH3K0zCpaJKSKeSpyArQdh9iQveZF/KzvtWz4PAszHsHkdDigBwQNNzxWJyvku18IyGs+dCkUPY=,iv:I8x6+acX6gFSRvkijufBhkOX6cJGA61HHgfhK1E0Y+k=,tag:r6+CHE+fuVfdDjNwToMHhQ==,type:str]
     key_source:
-        provider: ENC[AES256_GCM,data:CIU=,iv:0zfu0XER5hya49dFgR4KzbYeOrNXYw2ufEa9mUZ3WzI=,tag:KszD8r+8rcDt96A9rLWZqg==,type:str]
-        value: ENC[AES256_GCM,data:j9W0cJz8eJGrHSFHQZa2eJR+,iv:qVdomvgrel35HrybaeJIJgbu7jgqO7axN5T+6YzSxGE=,tag:yKWdS/9Vu99bRVwQA/lx+g==,type:str]
+        provider: ENC[AES256_GCM,data:Jv8=,iv:36hbnAh2nez2Xm9PR1AOrpbLrFwky7ZThhQvpWGUCP4=,tag:h4O7j+ehwKCX9Pfy+WKe4A==,type:str]
+        value: ENC[AES256_GCM,data:D5MVC+O/FvWOFCsjluXpWoM2,iv:saGi1ujC+yrveCVHhk31qPeEfRRWE6329CXJokF/Ok0=,tag:3YscdDpCpllr7UcqVDfTGQ==,type:str]
 git:
-    name: ENC[AES256_GCM,data:+FWpSzBfyBesMbPYHAs=,iv:UYXzGrZjoyuxvOICRtgVTMgj1cYQEHIo8E/cLAFyr+Q=,tag:tpYhqIX/3HKx0VXNzwY6VA==,type:str]
-    email: ENC[AES256_GCM,data:eASIGzTp9zK6j52AB2DXgGW8CYmpvBiZ,iv:EoP46NsC5jkmKevZvr29ceCaouto7eT09wn2wM6tlRw=,tag:mbcoJpHWVao1Pe6LPZ3HRA==,type:str]
-    signing_key: ENC[AES256_GCM,data:9aDBoVuYubrmxaOq/2/5YOy2U6ZFW+R7s5B+7Lvynv9Pj/rF7nNeTDScyyuNhf8+5SzVit92/Ev9LUC1Vw8lihG4jJZ9t9ScDBlRgLwXqpc=,iv:WcW1dZAi6E24njYGHxuEPfrse/a9BV1dWiSSAUc4bks=,tag:13x01L4nE6GgECiFOrNVyA==,type:str]
+    name: ENC[AES256_GCM,data:Z6c6/XkZR9kqyR1VIng=,iv:RigGZ4n4YIOPat9t2NK7/eSmCWRUJ+i1pnV4fR71ba4=,tag:Aeq28UQv5n68Bjg1uG0ZvA==,type:str]
+    email: ENC[AES256_GCM,data:ngrXocqO5tqq0+e3ioZt4mOOobmZ85eo,iv:JVL7pEaNhJPE1KhfNqqdZqgVir26XWg8mmhpllupPjA=,tag:o9XsAoTsF+RRn54pMImAgg==,type:str]
+    signing_key: ENC[AES256_GCM,data:+7S0y9DvryU8Fdcf1SMzBCPQ68qcfZ2gqfOUsg+5HF/hggVIxYp5V0czUggNkzQToeN2jd67QyCTZcsiS7iCIkk+zKYzrm0AvDE2fhr7UWI=,iv:SA0f46fs4W7dHAxHsI5j9aCpE4E6XvdWGaH8ZkAfkF0=,tag:rNW0kk/vvkMiyK/6dKDVlQ==,type:str]
     extra:
         github:
-            user: ENC[AES256_GCM,data:vxyweXICirYVFxazBHc=,iv:/ewJj/XAio30yZ4eKOJ9L6rScF0rPHXPB1MRW+d7+cg=,tag:LObMhGbS+7ax+XfupLLBpQ==,type:str]
+            user: ENC[AES256_GCM,data:msrmDT+uzH2pgxgvYMs=,iv:wxi7mR1wovKq6pq+MFbf7cJnVWRFFyg7hcHVKymjXr8=,tag:oby1NkF7Erc2EFE2nggFXA==,type:str]
 ssh:
     keys:
-        - name: ENC[AES256_GCM,data:bxsD/Crpmw==,iv:wxXLv11yLb+5JuQ0ICiNpztQkBSPHmviiIJvGYVF2qY=,tag:kmQ0kwLWTldfmWo4L6MAPg==,type:str]
-          public_key: ENC[AES256_GCM,data:8vXqDBhKeh8qbas3SoASqkjPWabK1ECy5S2iOLJCMIBYN/cha77nXi0KKSL1xoMuulT8J8ci80blzSkOXYMWoJWLSzUPAS1ZGWMK5LnAZ98=,iv:E6+8EuUtvAPlFcXayrkJdWweUYnBr39NO8A9rgF6g6s=,tag:l+EY2aIkr/pSJBE8YsNHpQ==,type:str]
-          signing: ENC[AES256_GCM,data:DlHJAg==,iv:9PABL/EdMjyq/Xb0FX8v8sKjlvr9H/Qnxt20oTL/ydM=,tag:ogNpblFysQAQIObdP04rNg==,type:bool]
-          authorized: ENC[AES256_GCM,data:+LLmOA==,iv:vAxvzpX4bcUxaA/o12YMbaaIYZqvWY0fWaY+GZ4Pyxs=,tag:SMOBcR9EX5C+uELlSIFMYQ==,type:bool]
-        - name: ENC[AES256_GCM,data:IU59UginF2ohCw==,iv:7qt8JQmJg9J0xZJrM+mTwEg9OS3QbCCBCAP/NUZgrM0=,tag:ohZKrHyk5DkzEn6TP8nYug==,type:str]
-          public_key: ENC[AES256_GCM,data:sF4qa9gu3BzjXdpoCk7FKIIvaEfUevqKxKMEaO115QQCP0VGn6zVoJ10enwEBMwKOTkziOGmIAPbhnGpjTQkqNGW+Gv3TIJ6KQ3uwj2V3l48Uk74AogF26GsYfvV0L1RQ0yrHQlNqLoh4AH6DbSeK/2HP3LmuIcptgKSNMyduATwgdHCz2ZtXe+8CJo5tANoHTHuG6iVZtx47Yf5WvNobVBh43DUytXbHldyqN5NY/iwospG/TlVCS5NLJsGcOo3YgKdywbMc7cDWtAftp9EXNuW1qBNQfJMkn1LYZdkT9rovFtxTaIWMZSHh71vI0v5PKnk5YX9B2O9uz0xU73xrNLdXzlnGWpN3xvvdYqB6TkkUaJ/aXLdgZPSwMXAVLdmTDTFkspzoSM957d5lK6M2+n7t5KvyTeANIyS520LdDh69XF21zuwsGDYPPWS5ywYK0A1+zkC8e1iquweQEc8qpYjokeZDXJm7SIEQNCbdU8MgkRiPZ/2R3Z5DKr3TXO2OH0JgwQSZexDS2//hWPOYn9zaGI3GrwXvb1PUph8Pm7tcasxLWU=,iv:NHw/c07KBwzW5Mce7FrdnO2xsHyBO/bd0dGeZ0hIvZU=,tag:CGvFVP2edlLzSQnNBmXQZQ==,type:str]
-          signing: ENC[AES256_GCM,data:C3m8WU4=,iv:Q1CM7/4Fpe5rJKy1U5LZTlNAslVzTvxKOJzcoeBLHm0=,tag:oW6PEwQZu2sxP63unVINOg==,type:bool]
-          authorized: ENC[AES256_GCM,data:kPVC2Q==,iv:mCKTRWONAYHbzUoTvAFQBWGlvIXgIY3Q1PxXB3yaWQw=,tag:xPNbkDE2ZCxcibLacKnMwg==,type:bool]
+        - name: ENC[AES256_GCM,data:eQm2KZZagA==,iv:FkD9J01pGh/zXemk/ZXyUmH10+Yas/2CW0J1rcNp+Ys=,tag:PsUs1b9Yv9LZ8bgEaCGniw==,type:str]
+          public_key: ENC[AES256_GCM,data:W43DRWnuVPQZR4z02ci17U09qBcYKmbJ8qOLCjJ8URD8kZlEsE+XFUksubSj45jPJgPF+In0hssx8X3e1KMQElbCdSBh1BzgMX9u3ccXqpY=,iv:C1tGrKmK3jrQEubRdgc/yNkx6263LqP7wmI5CUKGbgg=,tag:8AtLqCHDFRSFv6B33M40fQ==,type:str]
+          signing: ENC[AES256_GCM,data:Sn96Xg==,iv:5pyYsgnVg1Nr1XvVV3Fm9YV1DgOicz7PL18BiYK1bqA=,tag:Nx7p9HlFa5ZIgoQ/u7uztw==,type:bool]
+          authorized: ENC[AES256_GCM,data:MwAIlg==,iv:ZIPTAdDlhqVN1zlTqdjNZG9TK4jifTvxeldR8rxgZ8Y=,tag:zjF93kp3NF9J4Kf8fLrFoA==,type:bool]
 backend:
-    vault: ENC[AES256_GCM,data:Lg80umHZvVqXafo=,iv:lh/dt59rHWTnFP07jKYkYFPuUrJkJn+JBQ+xu1Ravws=,tag:LlonJPgw87zXKcybJg+Ljw==,type:str]
+    vault: ENC[AES256_GCM,data:zfhMWLTJ7GK5NgA=,iv:h4hJ+Qwafoz3VuMURSSXacftb/SM+jiVBPVSeTlEZNQ=,tag:VNSwDbK4dD9XO0Ntx2IRQw==,type:str]
     ssh_agent_vaults:
-        - ENC[AES256_GCM,data:7NvZUJmTsd+oYhs=,iv:oxI7IaffpJuOK96uvtWe3p6JRblB8Df7+0amL2YNV5I=,tag:c5l3bNnjJksCV51HWowpdg==,type:str]
+        - ENC[AES256_GCM,data:nkEGc9yTiHZRClc=,iv:3yd0GfBR+Ke/gQukT046a+f848tKbtDrciNhgPW41jg=,tag:kW9e2ZTGDL2fGKeRGVlvKA==,type:str]
 fnox:
-    default_provider: ENC[AES256_GCM,data:YYVX,iv:OBW0DRPBrVzBIneQ/SUafuHFqWetYRjVxFO2wNdqFz4=,tag:+vwgJNtGo0d6uBW0nnWn8A==,type:str]
+    default_provider: ENC[AES256_GCM,data:PWpC,iv:0n7YBMnG7wk3RVh8r9g1eYIvRYvUGAhut5yrkwxmgxg=,tag:b7Xo0ObuDRoY8lwDvvnaPg==,type:str]
     providers:
         openbao-equestria:
-            type: ENC[AES256_GCM,data:Yu6yFbc=,iv:xwoF41RDzG0qzKrvzebVfigblPEjVrSi3gpRf0vF5ys=,tag:hePuGU68QoaYc2vAyecwDA==,type:str]
-            address: ENC[AES256_GCM,data:liWzcLYxmekP+VSB/X3xdMrQ/9mWdLSNz+HN/aoPBdP9114=,iv:JqdGzRwCLzqq2S5MhjTls5rVffYGC9xZp6XQhWSSsAQ=,tag:h78WyWgyHRUfM74WcWe5VA==,type:str]
-            credential_command: ENC[AES256_GCM,data:s9oUrCybNPac0kTbhLkTlTDQYyp0naUv2ACvmRoFz9y5IA==,iv:GcQf/6XFLy6rsRDBZalHxhjhbuOj6yzghxwTZZPR2/I=,tag:XpyOFXqqBNCk4X6mNb/f5g==,type:str]
+            type: ENC[AES256_GCM,data:gJ1f2Pw=,iv:ciYaF+Uox4DXM1YFr01c59pXLWPLhVvkWtxeeZQZZeU=,tag:MVoRG+tHgPYAGne1GkfamQ==,type:str]
+            address: ENC[AES256_GCM,data:GzpgazgwEQynntrIli2yOHQ2Lm9XC2DowiCUrnW9FPhDO/U=,iv:aTpQ6wms/1W/odkSLnZJReJanz7B8DavNN/fWZ+9OJg=,tag:leIBrwutGgzBoAwFl09xUg==,type:str]
+            credential_command: ENC[AES256_GCM,data:zXT2nd1qAAci8qQtztDyYfPMVcJVCTdxR9Vx3Oa6xIGy3w==,iv:9memMhUN7dbeap1yAsooCFUqM71Hd/VYSSpnEtscugk=,tag:fXAGEMgwo+KBEfCsJmX8mg==,type:str]
     secrets:
         GITHUB_TOKEN:
-            provider: ENC[AES256_GCM,data:XNM=,iv:bnrq4D+8cj0MUE7pozylVC26yhiOHM/AX1rGhy8flKg=,tag:tBAoK0iShZARLTdBAcBgRg==,type:str]
-            value: ENC[AES256_GCM,data:sqYqTJ/wwPCGCRiNTAH8ji5JAKick8g+dqtdrrI8gJBQkg==,iv:IuLvycARhuajGe71QOn1OaH1K0X8QHCSgAGRh4umal4=,tag:l1lWL9s5xrrkjYN0dLQp0w==,type:str]
+            provider: ENC[AES256_GCM,data:P5o=,iv:cDWLwTXQiMsNiAS4sihsIi+LNZSRwj4RfiQJDjcXHs0=,tag:oqdHfJAyANPbwJQZYyPPGA==,type:str]
+            value: ENC[AES256_GCM,data:IJumDdUSB9LraTT2HFC1plHS6LgtjaG5+jjY3yaaWVOpCA==,iv:Hi868ADQJqRy3vwbgcGwhfgrON/IGEMB4wTaRwsYK8s=,tag:vJjRvnE1m8G4s3S15PSKRg==,type:str]
         SOPS_AGE_KEY_FILE:
-            provider: ENC[AES256_GCM,data:Pwc=,iv:gbfO4S0HOmEsvIZwWUSnWwLQMBPpKVR5LSwNQ/3zsxE=,tag:5lIW4lCIHhKzuLPRDvs56Q==,type:str]
-            value: ENC[AES256_GCM,data:prvn29NZOg3nCYucTySXVnMU,iv:MVLkjyZzzCo+2hHthqEJgKk6iv65g20dMsZmFnkf/Rs=,tag:Wm0y+vxt9dGYIIf5OWlQEA==,type:str]
-            as_file: ENC[AES256_GCM,data:wcLGhQ==,iv:OgIGaEBiZrDO0x0lPgAHo+3QvPQct0F5VTezAhQC2Ok=,tag:JFFh6o1560hGIRFl+BUkOw==,type:bool]
+            provider: ENC[AES256_GCM,data:kSc=,iv:3PLI9iJalFdX3AafVe+ur0TBkbJtjDAmnyHguMCWlQI=,tag:gPFEtlD0TkySB8eWM+m6Iw==,type:str]
+            value: ENC[AES256_GCM,data:fGFLxaQCdKZh9KYfhdIkzFfU,iv:qm8d5JGgG/Cp3yuJrSvyzWHKsOI5UveN/gj52w8q7hU=,tag:e9Ot1wrABajZIniUmCpeDQ==,type:str]
+            as_file: ENC[AES256_GCM,data:EiTj4A==,iv:fdWegV8SZ3q9NNE5BQQg8+o2zKCOiNV19i+78B7lX08=,tag:011+Xd4KfqJIgaRPm+qyug==,type:bool]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA5K3hkZWlTNkZsdGFzUVZD
-            TlJrV2tLR244SE1MTyswQXk1U2FtVjZ0V2tJCkMzUDNmb1BxWnhlTTlQT1pUUE1D
-            MmEzOGlRak4zV3V2MXJJMW1CTlNaRzAKLS0tIDROOWx5ZUtoTmRMVkdtcU54MUdF
-            UDlYQThFWjJUYWp6dTcyQ2VDZmlEcmcKfOte9sbtFSEjFpmKzafS9MWU5oOA+OxN
-            ixPcJAABSqE6G+qRKU1WqTHEfYnJfSTg8IT9vfR47MaBRfHzDoVASg==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrQnkxUmQzbnlPNUY5amdx
+            V0pXbjloL253dnhMdWozZy9LTVdxUWZhQTJBCmgyZ1FlZHd3YzNhSFpDTkxSV1BV
+            NzdPUVZEU0YveDgvK3BQdUNPQTUxSVUKLS0tIFM4TCtEcGh6Z2NCVDd3anNPRzlO
+            SWhVZ09iNHBWeUVoMkpWV25MMTdRdlkKR157jPPv8mxowzXFUpnUs4G9ehIFrx72
+            GtIyrG+qo+yt9EzAXgRx/8ViWU6T3axTTAgcNUy6oZPHSakEMA7TNA==
             -----END AGE ENCRYPTED FILE-----
           recipient: age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
-    lastmodified: "2026-11-25T20:11:49Z"
-    mac: ENC[AES256_GCM,data:DvtLV2Yad+Y78H/2PrVzHmHaWRGw6twW7N0hvDNMclALCJz0d4Ih0M1CTFVFwaI74C1j9TbMWgX/jBS97WuXsYZB7RC4ugfqyDUcojVI8N+T3eSeQPWHKu+/wOzlljl/vu/PQKNIKx/r67I6XiKtVHYoSuAJ6ZE+cvj2FWbyKvY=,iv:H1TupkYsS0N4MWR9nNLFNwGHg1ju2XQUKq7NDFb7sU8=,tag:dg4E2ZNH5YKVwDch9POwiw==,type:str]
-    unencrypted_suffix: _unencrypted
+    lastmodified: "2026-11-29T17:45:49Z"
+    mac: ENC[AES256_GCM,data:HmgRZFvUe+PvZAQPiTBzUB/awCzfXyjASWNILEAdwz4wXTT4hQ26K9yP5bAlzp4dUzBbiKlQTOePDezyT5DKiw9lq8HVPAZDTd5kB6S1W0I8dbl1lQ51pDJ38LqRK1OBRJMAeR620xfnTUtiw7T78punrapF5ObAUK25cISLPUw=,iv:1c9PoQWbXg1jPZpmuqzW9Fp/bsEjsJCbPeRpjNDFivE=,tag:uBe7V2UlNtXJITX5a4HyFQ==,type:str]
+    unencrypted_regex: ^(persona|secret_backend|secret_key)$
     version: 3.13.3

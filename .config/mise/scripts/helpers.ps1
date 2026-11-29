@@ -1,0 +1,434 @@
+# Shared helpers for mise PowerShell tasks (persona:*).
+# Dot-source from a task:  . (Join-Path $PSScriptRoot '../../scripts/helpers.ps1')
+
+function ConvertTo-TomlString {
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Value)
+    $escaped = $Value.Replace('\', '\\').Replace('"', '\"').Replace("`r", '\r').Replace("`n", '\n')
+    return "`"$escaped`""
+}
+
+function ConvertTo-TomlValue {
+    param($Value)
+    if ($Value -is [bool]) {
+        return $(if ($Value) { 'true' } else { 'false' })
+    }
+    if ($Value -is [int] -or $Value -is [long] -or $Value -is [double]) {
+        return "$Value"
+    }
+    if ($Value -is [System.Collections.IEnumerable] -and -not ($Value -is [string])) {
+        $items = foreach ($item in $Value) { ConvertTo-TomlValue -Value $item }
+        return '[' + ($items -join ', ') + ']'
+    }
+    return ConvertTo-TomlString -Value ([string]$Value)
+}
+
+function Get-AgeSecretFromText {
+    param([string]$Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
+    foreach ($line in ($Text -split "`r?`n")) {
+        $trimmed = $line.Trim()
+        if ($trimmed -match '^AGE-SECRET-KEY-1[A-Z0-9]+$') {
+            return $trimmed
+        }
+    }
+    return $null
+}
+
+function Get-AgeSecretsFromText {
+    param([string]$Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return @() }
+    return @($Text -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^AGE-SECRET-KEY-1[A-Z0-9]+$' })
+}
+
+function Get-AgePublicKey {
+    param([Parameter(Mandatory)][string]$SecretKey)
+    $pub = $SecretKey | & age-keygen -y 2>$null
+    if ($LASTEXITCODE -ne 0) { return $null }
+    return ([string]($pub | Select-Object -First 1)).Trim()
+}
+
+# Run fnox against a throwaway config without loading the user's global
+# ~/.config/fnox/config.toml. Before persona:apply has written
+# config.local.toml, the global config references `default_provider = "age"`
+# with no [providers.age], so any fnox call that loads it fails.
+function Invoke-FnoxIsolated {
+    $isolatedDir = Join-Path ([IO.Path]::GetTempPath()) ("fnox-isolated-{0}" -f [Guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path $isolatedDir -Force | Out-Null
+    $prevConfigDir = $env:FNOX_CONFIG_DIR
+    # Call the fnox executable, never the `fnox` function that `fnox activate
+    # pwsh` defines in profiles: that wrapper cannot take pipeline input, so
+    # `$key | fnox set ...` fails under a profile-loading pwsh (e.g. mise tasks).
+    $fnoxExe = Get-Command fnox -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $fnoxExe) { throw 'fnox executable not found on PATH.' }
+    try {
+        $env:FNOX_CONFIG_DIR = $isolatedDir
+        $input | & $fnoxExe.Source @args
+    } finally {
+        if ($null -ne $prevConfigDir) { $env:FNOX_CONFIG_DIR = $prevConfigDir } else { Remove-Item Env:\FNOX_CONFIG_DIR -ErrorAction SilentlyContinue }
+        Remove-Item -LiteralPath $isolatedDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# Return the first candidate secret key whose public key is in -Recipients.
+# Non-matching keys are recorded in -Rejected as "<source>: <public key>".
+function Select-MatchingAgeKey {
+    param(
+        [string[]]$Candidates,
+        [Parameter(Mandatory)][string]$Source,
+        [Parameter(Mandatory)][string[]]$Recipients,
+        [System.Collections.Generic.List[string]]$Rejected
+    )
+    foreach ($candidate in $Candidates) {
+        if ([string]::IsNullOrWhiteSpace($candidate)) { continue }
+        $pub = Get-AgePublicKey -SecretKey $candidate
+        if ($pub -and $Recipients -contains $pub) {
+            return $candidate
+        }
+        if ($null -ne $Rejected) {
+            $Rejected.Add("${Source}: $(if ($pub) { $pub } else { '<unparseable key>' })")
+        }
+    }
+    return $null
+}
+
+# ---------------------------------------------------------------------------
+# External vault lookup + interactive key-source prompts
+# ---------------------------------------------------------------------------
+
+# True when we can ask the user questions: stdin is a terminal, not CI, and
+# PERSONA_NONINTERACTIVE is not set (PERSONA_INTERACTIVE=1 forces prompts on). mise only connects stdin to tasks that
+# run with `raw` (see `#MISE raw=true` in the persona tasks).
+function Test-PersonaInteractive {
+    if ($env:PERSONA_NONINTERACTIVE -eq '1') { return $false }
+    if ($env:PERSONA_INTERACTIVE -eq '1') { return $true }
+    if ($env:CI) { return $false }
+    try { return -not [Console]::IsInputRedirected } catch { return $false }
+}
+
+function Read-PersonaValue {
+    param([Parameter(Mandatory)][string]$Prompt, [string]$Default)
+    $suffix = if ($Default) { " [$Default]" } else { '' }
+    $answer = Read-Host "$Prompt$suffix"
+    if ([string]::IsNullOrWhiteSpace($answer)) { return $Default }
+    return $answer.Trim()
+}
+
+# Normalised description of where to fetch the age key from. Built from the
+# PERSONA_KEY_* env vars or from Read-PersonaKeySource.
+function New-PersonaKeySource {
+    param(
+        [Parameter(Mandatory)][string]$Provider,
+        [string]$Ref,
+        [string]$OpVault,
+        [string]$BwClient,
+        [string]$GopassMount
+    )
+    $prov = $Provider.Trim().ToLowerInvariant()
+    if ($prov -eq 'op') { $prov = '1password' }
+    if ($prov -notin @('1password', 'bitwarden', 'gopass')) {
+        throw "Unsupported PERSONA_KEY_PROVIDER '$Provider' (expected 1password, op, bitwarden, or gopass)."
+    }
+    return [pscustomobject]@{
+        Provider    = $prov
+        Ref         = if ($Ref) { $Ref.Trim() } else { '' }
+        OpVault     = $OpVault
+        BwClient    = if ($BwClient) { $BwClient } else { 'bw' }
+        GopassMount = $GopassMount
+    }
+}
+
+function Get-PersonaKeySourceFromEnv {
+    if (-not $env:PERSONA_KEY_PROVIDER -or -not $env:PERSONA_KEY_REF) { return $null }
+    return New-PersonaKeySource -Provider $env:PERSONA_KEY_PROVIDER -Ref $env:PERSONA_KEY_REF `
+        -OpVault $env:PERSONA_OP_VAULT -BwClient $env:PERSONA_BW_CLIENT -GopassMount $env:PERSONA_GOPASS_MOUNT
+}
+
+# Env var lines that reproduce a key source non-interactively next time.
+function Format-PersonaKeySourceEnv {
+    param([Parameter(Mandatory)]$Source)
+    $parts = [System.Collections.Generic.List[string]]::new()
+    $parts.Add("PERSONA_KEY_PROVIDER=$($Source.Provider)")
+    if ($Source.Provider -eq '1password' -and $Source.OpVault) { $parts.Add("PERSONA_OP_VAULT='$($Source.OpVault)'") }
+    if ($Source.Provider -eq 'bitwarden' -and $Source.BwClient -ne 'bw') { $parts.Add("PERSONA_BW_CLIENT=$($Source.BwClient)") }
+    if ($Source.Provider -eq 'gopass' -and $Source.GopassMount) { $parts.Add("PERSONA_GOPASS_MOUNT='$($Source.GopassMount)'") }
+    $parts.Add("PERSONA_KEY_REF='$($Source.Ref)'")
+    return ($parts -join ' ')
+}
+
+# Read the keys .sops.yaml leaves in plaintext (persona, secret_backend,
+# secret_key) without decrypting. Returns
+# [pscustomobject]@{ Persona; Backend; Source } where Source is a key source
+# for 1password/bitwarden/gopass backends with a secret_key, else $null.
+function Get-PersonaPlaintextHeader {
+    param([Parameter(Mandatory)][string]$PersonaFile)
+    $json = & yq -o=json '{"persona": .persona, "secret_backend": .secret_backend, "secret_key": .secret_key}' $PersonaFile 2>$null
+    if ($LASTEXITCODE -ne 0) { return [pscustomobject]@{ Persona = $null; Backend = $null; Source = $null } }
+    $raw = $json | ConvertFrom-Json
+    $clean = {
+        param($v)
+        $text = if ($null -eq $v) { '' } else { ([string]$v).Trim() }
+        # Older files encrypt these keys; treat ENC[...] as absent.
+        if ($text -eq '' -or $text.StartsWith('ENC[')) { return $null }
+        return $text
+    }
+    $persona = & $clean $raw.persona
+    $backend = & $clean $raw.secret_backend
+    $secretKey = & $clean $raw.secret_key
+
+    $source = $null
+    if ($backend -and $secretKey -and $backend.ToLowerInvariant() -in @('1password', 'op', 'bitwarden', 'gopass')) {
+        $source = New-PersonaKeySource -Provider $backend -Ref $secretKey `
+            -OpVault $(if ($env:PERSONA_OP_VAULT) { $env:PERSONA_OP_VAULT } else { 'Development' }) `
+            -BwClient $env:PERSONA_BW_CLIENT -GopassMount $env:PERSONA_GOPASS_MOUNT
+    }
+    return [pscustomobject]@{ Persona = $persona; Backend = $backend; Source = $source }
+}
+
+# Ask which secret manager holds the age key, then the fields that manager
+# needs. Returns a key source, a [pscustomobject]@{ Provider = 'paste'; Key = ... },
+# or $null if the user chose to skip.
+function Read-PersonaKeySource {
+    param([string]$Reason = 'decrypt the persona', $Suggested)
+
+    # Defaults come from -Suggested (e.g. the persona's plaintext header).
+    $sugProvider = if ($Suggested) { $Suggested.Provider } else { '' }
+    $sugRef = if ($Suggested) { $Suggested.Ref } else { '' }
+    $sugItem = ''; $sugField = ''
+    if ($sugRef -match '^([^/]+)/(.+)$') { $sugItem = $Matches[1]; $sugField = $Matches[2] } elseif ($sugRef) { $sugItem = $sugRef }
+    $defaultChoice = switch ($sugProvider) { 'bitwarden' { '2' } 'gopass' { '3' } default { '1' } }
+
+    Write-Host ''
+    Write-Host "No usable age private key was found to $Reason."
+    Write-Host 'Where is the key stored?'
+    Write-Host '  1) 1Password'
+    Write-Host '  2) Bitwarden'
+    Write-Host '  3) gopass'
+    Write-Host '  4) Paste the AGE-SECRET-KEY-1... value'
+    Write-Host '  5) Skip'
+    $choice = Read-PersonaValue -Prompt 'Choice' -Default $defaultChoice
+
+    switch ($choice.ToLowerInvariant()) {
+        { $_ -in '1', '1password', 'op' } {
+            if (-not (Get-Command op -ErrorAction SilentlyContinue)) {
+                Write-Warning "The 1Password CLI ('op') is not on PATH; the lookup will fail until it is installed."
+            }
+            $vault = Read-PersonaValue -Prompt '1Password vault' -Default $(if ($Suggested -and $Suggested.OpVault) { $Suggested.OpVault } elseif ($env:PERSONA_OP_VAULT) { $env:PERSONA_OP_VAULT } else { 'Development' })
+            $item = Read-PersonaValue -Prompt '1Password item name' -Default $(if ($sugProvider -eq '1password' -and $sugItem) { $sugItem } else { 'age.key' })
+            $field = Read-PersonaValue -Prompt 'Field holding the key' -Default $(if ($sugProvider -eq '1password' -and $sugField) { $sugField } else { 'credential' })
+            return New-PersonaKeySource -Provider '1password' -OpVault $vault -Ref "$item/$field"
+        }
+        { $_ -in '2', 'bitwarden', 'bw' } {
+            $client = Read-PersonaValue -Prompt 'Bitwarden client (bw or rbw)' -Default $(if ($env:PERSONA_BW_CLIENT) { $env:PERSONA_BW_CLIENT } else { 'bw' })
+            if (-not (Get-Command $client -ErrorAction SilentlyContinue)) {
+                Write-Warning "'$client' is not on PATH; the lookup will fail until it is installed."
+            } elseif ($client -eq 'bw' -and -not $env:BW_SESSION) {
+                Write-Warning "BW_SESSION is not set. If the vault is locked, run 'bw unlock' and export BW_SESSION first."
+            }
+            $item = Read-PersonaValue -Prompt 'Bitwarden item name' -Default $(if ($sugProvider -eq 'bitwarden' -and $sugItem) { $sugItem } else { 'age.key' })
+            $field = Read-PersonaValue -Prompt 'Field (blank = password; e.g. notes or a custom field)' -Default $(if ($sugProvider -eq 'bitwarden') { $sugField } else { '' })
+            $ref = if ($field) { "$item/$field" } else { $item }
+            return New-PersonaKeySource -Provider 'bitwarden' -BwClient $client -Ref $ref
+        }
+        { $_ -in '3', 'gopass' } {
+            if (-not (Get-Command gopass -ErrorAction SilentlyContinue)) {
+                Write-Warning "'gopass' is not on PATH; the lookup will fail until it is installed."
+            }
+            $mount = Read-PersonaValue -Prompt 'gopass mount (blank = root store)' -Default $env:PERSONA_GOPASS_MOUNT
+            $path = Read-PersonaValue -Prompt 'gopass entry path' -Default $(if ($sugProvider -eq 'gopass' -and $sugRef) { $sugRef } else { 'age/key' })
+            return New-PersonaKeySource -Provider 'gopass' -GopassMount $mount -Ref $path
+        }
+        { $_ -in '4', 'paste' } {
+            $secure = Read-Host 'Paste AGE-SECRET-KEY-1... (input hidden)' -AsSecureString
+            $plain = [System.Net.NetworkCredential]::new('', $secure).Password
+            return [pscustomobject]@{ Provider = 'paste'; Key = $plain }
+        }
+        default { return $null }
+    }
+}
+
+# Fetch candidate age secret keys from a vault through fnox. Returns
+# [pscustomobject]@{ Keys = string[]; Error = string|null; Label = string }.
+# Interactive lookups let the vault CLI prompt (e.g. 1Password unlock).
+function Get-AgeKeysFromVault {
+    param([Parameter(Mandatory)]$Source, [switch]$Interactive)
+
+    $label = "$($Source.Provider):$($Source.Ref)"
+    if ([string]::IsNullOrWhiteSpace($Source.Ref)) {
+        return [pscustomobject]@{ Keys = @(); Error = 'empty reference'; Label = $label }
+    }
+    $providerLines = switch ($Source.Provider) {
+        '1password' {
+            'type = "1password"'
+            if ($Source.OpVault) { "vault = $(ConvertTo-TomlString -Value $Source.OpVault)" }
+        }
+        'bitwarden' {
+            'type = "bitwarden"'
+            "backend = $(ConvertTo-TomlString -Value $Source.BwClient)"
+        }
+        'gopass' {
+            'type = "gopass"'
+            if ($Source.GopassMount) { "mount = $(ConvertTo-TomlString -Value $Source.GopassMount)" }
+        }
+    }
+    $tmpCfg = Join-Path ([IO.Path]::GetTempPath()) ("fnox-vault-read-{0}.toml" -f [Guid]::NewGuid().ToString('N'))
+    try {
+        @(
+            'if_missing = "error"'
+            '[providers.v]'
+            $providerLines
+            '[secrets]'
+            "AGE_IDENTITY = { provider = `"v`", value = $(ConvertTo-TomlString -Value $Source.Ref) }"
+        ) -join "`n" | Set-Content -LiteralPath $tmpCfg -Encoding utf8NoBOM
+
+        $fnoxArgs = @('--no-daemon')
+        if (-not $Interactive) { $fnoxArgs += '--non-interactive' }
+        $fnoxArgs += @('-c', $tmpCfg, 'get', 'AGE_IDENTITY')
+        $out = Invoke-FnoxIsolated @fnoxArgs 2>&1
+        $code = $LASTEXITCODE
+        $text = ($out | ForEach-Object { "$_" }) -join "`n"
+        $keys = Get-AgeSecretsFromText -Text $text
+        if ($code -ne 0 -or $keys.Count -eq 0) {
+            $msg = if ($code -ne 0) { ($text -replace 'AGE-SECRET-KEY-1[A-Z0-9]+', '<redacted>').Trim() } else { 'value is not an AGE-SECRET-KEY-1... key' }
+            return [pscustomobject]@{ Keys = @(); Error = $msg; Label = $label }
+        }
+        return [pscustomobject]@{ Keys = $keys; Error = $null; Label = $label }
+    } finally {
+        Remove-Item -LiteralPath $tmpCfg -Force -ErrorAction SilentlyContinue
+    }
+}
+
+# Prompt until a key passes -Accept (a scriptblock taking the candidate keys and
+# a source label, returning the chosen key or $null), or the user skips.
+function Read-AgeKeyInteractively {
+    param(
+        [Parameter(Mandatory)][scriptblock]$Accept,
+        [string]$Reason = 'decrypt the persona',
+        [string]$LogPrefix = '[persona]',
+        $Suggested
+    )
+    while ($true) {
+        $source = Read-PersonaKeySource -Reason $Reason -Suggested $Suggested
+        if (-not $source) { return $null }
+
+        if ($source.Provider -eq 'paste') {
+            $key = & $Accept (Get-AgeSecretsFromText -Text $source.Key) 'prompt:paste'
+            if ($key) { return $key }
+            Write-Warning "$LogPrefix The pasted value is not a usable key here."
+            continue
+        }
+
+        $result = Get-AgeKeysFromVault -Source $source -Interactive
+        if ($result.Error) {
+            Write-Warning "$LogPrefix Lookup of $($result.Label) failed: $($result.Error)"
+            continue
+        }
+        $key = & $Accept $result.Keys "vault:$($result.Label)"
+        if ($key) {
+            Write-Host "$LogPrefix Found the key. To skip this prompt next time, set:"
+            Write-Host "    $(Format-PersonaKeySourceEnv -Source $source)"
+            return $key
+        }
+        Write-Warning "$LogPrefix $($result.Label) holds a key, but it is not usable here."
+    }
+}
+
+# ---------------------------------------------------------------------------
+# OS keychain (fnox keychain provider) + macOS Touch ID
+# ---------------------------------------------------------------------------
+
+# fnox's Touch ID support needs the signed Fnox.app helper in /Applications,
+# ~/Applications, or beside the fnox binary; without it every protected read
+# fails with a missing-entitlement error. Returns the helper path or $null.
+function Find-FnoxTouchIdHelper {
+    $candidates = [System.Collections.Generic.List[string]]::new()
+    $candidates.Add('/Applications/Fnox.app')
+    $candidates.Add((Join-Path $HOME 'Applications/Fnox.app'))
+    $fnoxPaths = [System.Collections.Generic.List[string]]::new()
+    if (Get-Command mise -ErrorAction SilentlyContinue) {
+        $miseFnox = & mise which fnox 2>$null
+        if ($LASTEXITCODE -eq 0 -and $miseFnox) { $fnoxPaths.Add(([string]$miseFnox).Trim()) }
+    }
+    $cmd = Get-Command fnox -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { $fnoxPaths.Add($cmd.Source) }
+    foreach ($p in $fnoxPaths) {
+        $candidates.Add((Join-Path (Split-Path -Parent $p) 'Fnox.app'))
+        $item = Get-Item -LiteralPath $p -ErrorAction SilentlyContinue
+        if ($item -and $item.ResolvedTarget -and $item.ResolvedTarget -ne $p) {
+            $candidates.Add((Join-Path (Split-Path -Parent $item.ResolvedTarget) 'Fnox.app'))
+        }
+    }
+    foreach ($c in ($candidates | Select-Object -Unique)) {
+        if (Test-Path -LiteralPath $c) { return $c }
+    }
+    return $null
+}
+
+# Whether the keychain provider should use Touch ID. macOS only.
+# PERSONA_KEYCHAIN_TOUCH_ID: '1' forces on, '0' forces off, unset = on when
+# the Fnox.app helper is installed.
+function Test-FnoxTouchIdEnabled {
+    param([string]$Platform = $(if ($IsMacOS) { 'macos' } else { 'other' }))
+    if ($Platform -ne 'macos') { return $false }
+    switch ($env:PERSONA_KEYCHAIN_TOUCH_ID) {
+        '0' { return $false }
+        '1' { return $true }
+    }
+    return [bool](Find-FnoxTouchIdHelper)
+}
+
+# TOML for a fnox keychain provider block.
+function Get-KeychainProviderToml {
+    param(
+        [string]$Name = 'keychain',
+        [Parameter(Mandatory)][string]$Service,
+        [bool]$TouchId
+    )
+    $lines = @(
+        "[providers.$Name]"
+        'type = "keychain"'
+        "service = $(ConvertTo-TomlString -Value $Service)"
+    )
+    if ($TouchId) { $lines += 'touch_id = true' }
+    return ($lines -join "`n")
+}
+
+# ---------------------------------------------------------------------------
+# Generated files
+# ---------------------------------------------------------------------------
+
+# Write a generated file as a real file. If the target is a symlink (even a
+# dangling one, e.g. a leftover link into the dotfiles repo), remove the link
+# first so the content never lands in the link's target.
+function Write-GeneratedFile {
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Content
+    )
+    $existing = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+    if ($existing -and $existing.LinkType) {
+        Remove-Item -LiteralPath $Path -Force
+    }
+    $parent = Split-Path -Parent $Path
+    if ($parent) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
+    Set-Content -LiteralPath $Path -Value $Content -Encoding utf8NoBOM -NoNewline
+}
+
+# Where the 1Password SSH agent reads agent.toml
+# (https://www.1password.dev/ssh/agent/config/):
+#   Windows      %LOCALAPPDATA%\1Password\config\ssh\agent.toml
+#   macOS/Linux  $XDG_CONFIG_HOME/1Password/ssh/agent.toml if XDG_CONFIG_HOME
+#                is set, else ~/.config/1Password/ssh/agent.toml
+# With a synthetic PERSONA_HOME the same layout is used under that home.
+function Get-OnePasswordAgentConfigPath {
+    param(
+        [Parameter(Mandatory)][string]$Platform,
+        [Parameter(Mandatory)][string]$HomeDir,
+        [bool]$IsSyntheticHome
+    )
+    if ($Platform -eq 'windows') {
+        $localAppData = if (-not $IsSyntheticHome -and $env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { Join-Path $HomeDir 'AppData/Local' }
+        return (Join-Path $localAppData '1Password/config/ssh/agent.toml')
+    }
+    $configHome = if (-not $IsSyntheticHome -and $env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HomeDir '.config' }
+    return (Join-Path $configHome '1Password/ssh/agent.toml')
+}
