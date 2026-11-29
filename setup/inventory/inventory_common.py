@@ -82,6 +82,8 @@ def app_install_ref(app: Json) -> str:
     """How to declare an app in mise, or how it was installed."""
     if app["source"] == "cask":
         return f"`brew-cask:{app['cask']}`"
+    if app.get("ios"):
+        return "App Store (iPhone/iPad)"
     if app["source"] == "mas" and app.get("mas_id"):
         return f"`mas:{app['mas_id']}`"
     return app["source"]

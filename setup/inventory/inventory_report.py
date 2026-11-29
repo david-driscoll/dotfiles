@@ -304,6 +304,10 @@ def undeclared_formula_rows(ctx: ReportContext, declared: Declared) -> List[List
     return rows
 
 
+IOS_APPS_NOTE = ("`mas` only sees the Mac App Store, so these can't be declared as `mas:` packages. "
+                 "Reinstall them from App Store > your account > iPhone & iPad Apps.\n")
+
+
 def undeclared_cask_rows(ctx: ReportContext, declared: Declared) -> List[List[str]]:
     """Rows for installed casks nothing in the config declares."""
     return [[f"`{c['full_token']}`", ", ".join(c["apps"]) or "—"]
@@ -313,7 +317,14 @@ def undeclared_cask_rows(ctx: ReportContext, declared: Declared) -> List[List[st
 
 def undeclared_mas_rows(ctx: ReportContext, declared: Declared) -> List[List[str]]:
     """Rows for App Store apps nothing in the config declares."""
-    return [[m["name"], f"`mas:{m['id']}`"] for m in ctx.snap.get("mas", []) if m["id"] not in declared["mas"]]
+    return [[m["name"], f"`mas:{m['id']}`"] for m in ctx.snap.get("mas", [])
+            if not m.get("ios") and m["id"] not in declared["mas"]]
+
+
+def ios_app_rows(ctx: ReportContext) -> List[List[str]]:
+    """Rows for iPhone/iPad apps installed from the App Store."""
+    return [[m["name"], m["id"], m.get("version") or "—"]
+            for m in sorted(ctx.snap.get("mas", []), key=lambda m: m["name"].lower()) if m.get("ios")]
 
 
 def manual_app_rows(ctx: ReportContext) -> List[List[str]]:
@@ -334,6 +345,9 @@ def section_drift_installed(ctx: ReportContext, declared: Declared) -> List[str]
         md_table(["Formula", "Also a mise tool?", "Description"], undeclared_formula_rows(ctx, declared)),
         "### Casks\n", md_table(["Cask", "Apps"], casks),
         "### Mac App Store\n", md_table(["App", "ID"], mas),
+        "### iPhone & iPad apps from the App Store\n",
+        IOS_APPS_NOTE,
+        md_table(["App", "App Store ID", "Version"], ios_app_rows(ctx)),
         "### Apps installed manually (no package manager)\n",
         "Check `brew search --cask <name>`; many of these have a cask, which makes them reproducible.\n",
         md_table(["App", "Bundle ID", "Last used"], manual),
