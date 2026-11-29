@@ -14,7 +14,7 @@
 #   5. `capture-defaults.sh type <domain> <key>` confirms the true stored
 #      type (bool/int/float/string) before encoding it in
 #      .config/mise/config.macos.toml — a bool stored as `1` vs `true`
-#      matters for correct `[bootstrap.macos.defaults]` encoding.
+#      matters for correct `[bootstrap.settings.macos.defaults]` encoding.
 #
 # Domains covered (fixed list — see #70): com.apple.dock, com.apple.finder,
 # NSGlobalDomain, com.apple.AppleMultitouchTrackpad,

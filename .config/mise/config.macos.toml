@@ -189,26 +189,235 @@ pre-user = [
     "mise install powershell",
 ]
 
-[bootstrap.macos.dock]
+## macOS settings. `mise bootstrap macos defaults status` shows drift and
+## `... apply` writes it (also part of a plain `mise bootstrap`). mise only
+## ever writes the keys listed; it never deletes one, and it doesn't restart
+## apps, so quit an app before applying its block or it may write its old
+## in-memory values back. These use the [bootstrap.settings.macos.*]
+## spelling: the older [bootstrap.macos.dock|finder|...] names are
+## deprecated (warnings from mise 2027.5, ignored from 2028.5).
+[bootstrap.settings.macos.dock]
 autohide = false
 orientation = "bottom"
 tilesize = 68
 magnification = true
 largesize = 98
 
-[bootstrap.macos.finder]
+[bootstrap.settings.macos.finder]
 show_all_files = true
 preferred_view_style = "list"
 
-[bootstrap.macos.keyboard]
+[bootstrap.settings.macos.keyboard]
 fn_state = true
 
-[bootstrap.macos.trackpad]
+[bootstrap.settings.macos.trackpad]
 tap_to_click = false
 three_finger_drag = false
 
-[bootstrap.macos.defaults]
+## Open at Login (System Settings > General > Login Items). Additive: mise
+## adds these and leaves anything else in the list alone. Every app here must
+## be installed by [bootstrap.packages] above, because mise refuses a login
+## item whose app is missing (Signal and NetBird stay out for that reason:
+## Signal isn't declared, NetBird registers its own helper). The apps'
+## own "launch at login" switches are left out of the defaults below so
+## the two don't fight. Apps that should start *hidden* (Slack, Teams,
+## Discord, ...) are Autostarter's job, and Autostarter starts itself
+## through its own helper, so it isn't listed either.
+[bootstrap.settings.macos.login_items]
+apps = [
+    "/Applications/Hidden Bar.app",
+    "/Applications/Alcove.app",
+    "/Applications/LinearMouse.app",
+    "/Applications/Magnet.app",
+    "/Applications/DockDoor.app",
+    "/Applications/BetterDisplay.app",
+    "/Applications/AutoMounter.app",
+]
+
+[bootstrap.settings.macos.defaults]
 "NSGlobalDomain" = { AppleShowAllExtensions = true }
+
+## Per-app settings, captured from CheeseSandwich with
+## `setup/capture-app-defaults.py <bundle-id>`, which leaves out window and
+## menu-bar positions, updater state, licences, tokens, launch-at-login and
+## Mac-local ids. The daily agent below refreshes these blocks; to do it now,
+## run `setup/capture-app-defaults.py --write`. Hidden Bar is sandboxed:
+## its live file is under ~/Library/Containers, so launch it once on a new
+## Mac before applying.
+##
+## Not here, on purpose:
+## - Karabiner-Elements, LinearMouse: JSON config files, see [dotfiles].
+## - Magnet: has its own iCloud sync (Settings > General > Sync). Its
+##   shortcuts are binary blobs mise can't write anyway.
+## - BetterDisplay: almost all of its plist is per-monitor state; use its
+##   own Settings > Application > Export/Import for the few app settings.
+## - AutoMounter: servers and shares are binary blobs holding hostnames and
+##   usernames (passwords sit in the keychain). Set it up by hand.
+## - Autostarter: its list lives in a per-Mac ByHost plist inside its group
+##   container (with the Mac's serial number), out of mise's reach.
+## - Stats: not launched on CheeseSandwich yet, so nothing to capture.
+[bootstrap.settings.macos.defaults."com.henrikruscon.Alcove"]
+allowCalendarWidgetWhenLocked = true
+allowWeatherWidgetWhenLocked = true
+automaticMusicApp = true
+brightnessProgressStyle = "stylized"
+brightnessSpeed = "smooth"
+controlChoice = "copyLink"
+defaultTransportType = "drive"
+disableActivityDuringEvents = true
+disableAlbumArtFlip = false
+disableWaveform = false
+enableBrightness = true
+enableCalendar = true
+enableVolume = true
+expandNotchOnHover = true
+forceEnableActivity = false
+forceSimulatedNotch = false
+hideFromScreenCapture = false
+hideLabel = false
+hideSongTitleExtras = false
+hideVolumeLabel = false
+hideWhileInFullscreen = false
+hideWhileInMissionControl = true
+hideWhileSourceIsActive = false
+hoverDuration = 0.1
+idleActivity = "nowPlaying"
+idleDuration = 10.0
+lowBatteryThreshold = 20.0
+mostRecentActivity = true
+musicApp = "system"
+naturalMovement = true
+notifyWhenTimeToLeave = true
+nowPlayingStyle = "clear"
+playSoundOnLowConnectBattery = true
+playSoundOnSleepFocus = false
+progressStyle = "gradient"
+showBrightnessPercentage = false
+showOnScreenSaver = true
+showVolumeControl = true
+showVolumePercentage = false
+showWeatherOnEmptyDay = true
+songTitleBadge = "explicit"
+timeToLeaveBuffer = 15.0
+useCalendarColor = true
+useClearArtwork = false
+volumeOutputDevice = "device"
+volumeProgressStyle = "stylized"
+volumeSpeed = "smooth"
+warnOnLowConnectBattery = true
+
+[bootstrap.settings.macos.defaults."com.ethanbills.DockDoor"]
+aeroShakeAction = "none"
+allowDynamicImageSizing = true
+appAppearanceMode = "system"
+bufferFromDock = -25.0
+cmdTabControlPosition = "topTrailing"
+cmdTabDisableDockStyleTitles = true
+cmdTabDisableDockStyleTrafficLights = true
+cmdTabEnabledTrafficLightButtons = ["toggleFullScreen", "quit", "close"]
+cmdTabShowAppName = false
+cmdTabShowWindowTitle = true
+cmdTabUseEmbeddedDockPreviewElements = true
+cmdTabUseMonochromeTrafficLights = false
+cmdTabWindowTitleVisibility = "whenHoveringPreview"
+compactModeHideTrafficLights = false
+compactModeItemSize = 2
+compactModeTitleFormat = "appNameAndTitle"
+disableDockStyleTitles = true
+disableDockStyleTrafficLights = true
+disableImagePreview = false
+enableCmdTabEnhancements = true
+enableDockScrollGesture = true
+enabledTrafficLightButtons = ["quit", "close", "toggleFullScreen"]
+enableLivePreview = true
+enableLivePreviewForWindowSwitcher = true
+enableShiftWindowSwitcherPlacement = false
+enableTitleMarquee = true
+enableWindowSwitcher = true
+enableWindowSwitcherSearch = false
+focusSearchOnWindowSwitcherOpen = true
+globalPaddingMultiplier = 0.5
+hideHoverContainerBackground = false
+hidePreviewCardBackground = false
+hideWidgetContainerBackground = false
+instantWindowSwitcher = true
+keepPreviewOnAppTerminate = false
+lockAspectRatio = true
+openDelay = 0.2
+preventDockHide = true
+preventSwitcherHide = false
+previewHeight = 156.25
+previewWidth = 250.0
+reopenSettingsAfterRestart = false
+requireShiftTabToGoBack = true
+showActiveWindowBorder = true
+showAnimations = false
+showAppIconOnly = false
+showAppName = false
+showWindowlessAppsInDockPreview = false
+showWindowsFromCurrentMonitorOnly = false
+showWindowsFromCurrentSpaceOnly = false
+showWindowsFromCurrentSpaceOnlyInSwitcher = false
+showWindowTitle = true
+switcherDisableDockStyleTrafficLights = true
+switcherEnabledTrafficLightButtons = ["quit", "close", "toggleFullScreen"]
+switcherIgnoreScreenLimit = false
+switcherMaxRows = 8
+switcherShowWindowTitle = true
+switcherTrafficLightButtonsVisibility = "dimmedOnPreviewHover"
+switcherUseMonochromeTrafficLights = false
+switcherWindowTitleVisibility = "whenHoveringPreview"
+uniformCardRadius = true
+useClassicWindowOrdering = true
+useEmbeddedDockPreviewElements = true
+useMonochromeTrafficLights = false
+windowPreviewSortOrder = "recentlyUsed"
+windowSwitcherAnchorToTop = false
+windowSwitcherCompactThreshold = 0
+windowSwitcherHorizontalOffsetPercent = -55.914909638554214
+windowSwitcherPlacementStrategy = "screenWithMouse"
+windowSwitcherScrollDirection = "vertical"
+windowSwitcherSortOrder = "recentlyUsed"
+windowSwitcherVerticalOffsetPercent = -17.184989959839356
+windowTitleVisibility = "alwaysVisible"
+
+[bootstrap.settings.macos.defaults."com.dwarvesv.minimalbar"]
+alwaysHiddenSectionEnabled = true
+areSeparatorsHidden = true
+isAutoHide = true
+isShowPreferences = false
+numberOfSecondForAutoHide = 30.0
+useFullStatusBarOnExpandEnabled = true
+
+[bootstrap.settings.macos.defaults."com.lujjjh.LinearMouse"]
+menuBarVisibilityMode = "\"always\""
+showInMenuBar = true
+
+## Daily capture of the per-app blocks above (dev.mise.capture-app-defaults).
+## Once a day it runs `setup/capture-app-defaults.py --write`, which rewrites
+## only those blocks from this Mac's current app settings. It never commits:
+## a change shows a notification and waits in `git diff` in ~/dotfiles for
+## you to review (the repo is public) and commit. A day missed while the Mac
+## was asleep runs at the next wake. Log: ~/Library/Logs/capture-app-defaults.log.
+##
+## Both Macs run it. If you change a setting on one Mac and the other hasn't
+## pulled and applied it yet, the other Mac's run proposes the old value
+## back: discard that hunk (`git restore -p`) rather than committing it.
+## launchd gives agents no shell PATH, but the script needs only
+## /usr/bin/python3 and osascript. macOS won't let a launchd agent read
+## another app's sandbox container, so Hidden Bar's block is skipped (and
+## logged) by the agent: refresh it by running the script from Terminal.
+## A block is never emptied, whatever the script can or can't read.
+## Turn it off: delete this table, then `mise bootstrap services remove
+## capture-app-defaults`.
+[bootstrap.macos.launchd.agents.capture-app-defaults]
+program = "~/dotfiles/setup/capture-app-defaults.py"
+args = ["--write"]
+start_calendar_interval = [{ hour = 12, minute = 17 }]
+process_type = "Background"
+nice = 10
+stdout_path = "~/Library/Logs/capture-app-defaults.log"
+stderr_path = "~/Library/Logs/capture-app-defaults.log"
 
 ## [bootstrap.user] — pwsh as login shell (#71, part of epic #61; moved here
 ## from config.macos-arm64.toml, which held only this, in 2026-11).
@@ -239,6 +448,10 @@ login_shell = "{{env.HOME}}/.local/share/mise/installs/powershell/latest/pwsh"
 
 [dotfiles]
 "~/.config/karabiner/karabiner.json" = { source = "~/dotfiles/karabiner/karabiner.json" }
+# LinearMouse rewrites this file in place when you change a setting in its UI,
+# so edits land in the repo. Devices match on vendor/product id only: the
+# MX Master serial number is left out of the committed copy.
+"~/.config/linearmouse/linearmouse.json" = { source = "~/dotfiles/linearmouse/linearmouse.json" }
 
 ## mac:* tasks — inventory and drift between this Mac, the other Mac, and the
 ## config above. All read-only. Snapshots list installed software, so they go
