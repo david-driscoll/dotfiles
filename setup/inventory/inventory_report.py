@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Dict, List, Optional, Set, Tuple
 
 from inventory_common import (
@@ -40,13 +41,24 @@ DUPLICATES_NOTE = (
     "Homebrew copy is usually dead weight — but check nothing launched outside your shell "
     "(GUI apps, launchd jobs) relies on the `/opt/homebrew/bin` copy first.\n"
 )
+ADOPT_NOTE = (
+    "The dotfiles declare these casks, but the app on disk was installed by hand, so Homebrew "
+    "doesn't manage it and refuses to install the cask over it (`mise bootstrap` stops there). "
+    "`brew install --cask --adopt` hands the existing app to Homebrew without reinstalling it. "
+    "If adopting fails because the versions differ, move the app to the Trash and install the cask.\n"
+)
+COPIES_NOTE = (
+    "The same app (by name or bundle ID) is on disk more than once. A `.localized` folder is "
+    "usually a copy an installer left behind; JetBrains Toolbox keeps old IDE versions for "
+    "rollback. Keep one.\n"
+)
 GHOST_NOTE = (
     "The app was deleted by hand, so Homebrew's record is stale (and a declared one would be "
     "reinstalled on the next `mise bootstrap`).\n"
 )
 CLEANUP_NOTE = (
     "Only the mechanical cases: Homebrew copies of tools mise already provides, stale cask "
-    "records, and old mise tool versions. Everything else above is a judgement call.\n"
+    "records, declared casks to adopt, and old mise tool versions. Everything else above is a judgement call.\n"
 )
 DRIFT_NOTE = (
     "Not reproduced on a new machine. Either declare it (`mise bootstrap packages use -g …` / "
@@ -95,10 +107,57 @@ class ReportContext:
         """True when a formula links a command a mise tool also provides."""
         return bool(set(formula["bins"]) & set(self.mise_bins))
 
+    def unmanaged_declared(self) -> List[Tuple[Json, str]]:
+        """(app, cask ref) for hand-installed apps a declared, uninstalled cask covers."""
+        if self.declared is None:
+            return []
+        installed = {c["token"] for c in self.brew.get("casks", [])}
+        by_key: Dict[str, str] = {}
+        for ref in sorted(self.declared["brew-cask-ref"]):
+            token = ref.split("/")[-1]
+            if token not in installed:
+                for key in cask_name_keys(token):
+                    by_key.setdefault(key, ref)
+        found: List[Tuple[Json, str]] = []
+        seen: Set[str] = set()
+        for app in sorted(self.snap["apps"], key=lambda a: (a["name"].lower(), a["path"])):
+            ref = by_key.get(norm(app["name"]))
+            if app["source"] == "manual" and ref and ref not in seen:
+                seen.add(ref)
+                found.append((app, ref))
+        return found
+
     def ghost_casks(self) -> List[Json]:
         """Casks with app artifacts whose apps are no longer on disk."""
         present = {a["cask"] for a in self.snap["apps"] if a.get("cask")}
         return [c for c in self.brew.get("casks", []) if c["apps"] and c["token"] not in present]
+
+
+def norm(value: str) -> str:
+    """Lower-case a name and drop everything but letters and digits."""
+    return re.sub(r"[^a-z0-9]", "", value.lower())
+
+
+def cask_name_keys(token: str) -> Set[str]:
+    """Normalised app names a cask token may stand for: `tailscale-app` -> Tailscale,
+    `docker-desktop` -> Docker, `visual-studio-code@insiders` -> Visual Studio Code - Insiders."""
+    return {norm(token), norm(re.sub(r"-(app|desktop)$", "", token))}
+
+
+def duplicate_copies(apps: List[Json]) -> List[List[Json]]:
+    """Groups of non-Apple apps that share a name or a bundle ID."""
+    groups: Dict[str, List[Json]] = {}
+    for app in apps:
+        if app["source"] == "apple" or app.get("ios"):
+            continue
+        for key in {"name:" + app["name"].lower(), "id:" + (app.get("bundle_id") or "")} - {"id:"}:
+            groups.setdefault(key, []).append(app)
+    unique: Dict[Tuple[str, ...], List[Json]] = {}
+    for group in groups.values():
+        paths = tuple(sorted(a["path"] for a in group))
+        if len(paths) > 1:
+            unique.setdefault(paths, sorted(group, key=lambda a: a["path"]))
+    return sorted(unique.values(), key=lambda g: g[0]["name"].lower())
 
 
 # --------------------------------------------------------------------------
@@ -185,6 +244,28 @@ def section_duplicates(ctx: ReportContext) -> List[str]:
     ]
 
 
+def section_unmanaged_declared(ctx: ReportContext) -> List[str]:
+    """Declared casks whose app is on disk but was installed by hand."""
+    rows = [[a["name"], f"`brew-cask:{ref}`", a.get("version") or "—"] for a, ref in ctx.unmanaged_declared()]
+    if not rows:
+        return []
+    return [
+        "## Declared casks installed by hand: adopt them\n",
+        ADOPT_NOTE,
+        md_table(["App", "Declared as", "Version on disk"], rows),
+    ]
+
+
+def section_duplicate_copies(ctx: ReportContext) -> List[str]:
+    """Apps that are on disk more than once (only when there are any)."""
+    rows = [[a["name"], a["path"].replace(str(HOME), "~"), app_install_ref(a), a.get("version") or "—", a["size_mb"]]
+            for group in duplicate_copies(ctx.snap["apps"]) for a in group]
+    if not rows:
+        return []
+    return ["## Apps installed more than once\n", COPIES_NOTE,
+            md_table(["App", "Path", "Installed via", "Version", "Size MB"], rows)]
+
+
 def section_ghost_casks(ctx: ReportContext) -> List[str]:
     """Casks Homebrew still lists although the app was deleted."""
     rows = [[f"`{c['full_token']}`", ", ".join(c["apps"])] for c in ctx.ghost_casks()]
@@ -204,6 +285,9 @@ def cleanup_commands(ctx: ReportContext) -> List[str]:
         commands.append("brew uninstall " + " ".join(duplicates))
     if ghosts:
         commands.append("brew uninstall --cask " + " ".join(ghosts))
+    adopt = sorted(ref for _, ref in ctx.unmanaged_declared())
+    if adopt:
+        commands.append("brew install --cask --adopt " + " ".join(adopt))
     if ctx.mise.get("prunable"):
         commands.append("mise prune")
     return commands
@@ -328,9 +412,11 @@ def ios_app_rows(ctx: ReportContext) -> List[List[str]]:
 
 
 def manual_app_rows(ctx: ReportContext) -> List[List[str]]:
-    """Rows for apps no package manager installed."""
+    """Rows for apps no package manager installed (adoptable ones have their own section)."""
+    adoptable = {norm(a["name"]) for a, _ in ctx.unmanaged_declared()}
     return [[a["name"], a["bundle_id"] or "—", fmt_date(a["last_used"])]
-            for a in sorted(ctx.snap["apps"], key=lambda a: a["name"].lower()) if a["source"] == "manual"]
+            for a in sorted(ctx.snap["apps"], key=lambda a: a["name"].lower())
+            if a["source"] == "manual" and norm(a["name"]) not in adoptable]
 
 
 def section_drift_installed(ctx: ReportContext, declared: Declared) -> List[str]:
@@ -359,7 +445,8 @@ def section_drift_declared(ctx: ReportContext, declared: Declared) -> List[str]:
     casks = {c["token"] for c in ctx.brew.get("casks", [])}
     mas = {m["id"] for m in ctx.snap.get("mas", [])}
     formulae = {f["name"] for f in ctx.brew.get("formulae", [])}
-    rows = [[f"`brew-cask:{c}`"] for c in sorted(declared["brew-cask"] - casks)]
+    adoptable = {ref.split("/")[-1] for _, ref in ctx.unmanaged_declared()}
+    rows = [[f"`brew-cask:{c}`"] for c in sorted(declared["brew-cask"] - casks - adoptable)]
     rows += [[f"`mas:{m}`"] for m in sorted(declared["mas"] - mas)]
     rows += [[f"`brew:{b}`"] for b in sorted(declared["brew"] - formulae)]
     return ["## Drift: declared in dotfiles but not installed\n", md_table(["Package"], rows)]
@@ -410,7 +497,8 @@ def section_housekeeping(ctx: ReportContext) -> List[str]:
 
 SECTIONS = (
     section_header, section_summary, section_removal_candidates, section_intel_only,
-    section_apps_in_use, section_duplicates, section_ghost_casks, section_cleanup,
+    section_apps_in_use, section_duplicates, section_unmanaged_declared, section_duplicate_copies,
+    section_ghost_casks, section_cleanup,
     section_unused_formulae, section_unused_tools, section_cli_usage, section_drift,
     section_other_managers, section_startup, section_housekeeping,
 )

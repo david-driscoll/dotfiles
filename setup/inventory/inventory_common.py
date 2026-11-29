@@ -154,11 +154,19 @@ def config_files(dotfiles: Path) -> List[Path]:
     return [f for f in files if f.is_file()]
 
 
+def add_cask(declared: Declared, ref: str) -> None:
+    """Record a cask by token, and its full `owner/tap/token` ref for commands."""
+    declared["brew-cask"].add(ref.split("/")[-1])
+    declared["brew-cask-ref"].add(ref)
+
+
 def add_packages(declared: Declared, packages: Json) -> None:
     """Record `manager:package` keys from [bootstrap.packages]."""
     for key in packages:
         manager, _, package = key.partition(":")
-        if manager in declared:
+        if manager == "brew-cask":
+            add_cask(declared, package)
+        elif manager in declared:
             declared[manager].add(package.split("/")[-1])
 
 
@@ -173,7 +181,7 @@ def add_hook_casks(declared: Declared, hooks: Json) -> None:
     """Casks mise can't evaluate are installed by `brew install --cask` hooks."""
     for command in hook_commands(hooks):
         for token in re.findall(r"brew install --cask\s+(\S+)", command):
-            declared["brew-cask"].add(token.split("/")[-1])
+            add_cask(declared, token)
 
 
 def load_declared(dotfiles: Path) -> Optional[Declared]:
@@ -185,7 +193,7 @@ def load_declared(dotfiles: Path) -> Optional[Declared]:
     except ImportError:
         log("python < 3.11: skipping drift checks (run via `mise run`, which uses mise's python)")
         return None
-    declared: Declared = {"tools": set(), **{m: set() for m in DECLARED_MANAGERS}}
+    declared: Declared = {"tools": set(), "brew-cask-ref": set(), **{m: set() for m in DECLARED_MANAGERS}}
     for file in config_files(dotfiles):
         with open(file, "rb") as handle:
             cfg = tomllib.load(handle)
