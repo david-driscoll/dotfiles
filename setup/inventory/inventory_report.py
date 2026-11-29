@@ -75,6 +75,13 @@ PROVENANCE_NOTE = (
 )
 
 
+def mark_hook_apps(apps: List[Json], declared: Declared) -> None:
+    """Relabel apps a [bootstrap.hooks] script installs: declared, not manual."""
+    for app in apps:
+        if app["source"] == "manual" and f"{app['name']}.app" in declared["apps"]:
+            app["source"] = "hook"
+
+
 class ReportContext:
     """Everything the report sections share, computed once."""
 
@@ -83,6 +90,8 @@ class ReportContext:
         self.snap = snap
         self.declared = declared
         self.stale_days = stale_days
+        if declared is not None:
+            mark_hook_apps(snap["apps"], declared)
         self.brew: Json = snap.get("brew", {})
         self.mise: Json = snap.get("mise", {})
         shell_usage = snap.get("shell_usage", {})
@@ -182,6 +191,7 @@ def section_summary(ctx: ReportContext) -> List[str]:
         ["Apps (non-Apple)", len(ctx.snap["apps"]) - len(ctx.buckets["apple"])],
         ["… installed by Homebrew cask", by_source.get("cask", 0)],
         ["… from the Mac App Store", by_source.get("mas", 0)],
+        ["… installed by a bootstrap hook script", by_source.get("hook", 0)],
         ["… installed manually (no package manager)", by_source.get("manual", 0)],
         [f"Apps not used in {ctx.stale_days}+ days (removal candidates)", len(ctx.buckets["stale"])],
         ["Homebrew formulae you installed (leaves)", len(ctx.brew.get("leaves", []))],
@@ -449,6 +459,8 @@ def section_drift_declared(ctx: ReportContext, declared: Declared) -> List[str]:
     rows = [[f"`brew-cask:{c}`"] for c in sorted(declared["brew-cask"] - casks - adoptable)]
     rows += [[f"`mas:{m}`"] for m in sorted(declared["mas"] - mas)]
     rows += [[f"`brew:{b}`"] for b in sorted(declared["brew"] - formulae)]
+    apps = {f"{a['name']}.app" for a in ctx.snap["apps"]}
+    rows += [[f"{a} ([bootstrap.hooks])"] for a in sorted(declared["apps"] - apps)]
     return ["## Drift: declared in dotfiles but not installed\n", md_table(["Package"], rows)]
 
 
