@@ -242,7 +242,7 @@ def load_declared(dotfiles: Path) -> Optional[Declared]:
         log("python < 3.11: skipping drift checks (run via `mise run`, which uses mise's python)")
         return None
     # "apps": app bundle names a hook script installs (no package manager).
-    declared: Declared = {"tools": set(), "apps": set(), **{m: set() for m in DECLARED_MANAGERS}}
+    declared: Declared = {"tools": set(), "apps": set(), "brew-cask-ref": set(), **{m: set() for m in DECLARED_MANAGERS}}
     for file in config_files(dotfiles):
         with open(file, "rb") as handle:
             cfg = tomllib.load(handle)
