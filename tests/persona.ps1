@@ -76,6 +76,7 @@ function Clear-PersonaEnvVars {
         'PERSONA_SECRET_BACKEND',
         'PERSONA_OS_OVERRIDE',
         'PERSONA_SKIP_KEYCHAIN',
+        'PERSONA_INTERACTIVE',
         'PERSONA_KEY_PROVIDER',
         'PERSONA_KEY_REF',
         'PERSONA_OP_VAULT',
@@ -164,7 +165,8 @@ $trackedEnvVars = @(
     'PERSONA_BW_CLIENT', 'PERSONA_GOPASS_MOUNT', 'SOPS_AGE_KEY', 'SOPS_AGE_KEY_FILE', 'FNOX_AGE_KEY',
     'FNOX_AGE_KEY_FILE', 'FNOX_AGE_IDENTITY', 'FNOX_CONFIG_DIR', 'MISE_CONFIG_DIR', 'MISE_STATE_DIR',
     'MISE_CACHE_DIR', 'MISE_GLOBAL_CONFIG_ROOT', 'MISE_GLOBAL_CONFIG_FILE', 'MISE_ENV', 'MISE_AUTO_ENV',
-    'MISE_AUTO_INSTALL', 'SSH_AUTH_SOCK', 'PERSONA_WSL_SSH_RELAY'
+    'MISE_AUTO_INSTALL', 'SSH_AUTH_SOCK', 'PERSONA_WSL_SSH_RELAY',
+    'PERSONA_INTERACTIVE', 'PERSONA_NONINTERACTIVE', 'PERSONA_KEYCHAIN_TOUCH_ID', 'PATH'
 )
 $savedEnv = @{}
 foreach ($name in $trackedEnvVars) {
@@ -243,7 +245,15 @@ try {
     # Write isolated mise config.toml (both inside $testDotfiles and $testMiseConfig) with ZERO ~/ paths.
     $isolatedRepoConfig = Join-Path $testDotfiles '.config/mise/config.toml'
     Write-IsolatedMiseConfig -SourceConfig (Join-Path $repoRoot '.config/mise/config.toml') -TargetConfig $isolatedRepoConfig -IsolatedHome $testHome -IsolatedDotfiles $testDotfiles
-    Copy-Item -LiteralPath $isolatedRepoConfig -Destination (Join-Path $testMiseConfig 'config.toml') -Force
+    # Pre-create ~/.config/mise/config.toml exactly as the [dotfiles] entry deploys
+    # it (a symlink to the repo copy). mise refuses to replace a regular file with
+    # a dotfiles link, so a plain copy here makes `mise bootstrap` fail.
+    $testMiseConfigFile = Join-Path $testMiseConfig 'config.toml'
+    if ($IsWindows) {
+        Copy-Item -LiteralPath $isolatedRepoConfig -Destination $testMiseConfigFile -Force
+    } else {
+        New-Item -ItemType SymbolicLink -Path $testMiseConfigFile -Target $isolatedRepoConfig -Force | Out-Null
+    }
 
     # Verify zero ~/ paths in isolated fnox config too.
     $fnoxBaseText = Get-Content -LiteralPath (Join-Path $testDotfiles '.config/fnox/config.toml') -Raw
@@ -261,6 +271,10 @@ try {
     $env:PERSONA_DOTFILES_DIR = $testDotfiles
     $env:PERSONA_KEYCHAIN_SERVICE = $testKeychainService
     $env:PERSONA_KEYCHAIN_ACCOUNT = 'age-key'
+    # Never prompt for a key source, and never use Touch ID (it would block on
+    # a biometric dialog) unless a test opts in explicitly.
+    $env:PERSONA_NONINTERACTIVE = '1'
+    $env:PERSONA_KEYCHAIN_TOUCH_ID = '0'
 
     # Trust isolated mise configs (including conf.d/backends target files)
     $configsToTrust = @(Get-Item -LiteralPath (Join-Path $testMiseConfig 'config.toml')) +
@@ -319,12 +333,39 @@ try {
         }
 
         # Verify persona file tasks exist as dedicated PowerShell scripts with shebang + #MISE header
-        foreach ($t in @('apply', 'keychain', 'reset', 'status')) {
+        foreach ($t in @('apply', 'reset', 'status')) {
             $tPath = Join-Path $repoRoot ".config/mise/tasks/persona/$t.ps1"
             Assert-Condition -Condition (Test-Path -LiteralPath $tPath) -Message ".config/mise/tasks/persona/$t.ps1 exists"
             $tHead = (Get-Content -LiteralPath $tPath -TotalCount 3) -join "`n"
             Assert-Condition -Condition ($tHead -match '^#!/usr/bin/env pwsh' -and $tHead -match '#MISE description=') -Message ".config/mise/tasks/persona/$t.ps1 has pwsh shebang and #MISE description"
         }
+        Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot '.config/mise/tasks/persona/keychain.ps1'))) -Message 'persona:keychain was folded into persona:apply (no keychain.ps1)'
+        Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $repoRoot '.config/mise/scripts/helpers.ps1')) -Message '.config/mise/scripts/helpers.ps1 (shared persona helpers) exists'
+        $applyHead = (Get-Content -LiteralPath (Join-Path $repoRoot '.config/mise/tasks/persona/apply.ps1') -TotalCount 4) -join "`n"
+        Assert-Condition -Condition ($applyHead -match '#MISE raw=true') -Message 'persona:apply runs raw so it can prompt for a key source'
+
+        # `fnox activate pwsh` defines a `fnox` function that cannot take pipeline
+        # input; Invoke-FnoxIsolated must bypass it (piping the key into `fnox set`).
+        $shadowOut = & pwsh -NoProfile -Command @"
+. '$((Join-Path $repoRoot '.config/mise/scripts/helpers.ps1').Replace("'", "''"))'
+function fnox { [CmdletBinding()] param([Parameter(ValueFromRemainingArguments = `$true)][string[]]`$arguments) throw 'shadow fnox function was called' }
+'piped-value' | Invoke-FnoxIsolated --version | Out-Null
+"exit=`$LASTEXITCODE"
+"@ 2>&1
+        Assert-Condition -Condition ((($shadowOut | Out-String) -match 'exit=0') -and (($shadowOut | Out-String) -notmatch 'shadow fnox|cannot be bound')) -Message "Invoke-FnoxIsolated pipes into the fnox executable even when a profile defines a fnox function ($(($shadowOut | Out-String).Trim()))"
+
+        # Plaintext header: .sops.yaml leaves persona/secret_backend/secret_key unencrypted
+        $unencryptedRule = '^(persona|secret_backend|secret_key)$'
+        $sopsRules = @(& yq -o=json '.creation_rules' (Join-Path $repoRoot '.sops.yaml') | ConvertFrom-Json)
+        foreach ($name in @('neo', 'commander-lock')) {
+            $rule = $sopsRules | Where-Object { $_.path_regex -and $_.path_regex -match [regex]::Escape($name) } | Select-Object -First 1
+            Assert-Condition -Condition ($rule -and $rule.unencrypted_regex -eq $unencryptedRule) -Message ".sops.yaml rule for $name keeps persona/secret_backend/secret_key in plaintext"
+            $committed = Join-Path $repoRoot "personas/$name.yaml"
+            $hdr = & yq -o=json '{"persona": .persona, "secret_backend": .secret_backend, "secret_key": .secret_key, "git_name": .git.name, "regex": .sops.unencrypted_regex}' $committed | ConvertFrom-Json
+            Assert-Condition -Condition ($hdr.regex -eq $unencryptedRule -and $hdr.persona -eq $name -and $hdr.secret_backend -notlike 'ENC*' -and $hdr.secret_key -and $hdr.secret_key -notlike 'ENC*') -Message "Committed personas/$name.yaml has a plaintext persona/secret_backend/secret_key header"
+            Assert-Condition -Condition ([string]$hdr.git_name -like 'ENC*') -Message "Committed personas/$name.yaml keeps everything else (git.name) encrypted"
+        }
+        Assert-Condition -Condition ($tplText -match '(?m)^secret_key:') -Message 'personas/_template.yaml documents secret_key'
     }
 
     # -------------------------------------------------------------------------
@@ -362,28 +403,39 @@ try {
     $ephemeralLock = New-EphemeralAgeKeyPair
     $ephemeralMorpheus = New-EphemeralAgeKeyPair
     $ephemeralTrinity = New-EphemeralAgeKeyPair
+    $ephemeralOracle = New-EphemeralAgeKeyPair
 
     $testSopsConfig = Join-Path $testDotfiles '.sops.yaml'
     @"
 creation_rules:
   - path_regex: (^|[/\\])personas[/\\]neo\.yaml$
+    unencrypted_regex: ^(persona|secret_backend|secret_key)$
     key_groups:
       - age:
           - $($ephemeralAdmin.PublicKey)
   - path_regex: (^|[/\\])personas[/\\]commander-lock\.yaml$
+    unencrypted_regex: ^(persona|secret_backend|secret_key)$
     key_groups:
       - age:
           - $($ephemeralLock.PublicKey)
           - $($ephemeralAdmin.PublicKey)
   - path_regex: (^|[/\\])personas[/\\]morpheus\.yaml$
+    unencrypted_regex: ^(persona|secret_backend|secret_key)$
     key_groups:
       - age:
           - $($ephemeralMorpheus.PublicKey)
           - $($ephemeralAdmin.PublicKey)
   - path_regex: (^|[/\\])personas[/\\]trinity\.yaml$
+    unencrypted_regex: ^(persona|secret_backend|secret_key)$
     key_groups:
       - age:
           - $($ephemeralTrinity.PublicKey)
+          - $($ephemeralAdmin.PublicKey)
+  - path_regex: (^|[/\\])personas[/\\]the-oracle\.yaml$
+    unencrypted_regex: ^(persona|secret_backend|secret_key)$
+    key_groups:
+      - age:
+          - $($ephemeralOracle.PublicKey)
           - $($ephemeralAdmin.PublicKey)
 "@ | Set-Content -LiteralPath $testSopsConfig -Encoding utf8NoBOM
 
@@ -596,8 +648,20 @@ fnox:
         $env:PERSONA_OS_OVERRIDE = 'macos'
         $env:SOPS_AGE_KEY = $ephemeralAdmin.SecretKey
 
+        # Leftover link from an old [dotfiles] entry: agent.toml -> a tracked repo file.
+        $opAgentPath = Join-Path $testHome '.config/1Password/ssh/agent.toml'
+        $repoAgentCopy = Join-Path $testDotfiles '1password/agent.toml'
+        New-Item -ItemType Directory -Path (Split-Path -Parent $opAgentPath), (Split-Path -Parent $repoAgentCopy) -Force | Out-Null
+        Set-Content -LiteralPath $repoAgentCopy -Value "# tracked repo copy`n" -Encoding utf8NoBOM
+        $canSymlink = $true
+        try { New-Item -ItemType SymbolicLink -Path $opAgentPath -Target $repoAgentCopy -Force -ErrorAction Stop | Out-Null } catch { $canSymlink = $false }
+
         $res = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('bootstrap', '--only', 'dotfiles,task', '--yes')
         Assert-Condition -Condition ($res.ExitCode -eq 0) -Message "1Password bootstrap (macOS) succeeded ($($res.Output.Trim()))"
+        if ($canSymlink) {
+            Assert-Condition -Condition (-not (Get-Item -LiteralPath $opAgentPath -Force).LinkType) -Message 'persona:apply replaced the leftover agent.toml symlink with a real file'
+            Assert-Condition -Condition ((Get-Content -LiteralPath $repoAgentCopy -Raw).Trim() -eq '# tracked repo copy') -Message 'persona:apply never wrote through the symlink into the repo copy'
+        }
 
         # Git config resolution end-to-end
         $gitMachine = Get-Content -LiteralPath (Join-Path $testHome '.gitconfig.machine') -Raw
@@ -662,6 +726,8 @@ fnox:
         $env:PERSONA_OS_OVERRIDE = 'windows'
         $winRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
         Assert-Condition -Condition ($winRes.ExitCode -eq 0) -Message '1Password on Windows succeeded'
+        $winAgentToml = Join-Path $testHome 'AppData/Local/1Password/config/ssh/agent.toml'
+        Assert-Condition -Condition ((Test-Path -LiteralPath $winAgentToml) -and ((Get-Content -LiteralPath $winAgentToml -Raw) -match 'vault = "Development"')) -Message '1Password on Windows writes %LOCALAPPDATA%\1Password\config\ssh\agent.toml'
         $miseWin = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml') -Raw
         Assert-Condition -Condition ($miseWin -match 'openssh-ssh-agent' -and $miseWin -notmatch 'PERSONA_WSL_SSH_RELAY') -Message '1Password on Windows sets \\.\pipe\openssh-ssh-agent and disables WSL relay'
 
@@ -670,11 +736,16 @@ fnox:
         $linRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
         Assert-Condition -Condition ($linRes.ExitCode -eq 0) -Message '1Password on Linux succeeded'
         $miseLin = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml') -Raw
+        if ($canSymlink) {
+            # Dangling leftover link (repo copy already deleted) is replaced too.
+            Remove-Item -LiteralPath $opAgentPath -Force
+            New-Item -ItemType SymbolicLink -Path $opAgentPath -Target (Join-Path $testDotfiles '1password/missing-agent.toml') -Force | Out-Null
+            $dangRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
+            Assert-Condition -Condition ($dangRes.ExitCode -eq 0 -and -not (Get-Item -LiteralPath $opAgentPath -Force).LinkType -and -not (Test-Path -LiteralPath (Join-Path $testDotfiles '1password/missing-agent.toml'))) -Message 'persona:apply replaces a dangling agent.toml symlink without recreating its target'
+        }
         Assert-Condition -Condition ($miseLin -match '\.1password/agent\.sock' -and $miseLin -notmatch 'PERSONA_WSL_SSH_RELAY') -Message '1Password on Linux sets ~/.1password/agent.sock and disables WSL relay'
 
-        # Verify standalone persona:keychain task idempotency and persona:status
-        $kcTaskRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:keychain')
-        Assert-Condition -Condition ($kcTaskRes.ExitCode -eq 0 -and $kcTaskRes.Output -match 'already contains an age identity') -Message 'persona:keychain detects existing OS keychain entry idempotently'
+        # persona:status
         $statusRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:status')
         Assert-Condition -Condition ($statusRes.ExitCode -eq 0 -and $statusRes.Output -match 'PERSONA:\s+neo' -and $statusRes.Output -match 'PERSONA_BACKEND:\s+1password') -Message 'persona:status reports active persona and backend from conf.d/persona.local.toml'
 
@@ -768,6 +839,117 @@ fnox:
     }
 
     # -------------------------------------------------------------------------
+    # Test 7a: key resolution, plaintext header, persona-keychain provider
+    # -------------------------------------------------------------------------
+    Invoke-TestSection -Name '7a. Key resolution via plaintext secret_backend/secret_key, recipient matching & keychain provider' -Body {
+        Clear-PersonaEnvVars
+        $oracleFixturePath = New-EncryptedTestPersona -Name 'the-oracle' -YamlContent @"
+persona: the-oracle
+secret_backend: gopass
+secret_key: age/the-oracle
+age:
+  public_keys:
+    - $($ephemeralOracle.PublicKey)
+git:
+  name: The Oracle
+  email: oracle@matrix.example.com
+  signing_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOracleTestSigningKey0000000000000000000001
+ssh:
+  keys:
+    - name: primary
+      public_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOracleTestSigningKey0000000000000000000001
+      signing: true
+      authorized: true
+fnox:
+  default_provider: age
+"@
+        $oracleHdr = & yq -o=json '{"persona": .persona, "secret_backend": .secret_backend, "secret_key": .secret_key, "git_name": .git.name}' $oracleFixturePath | ConvertFrom-Json
+        Assert-Condition -Condition ($oracleHdr.persona -eq 'the-oracle' -and $oracleHdr.secret_backend -eq 'gopass' -and $oracleHdr.secret_key -eq 'age/the-oracle' -and [string]$oracleHdr.git_name -like 'ENC*') -Message 'Test .sops.yaml leaves only the persona header in plaintext'
+
+        # Fake gopass on PATH serves the oracle key for `age/the-oracle` only.
+        $fakeBin = Join-Path $testRoot 'fakebin'
+        New-Item -ItemType Directory -Path $fakeBin -Force | Out-Null
+        $oracleKeyFile = Join-Path $testRoot 'oracle.key'
+        Set-Content -LiteralPath $oracleKeyFile -Value $ephemeralOracle.SecretKey -Encoding utf8NoBOM
+        $callLog = Join-Path $testRoot 'gopass-calls.log'
+        if ($IsWindows) {
+            Set-Content -LiteralPath (Join-Path $fakeBin 'gopass.cmd') -Encoding ascii -Value @"
+@echo off
+echo %*>>"$callLog"
+if defined FAKE_GOPASS_FAIL (echo entry not found 1>&2 & exit /b 1)
+echo %*| findstr /c:"age/the-oracle" >nul || (echo entry not found 1>&2 & exit /b 1)
+type "$oracleKeyFile"
+"@
+        } else {
+            $fakeGopass = Join-Path $fakeBin 'gopass'
+            Set-Content -LiteralPath $fakeGopass -Encoding utf8NoBOM -Value @"
+#!/bin/sh
+echo "`$*" >> '$callLog'
+[ -n "`$FAKE_GOPASS_FAIL" ] && { echo 'entry not found' >&2; exit 1; }
+case "`$*" in *age/the-oracle*) cat '$oracleKeyFile' ;; *) echo 'entry not found' >&2; exit 1 ;; esac
+"@
+            & chmod +x $fakeGopass
+        }
+        $origPath = $env:PATH
+        $env:PATH = "$fakeBin$([IO.Path]::PathSeparator)$origPath"
+        try {
+            # ~/.config/fnox/age.txt still holds trinity's key (test 7): a key that
+            # is NOT a recipient here must be skipped, not abort resolution.
+            Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testFnoxConfig 'age.txt')) -Message 'An unrelated key sits earlier in the chain (~/.config/fnox/age.txt)'
+
+            $env:PERSONA = 'the-oracle'
+            $env:PERSONA_OS_OVERRIDE = 'macos'
+            $env:PERSONA_SKIP_KEYCHAIN = '1'
+            $res = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
+            Assert-Condition -Condition ($res.ExitCode -eq 0 -and $res.Output -match 'Using age key from gopass:age/the-oracle') -Message "persona:apply fetches the key from the plaintext secret_backend/secret_key without prompting ($($res.Output.Trim()))"
+            Assert-Condition -Condition ((Get-Content -LiteralPath $callLog -Raw) -match 'age/the-oracle') -Message 'gopass was asked for the secret_key reference'
+            $gitOracle = Get-Content -LiteralPath (Join-Path $testHome '.gitconfig.machine') -Raw
+            Assert-Condition -Condition ($gitOracle -match 'name = The Oracle') -Message '~/.gitconfig.machine generated for the-oracle'
+
+            # Generated fnox config uses its own keychain provider name; Touch ID off.
+            $fnoxOracle = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'config.local.toml') -Raw
+            Assert-Condition -Condition ($fnoxOracle -match '(?m)^\[providers\.persona-keychain\]' -and $fnoxOracle -match 'provider = "persona-keychain"' -and $fnoxOracle -notmatch '(?m)^\[providers\.keychain\]') -Message 'config.local.toml defines [providers.persona-keychain] and the age identity uses it'
+            Assert-Condition -Condition ($fnoxOracle -notmatch 'touch_id') -Message 'PERSONA_KEYCHAIN_TOUCH_ID=0 leaves touch_id off'
+            Assert-Condition -Condition ($res.Output -match 'touch_id=False') -Message 'persona:apply reports touch_id=False'
+
+            # Touch ID forced on (macOS) is written to the provider; off on Linux.
+            $env:PERSONA_KEYCHAIN_TOUCH_ID = '1'
+            $tidRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
+            $fnoxTid = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'config.local.toml') -Raw
+            Assert-Condition -Condition ($tidRes.ExitCode -eq 0 -and $tidRes.Output -match 'touch_id=True' -and $fnoxTid -match '(?ms)\[providers\.persona-keychain\][^\[]*touch_id = true') -Message 'PERSONA_KEYCHAIN_TOUCH_ID=1 on macOS sets touch_id = true on persona-keychain'
+            $env:PERSONA_OS_OVERRIDE = 'linux'
+            $linTid = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
+            $fnoxLinTid = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'config.local.toml') -Raw
+            Assert-Condition -Condition ($linTid.ExitCode -eq 0 -and $fnoxLinTid -notmatch 'touch_id') -Message 'Touch ID is never enabled off macOS'
+            $env:PERSONA_KEYCHAIN_TOUCH_ID = '0'
+            $env:PERSONA_OS_OVERRIDE = 'macos'
+
+            # Vault lookup fails and only an unrelated key exists: fail clearly, naming it.
+            $env:FAKE_GOPASS_FAIL = '1'
+            $failRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
+            Assert-Condition -Condition ($failRes.ExitCode -ne 0 -and $failRes.Output -match 'No age private key matching a SOPS recipient' -and $failRes.Output -match [regex]::Escape($ephemeralTrinity.PublicKey)) -Message 'persona:apply fails clearly and lists the rejected (non-recipient) key'
+            Assert-Condition -Condition ($failRes.Output -notmatch 'Where is the key stored') -Message 'PERSONA_NONINTERACTIVE=1 never prompts'
+            Remove-Item Env:\FAKE_GOPASS_FAIL -ErrorAction SilentlyContinue
+
+            # File name and plaintext persona must agree.
+            $impostor = Join-Path $testDotfiles 'personas/agent-smith.yaml'
+            Copy-Item -LiteralPath $oracleFixturePath -Destination $impostor -Force
+            try {
+                $env:PERSONA = 'agent-smith'
+                $mmRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
+                Assert-Condition -Condition ($mmRes.ExitCode -ne 0 -and $mmRes.Output -match "declares persona 'the-oracle', but PERSONA is 'agent-smith'") -Message 'persona:apply rejects a persona file whose plaintext persona does not match PERSONA'
+            } finally {
+                Remove-Item -LiteralPath $impostor -Force -ErrorAction SilentlyContinue
+            }
+        } finally {
+            $env:PATH = $origPath
+            Remove-Item Env:\FAKE_GOPASS_FAIL -ErrorAction SilentlyContinue
+            $env:PERSONA_KEYCHAIN_TOUCH_ID = '0'
+            Clear-PersonaEnvVars
+        }
+    }
+
+    # -------------------------------------------------------------------------
     # Test 8: persona:reset preserves workspace env, ~/.gitconfig, ~/.ssh/config & keys
     # -------------------------------------------------------------------------
     Invoke-TestSection -Name '8. persona:reset restores blank slate' -Body {
@@ -824,6 +1006,14 @@ fnox:
     # Clean up test Windows Credential Manager entry
     if ($IsWindows) {
         & cmdkey "/delete:age-key.$testKeychainService" 2>$null | Out-Null
+    }
+    if ($IsMacOS) {
+        foreach ($svc in @($testKeychainService, "$testKeychainService.touch-id")) {
+            for ($i = 0; $i -lt 5; $i++) {
+                & security delete-generic-password -s $svc 2>$null | Out-Null
+                if ($LASTEXITCODE -ne 0) { break }
+            }
+        }
     }
     # Restore process environment variables cleanly (Remove-Item Env:\ when originally unset)
     foreach ($entry in $savedEnv.GetEnumerator()) {

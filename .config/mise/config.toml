@@ -102,6 +102,7 @@ builtin = "tool-update"
 
 [tasks.bootstrap]
 description = "Final bootstrap step: apply selected PERSONA (if set) after dotfiles and tools are installed"
+raw = true # persona:apply may prompt for the age key source
 shell = "pwsh -NoProfile -Command"
 run = '''
 $ErrorActionPreference = 'Stop'

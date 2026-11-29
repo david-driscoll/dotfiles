@@ -1,40 +1,14 @@
 #!/usr/bin/env pwsh
+#MISE raw=true
 #MISE description="Decrypt personas/<PERSONA>.yaml with SOPS and configure git, SSH, fnox, and mise layers for this machine"
 
 $ErrorActionPreference = 'Stop'
 
-function ConvertTo-TomlString {
-    param([Parameter(Mandatory)][AllowEmptyString()][string]$Value)
-    $escaped = $Value.Replace('\', '\\').Replace('"', '\"').Replace("`r", '\r').Replace("`n", '\n')
-    return "`"$escaped`""
+$helpersPath = Join-Path $PSScriptRoot '../../scripts/helpers.ps1'
+if (-not (Test-Path -LiteralPath $helpersPath)) {
+    throw "Shared helpers not found at $helpersPath (expected ~/.config/mise/scripts/helpers.ps1; re-run mise bootstrap to link it)."
 }
-
-function ConvertTo-TomlValue {
-    param($Value)
-    if ($Value -is [bool]) {
-        return $(if ($Value) { 'true' } else { 'false' })
-    }
-    if ($Value -is [int] -or $Value -is [long] -or $Value -is [double]) {
-        return "$Value"
-    }
-    if ($Value -is [System.Collections.IEnumerable] -and -not ($Value -is [string])) {
-        $items = foreach ($item in $Value) { ConvertTo-TomlValue -Value $item }
-        return '[' + ($items -join ', ') + ']'
-    }
-    return ConvertTo-TomlString -Value ([string]$Value)
-}
-
-function Get-AgeSecretFromText {
-    param([string]$Text)
-    if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
-    foreach ($line in ($Text -split "`r?`n")) {
-        $trimmed = $line.Trim()
-        if ($trimmed -match '^AGE-SECRET-KEY-1[A-Z0-9]+$') {
-            return $trimmed
-        }
-    }
-    return $null
-}
+. $helpersPath
 
 $personaName = if ($env:PERSONA) { $env:PERSONA.Trim() } else { '' }
 if ([string]::IsNullOrWhiteSpace($personaName)) {
@@ -77,6 +51,14 @@ if ($platform -notin @('macos', 'linux', 'wsl', 'windows')) {
     throw "Unsupported platform '$platform' (expected macos, linux, wsl, or windows)."
 }
 
+# macOS: protect the keychain age identity with Touch ID when fnox's signed
+# Fnox.app helper is installed (PERSONA_KEYCHAIN_TOUCH_ID=1/0 forces on/off).
+$keychainTouchId = Test-FnoxTouchIdEnabled -Platform $platform
+$keychainLabel = "$keychainService/$keychainAccount$(if ($keychainTouchId) { ' (Touch ID)' })"
+if ($platform -eq 'macos' -and -not $keychainTouchId -and $env:PERSONA_KEYCHAIN_TOUCH_ID -ne '0' -and $env:PERSONA_SKIP_KEYCHAIN -ne '1') {
+    Write-Output "[persona:apply] Touch ID for the keychain is off: fnox's Fnox.app helper was not found in /Applications or beside fnox."
+}
+
 $personaFile = Join-Path (Join-Path $dotfilesDir 'personas') "$personaName.yaml"
 if (-not (Test-Path -LiteralPath $personaFile)) {
     throw "Persona file not found: $personaFile"
@@ -102,113 +84,100 @@ if ($personaName -eq 'neo') {
     }
 }
 
+# Plaintext header (.sops.yaml keeps persona/secret_backend/secret_key
+# unencrypted) tells us where this persona's age key lives.
+$personaHeader = Get-PersonaPlaintextHeader -PersonaFile $personaFile
+if ($personaHeader.Persona -and $personaHeader.Persona -ne $personaName) {
+    throw "$personaFile declares persona '$($personaHeader.Persona)', but PERSONA is '$personaName'."
+}
+
 # 2. Resolve age private key (never inside ~/.config/mise)
+# Every source is tried in order; the first key whose public key is an actual
+# SOPS recipient of this persona file wins. A stale/unrelated key in an earlier
+# source (e.g. ~/.config/fnox/age.txt) no longer masks the keychain or vault.
 $ageSecretKey = $null
 $keyFromKeychain = $false
+$rejectedKeys = [System.Collections.Generic.List[string]]::new()
 
 foreach ($envName in @('SOPS_AGE_KEY', 'FNOX_AGE_KEY')) {
-    $candidate = Get-AgeSecretFromText -Text ([Environment]::GetEnvironmentVariable($envName))
-    if ($candidate) {
-        $ageSecretKey = $candidate
-        break
+    if ($ageSecretKey) { break }
+    $ageSecretKey = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source "env:$envName" -Candidates (Get-AgeSecretsFromText -Text ([Environment]::GetEnvironmentVariable($envName)))
+}
+
+$keyFiles = [System.Collections.Generic.List[string]]::new()
+foreach ($envName in @('SOPS_AGE_KEY_FILE', 'FNOX_AGE_KEY_FILE')) {
+    $path = [Environment]::GetEnvironmentVariable($envName)
+    if (-not [string]::IsNullOrWhiteSpace($path)) { $keyFiles.Add($path) }
+}
+$keyFiles.Add((Join-Path $fnoxConfigDir 'age.txt'))
+if ($IsWindows -and -not $isSyntheticHome -and $env:APPDATA) {
+    $keyFiles.Add((Join-Path $env:APPDATA 'sops/age/keys.txt'))
+} else {
+    $keyFiles.Add((Join-Path $homeDir '.config/sops/age/keys.txt'))
+}
+foreach ($path in $keyFiles) {
+    if ($ageSecretKey) { break }
+    if (Test-Path -LiteralPath $path) {
+        $ageSecretKey = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source $path -Candidates (Get-AgeSecretsFromText -Text (Get-Content -LiteralPath $path -Raw))
     }
 }
-if (-not $ageSecretKey) {
-    foreach ($envName in @('SOPS_AGE_KEY_FILE', 'FNOX_AGE_KEY_FILE')) {
-        $path = [Environment]::GetEnvironmentVariable($envName)
-        if (-not [string]::IsNullOrWhiteSpace($path) -and (Test-Path -LiteralPath $path)) {
-            $candidate = Get-AgeSecretFromText -Text (Get-Content -LiteralPath $path -Raw)
-            if ($candidate) {
-                $ageSecretKey = $candidate
-                break
-            }
-        }
-    }
-}
-if (-not $ageSecretKey) {
-    $defaultKeyFiles = [System.Collections.Generic.List[string]]::new()
-    $defaultKeyFiles.Add((Join-Path $fnoxConfigDir 'age.txt'))
-    if ($IsWindows -and -not $isSyntheticHome -and $env:APPDATA) {
-        $defaultKeyFiles.Add((Join-Path $env:APPDATA 'sops/age/keys.txt'))
-    } else {
-        $defaultKeyFiles.Add((Join-Path $homeDir '.config/sops/age/keys.txt'))
-    }
-    foreach ($path in $defaultKeyFiles) {
-        if (Test-Path -LiteralPath $path) {
-            $candidate = Get-AgeSecretFromText -Text (Get-Content -LiteralPath $path -Raw)
-            if ($candidate) {
-                $ageSecretKey = $candidate
-                break
-            }
-        }
-    }
-}
+
 if (-not $ageSecretKey -and $env:PERSONA_SKIP_KEYCHAIN -ne '1') {
     $tmpKcRead = Join-Path ([IO.Path]::GetTempPath()) ("fnox-kc-read-{0}.toml" -f [Guid]::NewGuid().ToString('N'))
     try {
         @"
 if_missing = "error"
-[providers.keychain]
-type = "keychain"
-service = $(ConvertTo-TomlString -Value $keychainService)
+$(Get-KeychainProviderToml -Service $keychainService -TouchId $keychainTouchId)
 [secrets]
 AGE_IDENTITY = { provider = "keychain", value = $(ConvertTo-TomlString -Value $keychainAccount) }
 "@ | Set-Content -LiteralPath $tmpKcRead -Encoding utf8NoBOM
-        $kcVal = & fnox --no-daemon -c $tmpKcRead get AGE_IDENTITY 2>$null
+        $kcVal = Invoke-FnoxIsolated --no-daemon -c $tmpKcRead get AGE_IDENTITY 2>$null
         if ($LASTEXITCODE -eq 0) {
-            $candidate = Get-AgeSecretFromText -Text ($kcVal -join "`n")
-            if ($candidate) {
-                $ageSecretKey = $candidate
-                $keyFromKeychain = $true
-            }
+            $ageSecretKey = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source "keychain:$keychainLabel" -Candidates (Get-AgeSecretsFromText -Text ($kcVal -join "`n"))
+            if ($ageSecretKey) { $keyFromKeychain = $true }
         }
     } finally {
         Remove-Item -LiteralPath $tmpKcRead -Force -ErrorAction SilentlyContinue
     }
 }
-if (-not $ageSecretKey -and $env:PERSONA_KEY_PROVIDER -and $env:PERSONA_KEY_REF) {
-    $prov = $env:PERSONA_KEY_PROVIDER.Trim().ToLowerInvariant()
-    $ref = $env:PERSONA_KEY_REF.Trim()
-    $tmpVaultCfg = Join-Path ([IO.Path]::GetTempPath()) ("fnox-vault-read-{0}.toml" -f [Guid]::NewGuid().ToString('N'))
-    try {
-        $providerToml = switch ($prov) {
-            '1password' {
-                $vaultLine = if ($env:PERSONA_OP_VAULT) { "vault = $(ConvertTo-TomlString -Value $env:PERSONA_OP_VAULT)`n" } else { '' }
-                "[providers.v]`ntype = `"1password`"`n$vaultLine"
-            }
-            'op' {
-                $vaultLine = if ($env:PERSONA_OP_VAULT) { "vault = $(ConvertTo-TomlString -Value $env:PERSONA_OP_VAULT)`n" } else { '' }
-                "[providers.v]`ntype = `"1password`"`n$vaultLine"
-            }
-            'bitwarden' {
-                $bwClient = if ($env:PERSONA_BW_CLIENT) { $env:PERSONA_BW_CLIENT } else { 'bw' }
-                "[providers.v]`ntype = `"bitwarden`"`nbackend = $(ConvertTo-TomlString -Value $bwClient)`n"
-            }
-            'gopass' {
-                $mountLine = if ($env:PERSONA_GOPASS_MOUNT) { "mount = $(ConvertTo-TomlString -Value $env:PERSONA_GOPASS_MOUNT)`n" } else { '' }
-                "[providers.v]`ntype = `"gopass`"`n$mountLine"
-            }
-            default { throw "Unsupported PERSONA_KEY_PROVIDER '$prov'." }
+$interactive = Test-PersonaInteractive
+if (-not $ageSecretKey) {
+    $envSource = Get-PersonaKeySourceFromEnv
+    if ($envSource) {
+        $result = Get-AgeKeysFromVault -Source $envSource -Interactive:$interactive
+        if ($result.Error) {
+            Write-Warning "[persona:apply] Lookup of $($result.Label) failed: $($result.Error)"
+        } else {
+            $ageSecretKey = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source "vault:$($result.Label)" -Candidates $result.Keys
         }
-        @"
-if_missing = "error"
-$providerToml
-[secrets]
-AGE_IDENTITY = { provider = "v", value = $(ConvertTo-TomlString -Value $ref) }
-"@ | Set-Content -LiteralPath $tmpVaultCfg -Encoding utf8NoBOM
-        $vaultVal = & fnox --no-daemon --non-interactive -c $tmpVaultCfg get AGE_IDENTITY 2>$null
-        if ($LASTEXITCODE -eq 0) {
-            $candidate = Get-AgeSecretFromText -Text ($vaultVal -join "`n")
-            if ($candidate) {
-                $ageSecretKey = $candidate
-            }
+    }
+}
+# The persona's own secret_backend + secret_key (plaintext in the file).
+if (-not $ageSecretKey -and $personaHeader.Source) {
+    $result = Get-AgeKeysFromVault -Source $personaHeader.Source -Interactive:$interactive
+    if ($result.Error) {
+        Write-Warning "[persona:apply] Lookup of $($result.Label) (from personas/$personaName.yaml) failed: $($result.Error)"
+    } else {
+        $ageSecretKey = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source "persona:$($result.Label)" -Candidates $result.Keys
+        if ($ageSecretKey) { Write-Output "[persona:apply] Using age key from $($result.Label) (secret_backend/secret_key in personas/$personaName.yaml)." }
+    }
+}
+# Nothing usable found: ask which secret manager holds the key.
+if (-not $ageSecretKey -and $interactive) {
+    $ageSecretKey = Read-AgeKeyInteractively -Reason "decrypt personas/$personaName.yaml" -LogPrefix '[persona:apply]' -Suggested $personaHeader.Source -Accept {
+        param($keys, $label)
+        $match = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source $label -Candidates $keys
+        if (-not $match -and $rejectedKeys.Count -gt 0) {
+            Write-Warning "[persona:apply] Not a recipient of personas/$personaName.yaml -> $($rejectedKeys[-1])"
         }
-    } finally {
-        Remove-Item -LiteralPath $tmpVaultCfg -Force -ErrorAction SilentlyContinue
+        $match
     }
 }
 if (-not $ageSecretKey) {
-    throw "No age private key found to decrypt $personaFile. Provide SOPS_AGE_KEY, FNOX_AGE_KEY, SOPS_AGE_KEY_FILE, FNOX_AGE_KEY_FILE, ~/.config/fnox/age.txt, OS keychain ($keychainService/$keychainAccount), or PERSONA_KEY_PROVIDER + PERSONA_KEY_REF."
+    $rejectedNote = if ($rejectedKeys.Count -gt 0) {
+        "`nKeys found but not authorized for this persona:`n  - " + ($rejectedKeys -join "`n  - ")
+    } else { '' }
+    throw "No age private key matching a SOPS recipient of $personaFile ($($sopsRecipients -join ', ')).$rejectedNote`nProvide the matching key via SOPS_AGE_KEY, FNOX_AGE_KEY, SOPS_AGE_KEY_FILE, FNOX_AGE_KEY_FILE, ~/.config/fnox/age.txt, OS keychain ($keychainService/$keychainAccount), or PERSONA_KEY_PROVIDER + PERSONA_KEY_REF."
 }
 
 # 3. Decrypt persona YAML in memory with SOPS
@@ -260,15 +229,13 @@ if ($env:PERSONA_SKIP_KEYCHAIN -ne '1' -and -not $keychainReady) {
     try {
         @"
 if_missing = "error"
-[providers.keychain]
-type = "keychain"
-service = $(ConvertTo-TomlString -Value $keychainService)
+$(Get-KeychainProviderToml -Service $keychainService -TouchId $keychainTouchId)
 "@ | Set-Content -LiteralPath $tmpKcWrite -Encoding utf8NoBOM
-        $ageSecretKey | & fnox --no-daemon -c $tmpKcWrite set AGE_IDENTITY --provider keychain --key-name $keychainAccount 2>$null | Out-Null
+        $ageSecretKey | Invoke-FnoxIsolated --no-daemon -c $tmpKcWrite set AGE_IDENTITY --provider keychain --key-name $keychainAccount 2>$null | Out-Null
         if ($LASTEXITCODE -eq 0) {
             $keychainReady = $true
         } else {
-            Write-Warning "[persona:apply] OS keychain ($keychainService/$keychainAccount) unavailable; falling back to file-based age identity."
+            Write-Warning "[persona:apply] OS keychain ($keychainLabel) unavailable; falling back to file-based age identity."
         }
     } catch {
         Write-Warning "[persona:apply] OS keychain bootstrap skipped: $($_.Exception.Message)"
@@ -470,7 +437,7 @@ if (-not $IsWindows) {
     & chmod 600 $authorizedKeysPath $sshPersonaConfigPath
 }
 
-# 9. Generate ~/.config/1Password/ssh/agent.toml for 1password backend
+# 9. Generate the 1Password SSH agent.toml for the 1password backend
 if ($backend -eq '1password') {
     $opVaults = [System.Collections.Generic.List[string]]::new()
     if ($persona.PSObject.Properties['backend'] -and $persona.backend) {
@@ -482,15 +449,17 @@ if ($backend -eq '1password') {
     }
     if ($opVaults.Count -eq 0) { $opVaults.Add('Development') }
 
-    $opDir = Join-Path $homeDir '.config/1Password/ssh'
-    New-Item -ItemType Directory -Path $opDir -Force | Out-Null
+    $opAgentToml = Get-OnePasswordAgentConfigPath -Platform $platform -HomeDir $homeDir -IsSyntheticHome $isSyntheticHome
     $opLines = [System.Collections.Generic.List[string]]::new()
     $opLines.Add("# Generated by mise persona:apply ($personaName) — do not edit by hand.")
     foreach ($vault in $opVaults) {
         $opLines.Add('[[ssh-keys]]')
         $opLines.Add("vault = $(ConvertTo-TomlString -Value $vault)")
     }
-    Set-Content -LiteralPath (Join-Path $opDir 'agent.toml') -Value (($opLines -join "`n") + "`n") -Encoding utf8NoBOM
+    # 1Password only reads this file (it is never synced); persona:apply owns it.
+    # Write-GeneratedFile replaces a leftover symlink (e.g. into the dotfiles
+    # repo) with a real file instead of writing through it.
+    Write-GeneratedFile -Path $opAgentToml -Content (($opLines -join "`n") + "`n")
 }
 
 # 10. Generate ~/.config/fnox/config.local.toml
@@ -516,12 +485,10 @@ $fnoxLines.Add("# Generated by mise persona:apply ($personaName / $backend) — 
 $fnoxLines.Add("import = [$(ConvertTo-TomlString -Value "./backends/$backend.toml")]")
 $fnoxLines.Add("default_provider = $(ConvertTo-TomlString -Value $fnoxDefaultProvider)")
 
-if ($keychainService -ne 'fnox-global') {
-    $fnoxLines.Add('')
-    $fnoxLines.Add('[providers.keychain]')
-    $fnoxLines.Add('type = "keychain"')
-    $fnoxLines.Add("service = $(ConvertTo-TomlString -Value $keychainService)")
-}
+# Own provider name: a [providers.keychain] in this imported file would not
+# override the one in the global config.toml.
+$fnoxLines.Add('')
+$fnoxLines.Add((Get-KeychainProviderToml -Name 'persona-keychain' -Service $keychainService -TouchId $keychainTouchId))
 
 # Backend-specific provider overrides from persona YAML
 $bCfg = if ($persona.PSObject.Properties['backend']) { $persona.backend } else { $null }
@@ -557,12 +524,24 @@ if ($backend -eq '1password' -and $bCfg) {
 }
 
 # Age provider with strict persona recipients + keychain/file/vault identities
-$ageDefaultIdentity = if ($keychainReady) { 'keychain' } else { 'file' }
 $ageFileIdentityPath = if ($isSyntheticHome) {
     (Join-Path $fnoxConfigDir 'age.txt').Replace('\', '/')
 } else {
     '~/.config/fnox/age.txt'
 }
+# A `file` identity is only written when ~/.config/fnox/age.txt actually exists
+# (it normally does not; the key lives in the keychain or a vault).
+$ageFileIdentityExists = Test-Path -LiteralPath (Join-Path $fnoxConfigDir 'age.txt')
+$ageKeySourceIdentity = $null
+if ($persona.age.PSObject.Properties['key_source'] -and $persona.age.key_source -and
+    $persona.age.key_source.PSObject.Properties['provider'] -and $persona.age.key_source.PSObject.Properties['value']) {
+    $ksProvName = [string]$persona.age.key_source.provider
+    if (-not [string]::IsNullOrWhiteSpace($ksProvName) -and $ksProvName -ne 'file' -and -not [string]::IsNullOrWhiteSpace([string]$persona.age.key_source.value)) {
+        $ageKeySourceIdentity = $ksProvName
+    }
+}
+# Default to an identity that is actually defined below.
+$ageDefaultIdentity = if ($keychainReady) { 'keychain' } elseif ($ageFileIdentityExists) { 'file' } elseif ($ageKeySourceIdentity) { $ageKeySourceIdentity } else { 'keychain' }
 
 $fnoxLines.Add('')
 $fnoxLines.Add('[providers.age]')
@@ -581,8 +560,10 @@ if ($personaName -ne 'neo' -and ($personaAgeKeys -notcontains $adminKey)) {
 }
 $fnoxLines.Add('')
 $fnoxLines.Add('[providers.age.identities]')
-$fnoxLines.Add("keychain = { provider = `"keychain`", value = $(ConvertTo-TomlString -Value $keychainAccount) }")
-$fnoxLines.Add("file = $(ConvertTo-TomlString -Value $ageFileIdentityPath)")
+$fnoxLines.Add("keychain = { provider = `"persona-keychain`", value = $(ConvertTo-TomlString -Value $keychainAccount) }")
+if ($ageFileIdentityExists) {
+    $fnoxLines.Add("file = $(ConvertTo-TomlString -Value $ageFileIdentityPath)")
+}
 if ($persona.age.PSObject.Properties['key_source'] -and $persona.age.key_source -and
     $persona.age.key_source.PSObject.Properties['provider'] -and $persona.age.key_source.PSObject.Properties['value']) {
     $ksProv = [string]$persona.age.key_source.provider
@@ -682,4 +663,4 @@ if ($platform -eq 'macos' -and $IsMacOS -and -not $env:PERSONA_OS_OVERRIDE -and 
     & mise bootstrap macos launchd-agents apply --yes
 }
 
-Write-Output "[persona:apply] Applied persona '$personaName' (backend=$backend, platform=$platform, keychain=$keychainReady)."
+Write-Output "[persona:apply] Applied persona '$personaName' (backend=$backend, platform=$platform, keychain=$keychainReady, touch_id=$keychainTouchId)."
