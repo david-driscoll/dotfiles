@@ -263,11 +263,9 @@ def collect_mas() -> List[Json]:
 
 
 def wrapped_ios_app(path: Path) -> Json:
-    """App Store metadata of an iPhone/iPad app wrapped for the Mac, or {}.
-
-    These bundles hold the real app under Wrapper/, with no Contents/ and no
-    _MASReceipt; Wrapper/iTunesMetadata.plist carries the App Store ID.
-    """
+    """App Store metadata of an iPhone/iPad app wrapped for the Mac, or {}."""
+    # These bundles hold the real app under Wrapper/, with no Contents/ and no
+    # _MASReceipt; Wrapper/iTunesMetadata.plist carries the App Store ID.
     try:
         with open(path / "Wrapper" / "iTunesMetadata.plist", "rb") as handle:
             data = plistlib.load(handle)
