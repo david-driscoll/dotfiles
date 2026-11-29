@@ -136,7 +136,6 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "mas:1136220934" = "latest" # Infuse
 "mas:6761283970" = "latest" # Moonfin
 "mas:1099568401" = "latest" # Home Assistant
-"mas:6457674815" = "latest" # Phyn (Jellyfin player)
 
 # --- Productivity ---
 "mas:361304891" = "latest" # Numbers
