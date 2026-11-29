@@ -211,18 +211,23 @@ link_mise_config() {
 		rm -f "$target"
 		mkdir -p "$target"
 		# The old layout put the age PRIVATE key inside the checkout
-		# (gitignored). Carry it over so ensure_age_key() doesn't mint a new
-		# key that can't decrypt the existing secrets.
+		# (gitignored). Move it out of the repo to ~/.config/fnox/age.txt so
+		# private keys never live inside ~/.config/mise or the git checkout.
 		if [ -f "$source/age.key" ] && [ ! -L "$source/age.key" ]; then
-			mv "$source/age.key" "$target/age.key"
-			chmod 600 "$target/age.key"
-			log "moved the age key out of the checkout to $target/age.key"
+			mkdir -p "$HOME/.config/fnox"
+			if [ ! -e "$HOME/.config/fnox/age.txt" ]; then
+				mv "$source/age.key" "$HOME/.config/fnox/age.txt"
+				chmod 600 "$HOME/.config/fnox/age.txt"
+				log "moved legacy age key out of the checkout to $HOME/.config/fnox/age.txt"
+			else
+				log "WARNING: legacy $source/age.key exists alongside ~/.config/fnox/age.txt — please review and remove $source/age.key"
+			fi
 		fi
 		[ -L "$source/age.txt" ] && rm -f "$source/age.txt"
 	elif [ -e "$target" ] && [ ! -d "$target" ]; then
 		die "~/.config/mise exists and is neither a directory nor a symlink — refusing to touch it, please move it aside manually"
 	fi
-	mkdir -p "$target"
+	mkdir -p "$target" "$target/conf.d"
 
 	local cfg name link
 	for cfg in "$source/config.toml" "$source/config.macos.toml"; do
@@ -241,49 +246,6 @@ link_mise_config() {
 		ln -s "$cfg" "$link"
 		log "linked $link -> $cfg"
 	done
-}
-
-# --- age.key for fnox and mise decryption --------------------------------
-#
-# Repository secrets in fnox.toml are encrypted against the age recipients.
-# Ensure ~/.config/mise/age.key and ~/.config/fnox/age.key exist.
-ensure_age_key() {
-	local mise_age_key="$HOME/.config/mise/age.key"
-	local mise_age_txt="$HOME/.config/mise/age.txt"
-	local fnox_age_key="$HOME/.config/fnox/age.key"
-	local fnox_age_txt="$HOME/.config/fnox/age.txt"
-	local sops_age_key="$HOME/.config/sops/age/keys.txt"
-
-	mkdir -p "$HOME/.config/fnox"
-
-	if [ ! -f "$mise_age_key" ]; then
-		if [ -f "$fnox_age_key" ]; then
-			ln -sf "$fnox_age_key" "$mise_age_key"
-			log "linked $fnox_age_key -> $mise_age_key"
-		elif [ -f "$mise_age_txt" ]; then
-			ln -sf "$mise_age_txt" "$mise_age_key"
-			log "linked $mise_age_txt -> $mise_age_key"
-		elif [ -f "$sops_age_key" ]; then
-			ln -sf "$sops_age_key" "$mise_age_key"
-			log "linked $sops_age_key -> $mise_age_key"
-		else
-			log "no age key found — generating new age key at $mise_age_key"
-			mkdir -p "$HOME/.config/mise"
-			if command -v age-keygen >/dev/null 2>&1; then
-				age-keygen -o "$mise_age_key"
-			fi
-		fi
-	fi
-	if [ -f "$mise_age_key" ] && [ ! -f "$mise_age_txt" ]; then
-		ln -sf "$mise_age_key" "$mise_age_txt"
-	fi
-	if [ -f "$mise_age_key" ] && [ ! -f "$fnox_age_key" ]; then
-		ln -sf "$mise_age_key" "$fnox_age_key"
-		log "linked $mise_age_key -> $fnox_age_key"
-	fi
-	if [ -f "$fnox_age_key" ] && [ ! -f "$fnox_age_txt" ]; then
-		ln -sf "$fnox_age_key" "$fnox_age_txt"
-	fi
 }
 
 # --- ~/.gitconfig: from repo symlink to machine-owned file -----------------
@@ -310,24 +272,32 @@ unlink_legacy_gitconfig() {
 # header comment, and .zshrc which exports the same var ahead of `mise
 # activate` for the same reason). Exported here too since this script's own
 # `mise trust`/`mise bootstrap` calls need to see the macOS-only
-# [bootstrap.packages]/[dotfiles] entries (karabiner, the 1Password SSH
-# agent config, gitconfig.local) as well as the cross-platform ones. `mise
-# bootstrap --yes` (not `--only packages`, unlike the old setup-osx.sh) is
-# what actually closes the gap #69 exists to close: one call now covers
-# packages (formulae, casks, App Store apps), [dotfiles], and [tools] —
-# none of which install.sh
-# alone ever reached on macOS.
+# [bootstrap.packages]/[dotfiles] entries as well as the cross-platform ones.
+# `mise bootstrap --yes` covers packages (formulae, casks, App Store apps),
+# [dotfiles], [bootstrap.user], [tools], and [tasks.bootstrap] (applying
+# PERSONA if set). Private age keys are never stored inside ~/.config/mise;
+# persona bootstrap stores the age private key in the macOS Keychain via fnox.
 trust_and_bootstrap() {
 	export MISE_AUTO_ENV=1
+	if [ -n "${PERSONA:-}" ]; then
+		export PERSONA
+		log "persona selected: $PERSONA"
+	else
+		log "no PERSONA set — running base bootstrap"
+	fi
 
-	log "trusting mise config under ~/.config/mise"
-	(cd "$HOME/.config/mise" && mise trust --all) ||
-		die "mise trust failed — see output above"
+	log "trusting mise config: $REPO_DIR"
+	local cfg
+	for cfg in "$REPO_DIR/mise.toml" "$REPO_DIR"/.config/mise/config*.toml "$REPO_DIR"/.config/mise/backends/mise.backend-*.toml; do
+		[ -f "$cfg" ] || continue
+		mise trust --quiet "$cfg" ||
+			die "mise trust failed for $cfg — see output above"
+	done
 
 	# The login shell is mise's own pwsh; config.macos.toml's pre-user hook
 	# installs it before the user step, so a single bootstrap is enough.
 	# Expect sudo + password prompts the first time it sets the login shell.
-	log "running mise bootstrap --yes (packages, casks, App Store apps, dotfiles, login shell, tools)"
+	log "running mise bootstrap --yes (packages, casks, App Store apps, dotfiles, login shell, tools, bootstrap task)"
 	mise bootstrap --yes ||
 		die "mise bootstrap failed — see output above. Safe to re-run: 'mise bootstrap --yes', or inspect state first with 'mise bootstrap status'."
 }
@@ -340,7 +310,6 @@ main() {
 	install_mise
 	install_oh_my_zsh
 	link_mise_config
-	ensure_age_key
 	unlink_legacy_gitconfig
 	trust_and_bootstrap
 

@@ -85,9 +85,31 @@ builtin = "tool-update"
 # Per-OS overrides (windows / macos / linux / wsl), chosen by the template.
 "~/.gitconfig.local" = { source = "~/dotfiles/git/gitconfig.local.tera", mode = "template" }
 "~/.config/fnox/config.toml" = { source = "~/dotfiles/.config/fnox/config.toml" }
+"~/.config/fnox/backends" = { source = "~/dotfiles/.config/fnox/backends" }
+"~/.config/fnox/config.local.toml" = { content = "# Machine-local fnox configuration (managed by persona bootstrap or local edits).\n", create_if_missing = true }
+# Manage ~/.ssh/config via Include entries instead of symlinking ~/.ssh so
+# machine-local keys and ~/.ssh/config.persona are preserved cleanly.
+"~/.ssh/config/persona" = { line = "Include ~/.ssh/config.persona", position = "prepend" }
+"~/.ssh/config/shared" = { block = "Include ~/dotfiles/ssh/config" }
 "~/.config/mise/config.toml" = { source = "~/dotfiles/.config/mise/config.toml" }
 "~/.config/mise/config.macos.toml" = { source = "~/dotfiles/.config/mise/config.macos.toml", variants = [{ os = "macos" }] }
 # config.macos-arm64.toml was merged into config.macos.toml; remove the old
 # link on Macs that still have it (mise removes the link, never its target).
 "~/.config/mise/config.macos-arm64.toml" = { mode = "absent", variants = [{ os = "macos" }] }
 "~/.config/mise/scripts" = { source = "~/dotfiles/.config/mise/scripts", mode = "symlink-each" }
+"~/.config/mise/tasks" = { source = "~/dotfiles/.config/mise/tasks", mode = "symlink-each" }
+"~/.config/mise/conf.d/backends" = { source = "~/dotfiles/.config/mise/backends" }
+
+[tasks.bootstrap]
+description = "Final bootstrap step: apply selected PERSONA (if set) after dotfiles and tools are installed"
+shell = "pwsh -NoProfile -Command"
+run = '''
+$ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($env:PERSONA)) {
+    Write-Output '[bootstrap] No PERSONA selected; base bootstrap complete.'
+    exit 0
+}
+Write-Output "[bootstrap] Applying persona '$($env:PERSONA)'..."
+& mise run persona:apply
+exit $LASTEXITCODE
+'''

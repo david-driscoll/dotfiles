@@ -1,0 +1,4 @@
+#:schema https://fnox.jdx.dev/schema.json
+# Secret-backend layer: local (age + OS keychain only; no external vault).
+# Imported by machine-local ~/.config/fnox/config.local.toml when a persona
+# selects `secret_backend: local`.

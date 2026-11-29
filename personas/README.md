@@ -1,0 +1,148 @@
+# Personas
+
+Per-machine identity and secret-backend definitions stored as SOPS + age encrypted YAML files.
+
+## Layered architecture
+
+Machine setup composes four clean layers managed natively by **mise** and **fnox**:
+
+1. **Base layer** — `.config/mise/config.toml` (shared tools, dotfiles, `bootstrap` task) + `.config/mise/tasks/persona/*.ps1` (mise PowerShell file tasks: `persona:apply`, `persona:keychain`, `persona:status`, `persona:reset`) + `.config/fnox/config.toml` (`[audit]`, daemon TTLs, OS keychain provider, `import = ["./config.local.toml"]`).
+2. **OS / Workspace layer** — `.config/mise/config.macos.toml`, `config.linux.toml`, `config.coder.toml` (no hardcoded secret manager or `SSH_AUTH_SOCK`).
+3. **Secret-backend layer** — selectable mise (`.config/mise/backends/mise.backend-<backend>.toml`, deployed as a `conf.d` folder at `~/.config/mise/conf.d/backends` and matched natively by Renovate's `**/mise{,.*}.toml` pattern) and fnox (`.config/fnox/backends/<backend>.toml`) layers for:
+   - `1password` — 1Password CLI (`op`), 1Password SSH agent socket + `~/.config/1Password/ssh/agent.toml`
+   - `bitwarden` — Bitwarden CLI (`bw` or `rbw`), Bitwarden SSH agent socket
+   - `gopass` — fnox `gopass` provider + native `ssh-agent` (`AddKeysToAgent yes`)
+   - `local` — user-directory secrets (`~/.ssh/`, `~/.config/`, age-only, no external vault)
+4. **Persona layer (`personas/<name>.yaml`)** — one SOPS + age encrypted YAML file per persona holding Git identity (`name`, `email`, `signing_key`, optional `extra`), SSH public keys (`allowed_signers`, `authorized_keys`, optional per-host `IdentityFile`/`IdentitiesOnly` routing), secret backend selection + backend settings, age public key(s), and optional fnox providers/secrets.
+
+## Reserved Matrix persona names
+
+Keep committed persona names neutral — never label personas as "work" or "personal".
+
+| Persona | Secret backend | Status |
+| --- | --- | --- |
+| `neo` | `1password` | Scaffolded (`personas/neo.yaml`) — admin key holder |
+| `commander-lock` | `bitwarden` | Scaffolded (`personas/commander-lock.yaml`) |
+| `trinity` | — | Reserved |
+| `morpheus` | — | Reserved |
+| `agent-smith` | — | Reserved |
+| `the-oracle` | — | Reserved |
+
+See [`_template.yaml`](_template.yaml) for an unencrypted reference showing all four backends (`1password`, `bitwarden`, `gopass`, `local`) and multi-SSH-key routing.
+
+## Strict one-way age recipient policy
+
+`.sops.yaml` enforces recipient boundaries per persona file:
+
+- `personas/neo.yaml` authorizes **only** the `neo` admin age key (`age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6`).
+- Every other `personas/<name>.yaml` authorizes **only** that persona's own age public key(s) plus the `neo` admin key.
+- Authority is strictly one-way: `neo` can decrypt and update any persona file; no other persona can decrypt `neo` or another persona.
+- `mise run persona:apply` verifies SOPS recipient metadata before writing machine-local files and fails loudly on any unauthorized recipient.
+
+## Once-per-machine bootstrap
+
+Set `PERSONA` before running `mise bootstrap --yes` (or the OS installer):
+
+```sh
+# macOS
+PERSONA=neo setup/setup-macos.sh
+
+# Linux / WSL
+PERSONA=commander-lock ./install.sh
+
+# Directly with mise (after ~/.config/mise is linked)
+PERSONA=neo mise bootstrap --yes
+```
+
+```powershell
+# Windows
+$env:PERSONA = 'commander-lock'
+.\setup\setup.ps1
+# or directly:
+$env:PERSONA = 'commander-lock'; mise bootstrap --yes
+```
+
+Omitting `PERSONA` runs a clean base bootstrap (ideal for ephemeral Codespaces / Coder workspaces) without decrypting any persona or touching `~/.gitconfig.machine` / `~/.ssh/config.persona`.
+
+### What `mise bootstrap` generates when `PERSONA` is set
+
+- `~/.gitconfig.machine` — `[user]` (`name`, `email`, `signingkey`) and optional `git.extra` sections (included by `~/dotfiles/git/gitconfig`, which sets `user.useConfigOnly = true`, `gpg.format = ssh`, `gpg.ssh.program = ssh-keygen`, and `gpg.ssh.allowedSignersFile = ~/.ssh/allowed_signers`)
+- `~/.ssh/allowed_signers` — signing public keys paired with email(s)
+- `~/.ssh/authorized_keys` — authorized SSH public keys
+- `~/.ssh/config.persona` — backend `IdentityAgent` (or `AddKeysToAgent yes` for `gopass`/`local`) and per-host `IdentityFile`/`IdentitiesOnly` routing (included at the top of `~/.ssh/config` via mise's managed edit)
+- `~/.config/1Password/ssh/agent.toml` — generated for `1password` personas
+- `~/.config/fnox/config.local.toml` — imports `./backends/<backend>.toml`, configures `[providers.age]` with OS keychain + fallback identities, backend overrides, and persona fnox providers/secrets
+- `~/.config/mise/conf.d/persona.local.toml` (gitignored) — static `DOTFILES_ACTIVE_PERSONA`, `PERSONA_BACKEND`, OS-appropriate `SSH_AUTH_SOCK` (for `1password`/`bitwarden` only), `PERSONA_WSL_SSH_RELAY = "1"` (on WSL with `1password`/`bitwarden` only), and macOS `[bootstrap.macos.launchd.agents.persona-ssh-agent]`
+- `~/.config/mise/miserc.local.toml` (gitignored) — selects `backend-<backend>` while preserving workspace environments such as `coder`
+
+## Keychain bootstrap & age key input
+
+Private age keys are **never** generated or stored inside `~/.config/mise` (which is symlinked/junctioned into this repository on macOS and Windows).
+
+During `mise run persona:apply` (or standalone via `mise run persona:keychain`), the age private key is resolved from the first available source:
+
+1. `SOPS_AGE_KEY` or `FNOX_AGE_KEY` (inline `AGE-SECRET-KEY-1...`)
+2. `SOPS_AGE_KEY_FILE` or `FNOX_AGE_KEY_FILE` (path to key file)
+3. `~/.config/fnox/age.txt`
+4. SOPS default key path (`~/.config/sops/age/keys.txt` on Unix, `%APPDATA%\sops\age\keys.txt` on Windows)
+5. Existing OS keychain entry (`fnox` keychain provider, service `fnox-global`, account `age-key`)
+6. External vault lookup when `PERSONA_KEY_PROVIDER` (`1password` | `bitwarden` | `gopass`) and `PERSONA_KEY_REF` are set
+
+Once resolved, the key is stored into the OS keychain via `fnox` (macOS Keychain, Windows Credential Manager, or Linux Secret Service) so subsequent runs and `fnox` commands unlock without keeping a plaintext key file on disk. On headless machines without a Secret Service, bootstrap warns and falls back cleanly to file-based identity.
+
+```sh
+# Bootstrap OS keychain explicitly from a key file or vault
+SOPS_AGE_KEY_FILE=/path/to/age.txt mise run persona:keychain
+PERSONA_KEY_PROVIDER=1password PERSONA_OP_VAULT=Development PERSONA_KEY_REF=age.key/credential mise run persona:keychain
+```
+
+## Editing, adding, and re-encrypting personas with SOPS
+
+### Edit an existing persona
+
+```sh
+# Using a local key file or SOPS_AGE_KEY:
+SOPS_AGE_KEY_FILE=~/.config/fnox/age.txt sops personas/commander-lock.yaml
+
+# Re-apply to this machine after editing:
+PERSONA=commander-lock mise run persona:apply
+```
+
+### Add a new persona
+
+1. Generate an age keypair for the new persona (outside the repo, e.g. `~/.config/fnox/age.txt`):
+   ```sh
+   age-keygen -o ~/.config/fnox/age.txt
+   age-keygen -y ~/.config/fnox/age.txt
+   ```
+2. Add a `creation_rules` entry in `.sops.yaml` for `personas/<name>.yaml` listing **only** the new persona's age public key(s) and the `neo` admin key (`age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6`).
+3. Copy `personas/_template.yaml` to `personas/<name>.yaml`, populate its fields, and encrypt in place:
+   ```sh
+   cp personas/_template.yaml personas/trinity.yaml
+   # edit personas/trinity.yaml
+   sops encrypt -i personas/trinity.yaml
+   ```
+4. Verify only the intended recipients are listed:
+   ```sh
+   yq '.sops.age[].recipient' personas/trinity.yaml
+   ```
+
+### Re-encrypt after changing recipients in `.sops.yaml`
+
+```sh
+SOPS_AGE_KEY_FILE=~/.config/fnox/age.txt sops updatekeys personas/<name>.yaml
+```
+
+## Inspecting status and resetting a machine
+
+Check the active persona and generated files:
+
+```sh
+mise run persona:status
+```
+
+Reset a machine back to a clean base bootstrap state (removes `~/.gitconfig.machine`, `~/.ssh/allowed_signers`, `~/.ssh/authorized_keys`, `~/.ssh/config.persona`, `~/.config/mise/conf.d/persona.local.toml`, `backend-*` from `miserc.local.toml`, resets `~/.config/fnox/config.local.toml`, and unloads the macOS LaunchAgent; preserves `~/.gitconfig`, `~/.ssh/config`, and private keys):
+
+```sh
+mise run persona:reset
+```

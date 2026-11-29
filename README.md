@@ -13,7 +13,7 @@ for each machine and is not started by the dotfiles bootstrap.
 | --- | --- | --- |
 | **macOS** | Daily driver — GUI apps, full desktop | `setup/setup-macos.sh` |
 | **Linux** | GitHub Codespaces (auto-run on container create) + self-hosted Coder workspaces — ephemeral, no attached TTY | `install.sh` |
-| **Windows** | Work machine | `setup/setup.ps1` |
+| **Windows** | Native Windows workstation | `setup/setup.ps1` |
 
 ## Quick start
 
@@ -23,7 +23,11 @@ Pick your OS. Every script is idempotent — re-running it is always safe (see
 ### macOS
 
 ```sh
+# Base bootstrap (no persona)
 setup/setup-macos.sh
+
+# Bootstrap with a persona (e.g. neo / commander-lock)
+PERSONA=neo setup/setup-macos.sh
 ```
 
 In order:
@@ -36,19 +40,26 @@ In order:
 4. Installs oh-my-zsh (`--unattended`) if `~/.oh-my-zsh` doesn't exist yet —
    `.zshrc` unconditionally sources it and nothing else in this repo
    installs the framework itself.
-5. Symlinks `~/.config/mise` → this repo's `.config/mise` (see
-   [The one bootstrap symlink](#the-one-bootstrap-symlink) below).
-6. `mise trust --all`, then `mise bootstrap --yes` — installs
-   `[bootstrap.packages]` (Homebrew formulae, `brew-cask:` GUI apps and
-   `mas:` App Store apps), applies `[dotfiles]`, and installs `[tools]`.
-   Sign in to the App Store first, or the `mas:` entries fail.
+5. Links per-file mise configs (`config.toml`, `config.macos.toml`) into
+   `~/.config/mise` (see [The one bootstrap symlink](#the-one-bootstrap-symlink)
+   below).
+6. Trusts explicit repo mise config paths and runs `mise bootstrap --yes` —
+   installs `[bootstrap.packages]` (Homebrew formulae, `brew-cask:` GUI apps
+   and `mas:` App Store apps), applies `[dotfiles]` (including
+   `~/.config/mise/tasks` and `~/.config/mise/conf.d/backends`), installs
+   `[tools]`, and runs `[tasks.bootstrap]` (applying `PERSONA` if set). Sign
+   in to the App Store first, or the `mas:` entries fail.
 
 Source: `setup/setup-macos.sh`.
 
 ### Linux — Codespaces, Coder, or WSL
 
 ```sh
+# Base bootstrap (default for Codespaces / Coder)
 ./install.sh
+
+# With a persona (e.g. WSL or bare-metal Linux)
+PERSONA=commander-lock ./install.sh
 ```
 
 GitHub Codespaces runs this automatically on container creation. In order:
@@ -56,10 +67,12 @@ GitHub Codespaces runs this automatically on container creation. In order:
 1. Installs mise via `curl -fsSL https://mise.run | sh`-equivalent (downloads
    the installer first, sanity-checks it isn't truncated, then runs it) if
    mise isn't already resolvable.
-2. Symlinks `~/.config/mise` → this repo's `.config/mise`.
-3. `mise trust --all`, then `mise bootstrap --yes` — installs
-   `[dotfiles]` and `[tools]` (no `[bootstrap.packages]` on Linux by
-   default — see the [tool table](#tool-table)).
+2. Links `~/dotfiles` and per-file mise configs (`config.toml`,
+   `config.linux.toml`, and workspace layer if detected) into `~/.config/mise`.
+3. Trusts explicit repo mise config paths and runs `mise bootstrap --yes` —
+   installs `[dotfiles]` (including `~/.config/mise/tasks` and
+   `~/.config/mise/conf.d/backends`), `[tools]`, and runs `[tasks.bootstrap]`
+   (no-op when `PERSONA` is unset; decrypts `personas/<PERSONA>.yaml` when set).
 4. Checks (never triggers) `gh` auth: logs whether `gh` is already
    authenticated, has `GITHUB_TOKEN`/`GH_TOKEN` available, or needs
    `gh auth login` run by hand later. It never calls `gh auth login` itself
@@ -67,7 +80,10 @@ GitHub Codespaces runs this automatically on container creation. In order:
    non-interactive container build.
 
 `uname -s` reports WSL as plain `Linux` (same as mise sees it), so this
-script also covers WSL with no special-casing.
+script also covers WSL with no special-casing. On WSL, `.wslrc` and
+`profile.linux.ps1` only start the `socat` + `npiperelay.exe` SSH agent relay
+when the active persona uses a Windows-hosted agent (`1password` or
+`bitwarden`, which sets `PERSONA_WSL_SSH_RELAY = "1"`).
 
 If run on macOS, `install.sh` detects `Darwin` and `exec`s straight into
 `setup/setup-macos.sh` instead — same process, so that script's exit code
@@ -82,7 +98,13 @@ Open an elevated PowerShell prompt (the script self-elevates via UAC if you
 don't) and run:
 
 ```powershell
+# Base bootstrap
 setup\setup.ps1
+
+# With a persona
+$env:PERSONA = 'commander-lock'
+setup\setup.ps1
+# or: setup\setup.ps1 -Persona commander-lock
 ```
 
 In order:
@@ -94,29 +116,73 @@ In order:
    if not already enabled/installed.
 3. `winget install jdx.mise` and `winget install Git.Git`, then refreshes
    this process's `PATH` from the registry (winget doesn't do this for you).
-4. Junctions `%USERPROFILE%\.config\mise` → this repo's `.config\mise`
-   (falls back to setting `MISE_GLOBAL_CONFIG_FILE` if the junction can't be
-   created).
+4. Backs up any existing real `%USERPROFILE%\.config\mise` directory and
+   junctions `%USERPROFILE%\.config\mise` → this repo's `.config/mise`
+   (falling back to `MISE_CONFIG_DIR` — never `MISE_GLOBAL_CONFIG_FILE` — if
+   the junction cannot be created).
 5. Writes a one-line stub at every PowerShell profile path (Windows
    PowerShell 5.1 and PowerShell 7, both `profile.ps1` and
    `Microsoft.PowerShell_profile.ps1`) that dot-sources this repo's
    `profile.ps1` — see [Windows caveats](#platform-caveats) for why these
    are stubs, not `[dotfiles]` entries.
 6. Clears out an old `~/.gitconfig` link (or a copy of `git/gitconfig`,
-   kept as a `.bak`) so mise can seed the machine-owned file, then runs
-   `mise trust --all` and `mise bootstrap --yes` — applies dotfiles and
-   installs the pinned tools through the same declarative bootstrap used on
-   macOS and Linux. Before running it, the script makes mise's .NET SDK root
+   kept as a `.bak`) so mise can seed the machine-owned file, trusts explicit
+   config paths, and runs `mise bootstrap --yes` — applying dotfiles,
+   installing pinned tools, and running `[tasks.bootstrap]` (which applies
+   `PERSONA` if set). Before running it, the script makes mise's .NET SDK root
    the active `dotnet` host so the dotnet backend can verify its installation.
 7. Installs the winget package list at the bottom of the script — GUI apps
    and platform pieces mise/aqua has no backend for (1Password, VS Code,
    browsers, Docker Desktop, fonts, etc.).
 
-**Note:** `setup/setup.ps1` was authored and statically verified (PowerShell
-AST parse) from macOS — it has not yet been run on a real Windows machine.
-Treat the first run as a dry run you watch closely.
-
 Source: `setup/setup.ps1`.
+
+### Layered persona setup
+
+Machine identity, SSH agent selection, and secret manager wiring use four
+composable layers driven by `mise`, `fnox`, and `SOPS + age`:
+
+1. **Base layer** — `.config/mise/config.toml` and `.config/fnox/config.toml`
+   (preserving `[audit]` and `[daemon]` TTLs; see [`.config/fnox/README.md`](.config/fnox/README.md)).
+2. **OS / Workspace layer** — `config.macos.toml`, `config.linux.toml`,
+   `config.coder.toml` (no hardcoded 1Password or `SSH_AUTH_SOCK`).
+3. **Secret-backend layer** — selectable mise
+   (`.config/mise/backends/mise.backend-<backend>.toml`, linked to
+   `~/.config/mise/conf.d/backends` and matched by Renovate's `mise` manager)
+   and fnox (`.config/fnox/backends/<backend>.toml`) configs for `1password`,
+   `bitwarden`, `gopass`, and `local`.
+4. **Persona layer (`personas/<name>.yaml`)** — SOPS + age encrypted YAML files
+   with strict one-way recipient rules in `.sops.yaml`, managed by PowerShell
+   file tasks in `.config/mise/tasks/persona/` (`persona:apply`,
+   `persona:keychain`, `persona:status`, `persona:reset`).
+
+Common persona commands:
+
+```sh
+# Apply a persona once per machine (also invoked automatically by `mise bootstrap`)
+PERSONA=neo mise bootstrap --yes
+
+# Bootstrap the OS keychain with this machine's age private key
+SOPS_AGE_KEY_FILE=~/.config/fnox/age.txt mise run persona:keychain
+
+# Inspect active persona and generated files
+mise run persona:status
+
+# Edit / re-encrypt a persona with SOPS
+SOPS_AGE_KEY_FILE=~/.config/fnox/age.txt sops personas/commander-lock.yaml
+
+# Reset machine back to a clean base bootstrap state
+mise run persona:reset
+```
+
+Run the isolated end-to-end test suite with:
+
+```powershell
+pwsh -NoProfile -File tests\persona.ps1
+```
+
+See [`personas/README.md`](personas/README.md) for the full schema, reserved
+Matrix names, recipient policy, keychain bootstrap details, and SOPS workflows.
 
 ### PowerShell profile performance
 

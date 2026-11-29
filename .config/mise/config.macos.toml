@@ -1,9 +1,8 @@
 [env]
-# Point every shell at the 1Password SSH agent. ~/.ssh/config's IdentityAgent
-# only covers `ssh`; `ssh-keygen -Y sign`, `ssh-add` and anything else that
-# talks to an agent read SSH_AUTH_SOCK alone, and on macOS that otherwise
-# defaults to launchd's agent, which holds none of the 1Password keys.
-SSH_AUTH_SOCK = "{{env.HOME}}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+# SSH_AUTH_SOCK, 1Password agent.toml, and fnox backend config are intentionally
+# NOT hardcoded here — they live in the secret-backend layer and machine-local
+# ~/.config/mise/conf.d/persona.local.toml (applied by `mise bootstrap` /
+# `mise run persona:apply`).
 
 [tools]
 terraform = "1.17.2" # aqua:hashicorp/terraform
@@ -240,10 +239,6 @@ login_shell = "{{env.HOME}}/.local/share/mise/installs/powershell/latest/pwsh"
 
 [dotfiles]
 "~/.config/karabiner/karabiner.json" = { source = "~/dotfiles/karabiner/karabiner.json" }
-"~/.config/1Password/ssh/agent.toml" = { source = "~/dotfiles/1password/agent.toml" }
-# "~/.ssh" = { source = "~/dotfiles/ssh", mode = "symlink-each" }
-# To be fixed when the issue is resolved, see https://github.com/jdx/fnox/pull/818
-"~/.config/fnox/config.toml" = { source = "~/dotfiles/.config/fnox/config.macos.toml" }
 
 ## mac:* tasks — inventory and drift between this Mac, the other Mac, and the
 ## config above. All read-only. Snapshots list installed software, so they go

@@ -1,5 +1,6 @@
-# PreferredAuthentications publickey
-Include ~/.ssh/1Password/config
+# Shared SSH host configuration included from ~/.ssh/config via mise's
+# managed block. Backend-specific IdentityAgent and persona host rules live
+# in ~/.ssh/config.persona (included ahead of this file).
 
 Host github.com
   HostName ssh.github.com
@@ -14,9 +15,6 @@ Host ssh.github.com
 Host gist.github.com
   HostName gist.github.com
   PreferredAuthentications publickey
-
-Host *
-  IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
 
 CanonicalizeHostname yes
 CanonicalizeFallbackLocal yes

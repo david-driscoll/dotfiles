@@ -1,0 +1,12 @@
+# Secret-backend mise layer: Bitwarden.
+# Selected in ~/.config/mise/miserc.local.toml by `mise run persona:apply`.
+# Machine-local SSH_AUTH_SOCK and macOS LaunchAgent live in
+# ~/.config/mise/conf.d/persona.local.toml (gitignored).
+
+[env]
+PERSONA_SECRET_BACKEND = "bitwarden"
+
+[tools]
+# npm:@bitwarden/cli works consistently across macOS, Linux, and Windows
+# (aqua:bitwarden/clients renamed release zip assets in 2026.11.x).
+"npm:@bitwarden/cli" = "2026.11.1"

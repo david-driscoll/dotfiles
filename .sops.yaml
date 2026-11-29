@@ -1,5 +1,21 @@
+# Strict one-way age recipient policy for personas:
+# - personas/neo.yaml: admin key (neo) ONLY
+# - personas/<other>.yaml: that persona's own age key(s) + admin key (neo)
+# Reserved Matrix persona names:
+#   neo, commander-lock, trinity, morpheus, agent-smith, the-oracle
 creation_rules:
+  - path_regex: (^|[/\\])personas[/\\]neo\.yaml$
+    key_groups:
+      - age:
+          - age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
+
+  - path_regex: (^|[/\\])personas[/\\]commander-lock\.yaml$
+    key_groups:
+      - age:
+          - age1wl6h5q9g4vdw69zf02su7780kj6jpvdsuty20wds2nnq73qjds6qkh4aew
+          - age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
+
+  # Default rule for any other encrypted files in this repository: admin key only.
   - key_groups:
       - age:
-        - age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
-        - age1wl6h5q9g4vdw69zf02su7780kj6jpvdsuty20wds2nnq73qjds6qkh4aew
+          - age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
