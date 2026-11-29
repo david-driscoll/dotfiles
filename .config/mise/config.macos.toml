@@ -94,13 +94,15 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 
 # --- Dictation ---
 "brew-cask:macparakeet" = "latest"
-"brew-cask:typewhisper/tap/typewhisper" = "latest"
+# typewhisper is installed by a [bootstrap.hooks] post-packages command: mise
+# needs Ruby 3 to evaluate third-party tap casks (macOS ships 2.6), and one it
+# can't read makes `mise bootstrap status`, `plan` and `--dry-run` fail.
 
 # --- Terminals ---
 "brew-cask:iterm2" = "latest"
 "brew-cask:ghostty" = "latest"
 "brew-cask:warp" = "latest"
-"brew-cask:muxy-app/tap/muxy" = "latest"
+# muxy: installed by a [bootstrap.hooks] post-packages command (tap cask; see typewhisper).
 # No PowerShell package here: the login shell is mise's own pwsh from
 # [tools] (see [bootstrap.user] below). Homebrew removed the
 # self-contained `powershell` cask (2026-11), and the `powershell` formula
@@ -170,6 +172,8 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 [bootstrap.hooks]
 post-packages = [
     "brew list --cask netbird-ui >/dev/null 2>&1 || brew install --cask netbirdio/tap/netbird-ui",
+    "brew list --cask typewhisper >/dev/null 2>&1 || brew install --cask typewhisper/tap/typewhisper",
+    "brew list --cask muxy >/dev/null 2>&1 || brew install --cask muxy-app/tap/muxy",
     "bash ~/dotfiles/.config/mise/scripts/install-mactap.sh", # MacTap has no cask
 ]
 pre-user = [
