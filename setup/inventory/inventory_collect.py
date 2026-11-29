@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Collect a read-only JSON snapshot of this Mac's apps and tools."""
 
-# Covers apps (with Spotlight last-used dates), Homebrew, the Mac App Store,
+# Covers apps (with Spotlight last-used dates), Homebrew, the Mac App Store
+# (Mac apps and wrapped iPhone/iPad apps),
 # mise, other global package managers, startup items and shell-history usage.
 #
 # Self-contained on purpose: it needs only the system python3 (3.9, from the
@@ -250,7 +251,34 @@ def collect_mas() -> List[Json]:
         match = re.match(r"\s*(\d+)\s+(.+?)\s+\(([^)]*)\)\s*$", line)
         if match:
             apps.append({"id": match.group(1), "name": match.group(2).strip(), "version": match.group(3)})
+    # `mas list` covers Mac apps only. iPhone/iPad apps installed from the App
+    # Store on Apple Silicon are wrapped bundles it never reports.
+    listed = {a["id"] for a in apps}
+    for path in find_apps():
+        meta = wrapped_ios_app(path)
+        if meta and meta["id"] not in listed:
+            listed.add(meta["id"])
+            apps.append({"id": meta["id"], "name": meta["name"], "version": meta["version"], "ios": True})
     return apps
+
+
+def wrapped_ios_app(path: Path) -> Json:
+    """App Store metadata of an iPhone/iPad app wrapped for the Mac, or {}."""
+    # These bundles hold the real app under Wrapper/, with no Contents/ and no
+    # _MASReceipt; Wrapper/iTunesMetadata.plist carries the App Store ID.
+    try:
+        with open(path / "Wrapper" / "iTunesMetadata.plist", "rb") as handle:
+            data = plistlib.load(handle)
+    except Exception:  # pylint: disable=broad-except
+        return {}
+    if not isinstance(data, dict) or not data.get("itemId"):
+        return {}
+    return {
+        "id": str(data["itemId"]),
+        "name": data.get("itemName") or path.stem,
+        "version": data.get("bundleShortVersionString") or data.get("bundleVersion"),
+        "bundle_id": data.get("softwareVersionBundleId"),
+    }
 
 
 def mise_tool_bins(install_path: str, bin_dirs: List[Path]) -> List[str]:
@@ -656,16 +684,20 @@ def app_entry(path: Path, index: AppIndex) -> Json:
     attrs = spotlight_attrs(path)
     plist = info_plist(path)
     bundle_id = attrs.get("kMDItemCFBundleIdentifier") or plist.get("CFBundleIdentifier")
-    has_receipt = bool(attrs.get("kMDItemAppStoreHasReceipt")) or (path / "Contents" / "_MASReceipt").exists()
+    ios = wrapped_ios_app(path)
+    bundle_id = bundle_id or ios.get("bundle_id")
+    has_receipt = (bool(ios) or bool(attrs.get("kMDItemAppStoreHasReceipt"))
+                   or (path / "Contents" / "_MASReceipt").exists())
     cask = index.cask_for(path, bundle_id)
     return {
         "name": path.stem,
         "path": str(path),
         "bundle_id": bundle_id,
-        "version": attrs.get("kMDItemVersion") or plist.get("CFBundleShortVersionString"),
+        "version": attrs.get("kMDItemVersion") or plist.get("CFBundleShortVersionString") or ios.get("version"),
         "source": app_source(path, bundle_id, cask, has_receipt),
         "cask": cask,
-        "mas_id": index.mas_id_for(path.stem, has_receipt),
+        "mas_id": ios.get("id") or index.mas_id_for(path.stem, has_receipt),
+        "ios": bool(ios),
         "last_used": last_used_iso(attrs.get("kMDItemLastUsedDate")),
         "use_count": attrs.get("kMDItemUseCount"),
         "activity": iso(activity_time(bundle_id, path.stem)),

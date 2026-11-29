@@ -78,7 +78,7 @@ def cask_tokens(snap: Json) -> Set[str]:
 
 def mas_labels(snap: Json) -> Set[str]:
     """Label each App Store app of a snapshot as 'Name (id)'."""
-    return {f"{m['name']} ({m['id']})" for m in snap.get("mas", [])}
+    return {f"{m['name']} ({m['id']}{', iPhone/iPad' if m.get('ios') else ''})" for m in snap.get("mas", [])}
 
 
 def section_packages(ctx: DiffContext) -> List[str]:
