@@ -18,6 +18,7 @@ job; removing stays a manual, reviewed step.
 | Homebrew formulae with no registry entry | `"brew:<formula>"` in `config.macos.toml` `[bootstrap.packages]` | `mise bootstrap` |
 | GUI apps | `"brew-cask:<cask>"` in the same table | `mise bootstrap` |
 | Mac App Store apps | `"mas:<id>"` in the same table (`mas list` shows IDs) | `mise bootstrap` (signed in to the App Store) |
+| Casks mise can't evaluate, and apps with no cask | `[bootstrap.hooks]` post-packages in `config.macos.toml` (a `brew install --cask` command, or a script that installs to `/Applications/<App>.app`) | `mise bootstrap` |
 | iPhone/iPad apps from the App Store | can't be declared: `mas` only sees the Mac App Store. The report lists them with their App Store IDs | App Store > your account > iPhone & iPad Apps |
 | macOS settings | `[bootstrap.macos.*]` in `config.macos.toml` | `mise bootstrap` |
 | Dotfiles | `[dotfiles]` | `mise bootstrap` / `mise dotfiles apply` |
