@@ -79,6 +79,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 
 # --- Security & networking ---
 "brew-cask:1password-cli" = "latest"
+"brew-cask:1password" = "latest"
 "brew-cask:tailscale-app" = "latest"
 # netbird-ui: installed by the post-packages hook below, not here — its tap
 # cask uses `set_permissions`, which mise's cask evaluator can't read, and one
@@ -89,6 +90,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 # --- Input, window & display utilities ---
 "brew-cask:karabiner-elements" = "latest"
 "brew-cask:linearmouse" = "latest"
+"brew-cask:unnaturalscrollwheels" = "latest"
 "brew-cask:hiddenbar" = "latest"
 "brew-cask:alcove" = "latest"
 "brew-cask:dockdoor" = "latest"
@@ -127,6 +129,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "brew-cask:devtoys" = "latest"
 "brew-cask:paseo" = "latest"
 "brew-cask:copilot-cli" = "latest"
+"brew-cask:claude" = "latest"
 "brew-cask:android-platform-tools" = "latest"
 "mas:899247664" = "latest" # TestFlight
 "mas:1672838783" = "latest" # Nautik for Kubernetes
@@ -134,6 +137,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 
 # --- Browsers ---
 "brew-cask:google-chrome" = "latest"
+"brew-cask:arc" = "latest"
 "brew-cask:vivaldi" = "latest"
 "brew-cask:zen" = "latest"
 
@@ -145,6 +149,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 
 # --- Media & home ---
 "brew-cask:moonlight" = "latest"
+"brew-cask:vlc" = "latest"
 "mas:1136220934" = "latest" # Infuse
 "mas:6761283970" = "latest" # Moonfin
 "mas:1099568401" = "latest" # Home Assistant

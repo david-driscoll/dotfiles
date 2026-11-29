@@ -128,6 +128,18 @@ def lines_of(out: Optional[str]) -> List[str]:
     return [line.strip() for line in (out or "").splitlines() if line.strip()]
 
 
+def parse_volta(out: Optional[str]) -> List[str]:
+    """`volta list all --format=plain` lines as `name@version (kind)`."""
+    # Lines look like "package azurite@3.12.0 / azurite, ... / node@14 npm@built-in (default)"
+    # or "runtime node@18.19.0 (default)"; keep the kind and the name@version.
+    items = []
+    for line in lines_of(out):
+        kind, _, rest = line.partition(" ")
+        name = rest.split(" ", 1)[0]
+        items.append(name if kind == "package" else f"{name} ({kind})")
+    return items
+
+
 # --------------------------------------------------------------------------
 # host
 # --------------------------------------------------------------------------
@@ -393,7 +405,7 @@ OTHER_MANAGERS = (
     ("gh_extensions", ["gh", "extension", "list"], parse_gh_extensions),
     ("vscode_extensions", ["code", "--list-extensions"], parse_words),
     ("vscode_insiders_extensions", ["code-insiders", "--list-extensions"], parse_words),
-    ("volta", ["volta", "list", "all", "--format=plain"], lines_of),
+    ("volta", ["volta", "list", "all", "--format=plain"], parse_volta),
     ("krew", ["kubectl", "krew", "list"], parse_words),
 )
 
@@ -651,9 +663,7 @@ class AppIndex:
         self.by_norm: Dict[str, str] = {}
         for cask in brew.get("casks", []):
             self._add_cask(cask)
-        names = [m["name"].lower() for m in mas]
-        # Two App Store apps can share a name ("Copilot"); don't guess an ID then.
-        self.mas_by_name = {m["name"].lower(): m["id"] for m in mas if names.count(m["name"].lower()) == 1}
+        self.mas = [m for m in mas if not m.get("ios")]
         self.login_items = {s.lower() for s in login.get("login_items", [])}
 
     def _add_cask(self, cask: Json) -> None:
@@ -668,14 +678,23 @@ class AppIndex:
         return (self.by_app.get(path.name) or self.by_bundle.get(bundle_id or "")
                 or self.by_norm.get(norm(path.stem)))
 
-    def mas_id_for(self, name: str, has_receipt: bool) -> Optional[str]:
+    def mas_id_for(self, name: str, version: Optional[str], has_receipt: bool) -> Optional[str]:
         """App Store ID by name; with a receipt, also by first word."""
-        found = self.mas_by_name.get(name.lower())
+        found = self._pick([m for m in self.mas if m["name"].lower() == name.lower()], version)
         if found is not None or not has_receipt:
             return found
         # Store names sometimes differ ("Keynote" vs "Keynote Creator Studio").
         first = name.lower().split()[0]
-        return next((i for n, i in self.mas_by_name.items() if n.split()[0] == first), None)
+        return self._pick([m for m in self.mas if m["name"].lower().split()[0] == first], version)
+
+    @staticmethod
+    def _pick(candidates: List[Json], version: Optional[str]) -> Optional[str]:
+        """The one candidate's ID; when several share a name, the one whose
+        version matches the app's (old and new iWork are both "Keynote").
+        Two different apps can share a name ("Copilot"), so never guess."""
+        if len(candidates) > 1:
+            candidates = [m for m in candidates if version and m.get("version") == version]
+        return candidates[0]["id"] if len(candidates) == 1 else None
 
 
 def is_apple_app(path: Path, bundle_id: str, has_receipt: bool) -> bool:
@@ -716,14 +735,15 @@ def app_entry(path: Path, index: AppIndex) -> Json:
     has_receipt = (bool(ios) or bool(attrs.get("kMDItemAppStoreHasReceipt"))
                    or (path / "Contents" / "_MASReceipt").exists())
     cask = index.cask_for(path, bundle_id)
+    version = attrs.get("kMDItemVersion") or plist.get("CFBundleShortVersionString") or ios.get("version")
     return {
         "name": path.stem,
         "path": str(path),
         "bundle_id": bundle_id,
-        "version": attrs.get("kMDItemVersion") or plist.get("CFBundleShortVersionString") or ios.get("version"),
+        "version": version,
         "source": app_source(path, bundle_id, cask, has_receipt),
         "cask": cask,
-        "mas_id": ios.get("id") or index.mas_id_for(path.stem, has_receipt),
+        "mas_id": ios.get("id") or index.mas_id_for(path.stem, version, has_receipt),
         "ios": bool(ios),
         "last_used": last_used_iso(attrs.get("kMDItemLastUsedDate")),
         "use_count": attrs.get("kMDItemUseCount"),

@@ -154,11 +154,19 @@ def config_files(dotfiles: Path) -> List[Path]:
     return [f for f in files if f.is_file()]
 
 
+def add_cask(declared: Declared, ref: str) -> None:
+    """Record a cask by token, and its full `owner/tap/token` ref for commands."""
+    declared["brew-cask"].add(ref.split("/")[-1])
+    declared["brew-cask-ref"].add(ref)
+
+
 def add_packages(declared: Declared, packages: Json) -> None:
     """Record `manager:package` keys from [bootstrap.packages]."""
     for key in packages:
         manager, _, package = key.partition(":")
-        if manager in declared:
+        if manager == "brew-cask":
+            add_cask(declared, package)
+        elif manager in declared:
             declared[manager].add(package.split("/")[-1])
 
 
@@ -173,7 +181,31 @@ def add_hook_casks(declared: Declared, hooks: Json) -> None:
     """Casks mise can't evaluate are installed by `brew install --cask` hooks."""
     for command in hook_commands(hooks):
         for token in re.findall(r"brew install --cask\s+(\S+)", command):
-            declared["brew-cask"].add(token.split("/")[-1])
+            add_cask(declared, token)
+
+
+def hook_script_text(command: str, dotfiles: Path) -> str:
+    """The contents of every script file a hook command names."""
+    # Hooks say `bash ~/dotfiles/.config/mise/scripts/x.sh`. Read the copy in
+    # the dotfiles being reported on, which may be a checkout elsewhere.
+    texts = []
+    for token in (t.strip("'\"") for t in command.split()):
+        if not token.startswith(("~", "/")):
+            continue
+        candidates = [Path(token).expanduser()]
+        if token.startswith("~/dotfiles/"):
+            candidates.insert(0, dotfiles / token[len("~/dotfiles/"):])
+        path = next((p for p in candidates if p.is_file()), None)
+        if path:
+            texts.append(path.read_text(errors="replace"))
+    return "\n".join(texts)
+
+
+def add_hook_apps(declared: Declared, hooks: Json, dotfiles: Path) -> None:
+    """Apps a hook installs itself (no cask), named by their /Applications path."""
+    for command in hook_commands(hooks):
+        text = command + "\n" + hook_script_text(command, dotfiles)
+        declared["apps"] |= set(re.findall(r"/Applications/([^/\"'\s$]+\.app)", text))
 
 
 def hook_script_text(command: str, dotfiles: Path) -> str:
