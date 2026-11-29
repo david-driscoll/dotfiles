@@ -200,16 +200,43 @@ def artifact_quit_ids(artifact: Json) -> List[str]:
     return ids
 
 
+def artifact_pkg_ids(artifact: Json) -> List[str]:
+    """Installer package receipt IDs an uninstall stanza removes."""
+    ids: List[str] = []
+    for stanza in artifact.get("uninstall", []):
+        pkg_ids = stanza.get("pkgutil", []) if isinstance(stanza, dict) else []
+        ids += [pkg_ids] if isinstance(pkg_ids, str) else pkg_ids
+    # Casks may give a regex ("com.microsoft.package.*"); pkgutil needs an exact ID.
+    return [i for i in ids if re.fullmatch(r"[\w.-]+", i)]
+
+
+def pkg_app_names(pkg_ids: Iterable[str]) -> List[str]:
+    """App bundles that installer packages put directly in /Applications."""
+    # A pkg cask can install more apps than the one its uninstall stanza quits
+    # (karabiner-elements also installs Karabiner-EventViewer.app). The
+    # package receipt lists every file, so read the top-level apps from it.
+    names: List[str] = []
+    for pkg_id in pkg_ids:
+        for line in lines_of(run_out(["pkgutil", "--files", pkg_id], timeout=30)):
+            match = re.fullmatch(r"Applications/([^/]+\.app)", line)
+            if match:
+                names.append(match.group(1))
+    return names
+
+
 def cask_entry(cask: Json) -> Json:
     """Summarize one installed cask: apps, commands and bundle IDs."""
     apps: List[str] = []
     bins: List[str] = []
     bundle_ids: List[str] = []
+    pkg_ids: List[str] = []
     for artifact in cask.get("artifacts", []):
         if isinstance(artifact, dict):
             apps += artifact_app_names(artifact)
             bins += artifact_binary_names(artifact)
             bundle_ids += artifact_quit_ids(artifact)
+            pkg_ids += artifact_pkg_ids(artifact)
+    apps += [a for a in pkg_app_names(pkg_ids) if a not in apps]
     return {
         "token": cask["token"],
         "full_token": cask.get("full_token", cask["token"]),

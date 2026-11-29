@@ -26,7 +26,8 @@ def declared_note(app: Json, declared: Optional[Declared]) -> str:
     """'declared' when the dotfiles declare the app's cask or App Store ID."""
     if declared is None:
         return ""
-    if app.get("cask") in declared["brew-cask"] or app.get("mas_id") in declared["mas"]:
+    if (app.get("cask") in declared["brew-cask"] or app.get("mas_id") in declared["mas"]
+            or f"{app['name']}.app" in declared["apps"]):
         return "declared"
     return ""
 
