@@ -36,12 +36,23 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 ## `mise run mac:status` shows drift, and `mise run mac:inventory` reports
 ## what is installed but not declared here (removal candidates).
 ##
-## brew-cask entries from third-party taps (`owner/tap/cask`) need Ruby 3+ for
-## `mise bootstrap status`/`plan` to evaluate them; macOS ships Ruby 2.6. The
-## mac:* tasks below put Homebrew's bundled portable Ruby first on PATH. Apply
-## (`mise bootstrap`) works without it, since it runs Homebrew directly.
-## Before adding a tap cask, check `mise run mac:status` still lists
-## everything; casks it cannot read go in [bootstrap.hooks] instead.
+## brew-cask entries from third-party taps (`owner/tap/cask`): for
+## `mise bootstrap status`/`plan`/`--dry-run`, mise fetches each tap cask's
+## metadata from GitHub. That needs a GitHub token (GITHUB_TOKEN from fnox,
+## which `fnox activate` sets in every shell, or `fnox x -- mise bootstrap …`).
+## Anonymous requests get rate-limited, and mise then falls back to
+## evaluating the cask's Ruby, which needs Ruby 3+ (macOS ships 2.6). The
+## mac:* tasks below also put Homebrew's portable Ruby first on PATH. Apply
+## (`mise bootstrap`) works either way, since it runs Homebrew directly.
+## Every third-party tap a [bootstrap.packages] entry uses, declared as the
+## mise docs do (and as `mise bootstrap packages import` writes them). These
+## are the default URLs; `mise bootstrap packages brew tap <owner>/<tap>` adds
+## one. netbirdio/tap isn't here: netbird-ui installs from a hook (see below).
+[bootstrap.brew.taps]
+"typewhisper/tap" = "https://github.com/typewhisper/homebrew-tap.git"
+"muxy-app/tap" = "https://github.com/muxy-app/homebrew-tap.git"
+"yvgude/lean-ctx" = "https://github.com/yvgude/homebrew-lean-ctx.git"
+
 [bootstrap.packages]
 # --- shell ---
 "brew:zsh" = "latest"
@@ -94,15 +105,13 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 
 # --- Dictation ---
 "brew-cask:macparakeet" = "latest"
-# typewhisper is installed by a [bootstrap.hooks] post-packages command: mise
-# needs Ruby 3 to evaluate third-party tap casks (macOS ships 2.6), and one it
-# can't read makes `mise bootstrap status`, `plan` and `--dry-run` fail.
+"brew-cask:typewhisper/tap/typewhisper" = "latest"
 
 # --- Terminals ---
 "brew-cask:iterm2" = "latest"
 "brew-cask:ghostty" = "latest"
 "brew-cask:warp" = "latest"
-# muxy: installed by a [bootstrap.hooks] post-packages command (tap cask; see typewhisper).
+"brew-cask:muxy-app/tap/muxy" = "latest"
 # No PowerShell package here: the login shell is mise's own pwsh from
 # [tools] (see [bootstrap.user] below). Homebrew removed the
 # self-contained `powershell` cask (2026-11), and the `powershell` formula
@@ -172,8 +181,6 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 [bootstrap.hooks]
 post-packages = [
     "brew list --cask netbird-ui >/dev/null 2>&1 || brew install --cask netbirdio/tap/netbird-ui",
-    "brew list --cask typewhisper >/dev/null 2>&1 || brew install --cask typewhisper/tap/typewhisper",
-    "brew list --cask muxy >/dev/null 2>&1 || brew install --cask muxy-app/tap/muxy",
     "bash ~/dotfiles/.config/mise/scripts/install-mactap.sh", # MacTap has no cask
 ]
 pre-user = [
