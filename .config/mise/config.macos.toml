@@ -44,6 +44,15 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 ## evaluating the cask's Ruby, which needs Ruby 3+ (macOS ships 2.6). The
 ## mac:* tasks below also put Homebrew's portable Ruby first on PATH. Apply
 ## (`mise bootstrap`) works either way, since it runs Homebrew directly.
+## Every third-party tap a [bootstrap.packages] entry uses, declared as the
+## mise docs do (and as `mise bootstrap packages import` writes them). These
+## are the default URLs; `mise bootstrap packages brew tap <owner>/<tap>` adds
+## one. netbirdio/tap isn't here: netbird-ui installs from a hook (see below).
+[bootstrap.brew.taps]
+"typewhisper/tap" = "https://github.com/typewhisper/homebrew-tap.git"
+"muxy-app/tap" = "https://github.com/muxy-app/homebrew-tap.git"
+"yvgude/lean-ctx" = "https://github.com/yvgude/homebrew-lean-ctx.git"
+
 [bootstrap.packages]
 # --- shell ---
 "brew:zsh" = "latest"
