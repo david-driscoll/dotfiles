@@ -47,6 +47,11 @@ The report lists:
   Spotlight's launch record. *Data touched* is the newest change to the app's
   preferences and containers, because some apps never get a launch record
   (menu-bar agents, apps launched by JetBrains Toolbox).
+- **Declared casks installed by hand**: the config declares the cask, but the
+  app on disk didn't come from Homebrew, so `mise bootstrap` can't install
+  over it. The cleanup block adopts them (`brew install --cask --adopt`).
+- **Apps installed more than once**: the same name or bundle ID at two paths
+  (a leftover `.localized` copy, old JetBrains Toolbox versions).
 - **Ghost casks**: Homebrew still lists the cask, but its app was deleted.
 - **Homebrew formulae duplicated by a mise tool**: both put the same command
   on PATH.
