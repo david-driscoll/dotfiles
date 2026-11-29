@@ -15,7 +15,7 @@
   "internalChecksFilter": "strict",
   "packageRules": [
     {
-      "description": "Automerge patch-level mise tool bumps only. The mise manager can refresh mise.lock via `mise lock` (lib/modules/manager/mise/artifacts.ts), but that only runs if the Renovate host's allowedUnsafeExecutions includes \"mise\" -- a self-hosted/admin setting, not something this repo's config controls or can confirm. Scoping automerge to patch bumps limits the blast radius on the chance the lockfile silently isn't refreshed. Also applies to custom.regex deps (only hk.pkl's hk package URLs), so the grouped hk PR keeps the same automerge policy as the mise bump.",
+      "description": "Automerge patch-level mise tool bumps only. The mise manager can refresh mise.lock via `mise lock` (lib/modules/manager/mise/artifacts.ts), but that only runs if the Renovate host's allowedUnsafeExecutions includes \"mise\" -- a self-hosted/admin setting, not something this repo's config controls or can confirm. Scoping automerge to patch bumps limits the blast radius on the chance the lockfile silently isn't refreshed. Also applies to custom.regex deps (hk.pkl's hk package URLs, and the GitHub-release apps pinned in .config/mise/scripts/*.sh), so the grouped hk PR keeps the same automerge policy as the mise bump.",
       "matchManagers": [
         "mise",
         "custom.regex"
@@ -26,7 +26,7 @@
       "automerge": true
     },
     {
-      "description": "Minor/major mise bumps always get a reviewable PR. This repo bootstraps two of David's real machines (macOS daily driver + Windows work machine) via `mise install`, so a larger version jump merging unattended is more blast radius than is worth it. Also applies to custom.regex deps (only hk.pkl's hk package URLs), so the grouped hk PR keeps the same automerge policy as the mise bump.",
+      "description": "Minor/major mise bumps always get a reviewable PR. This repo bootstraps two of David's real machines (macOS daily driver + Windows work machine) via `mise install`, so a larger version jump merging unattended is more blast radius than is worth it. Also applies to custom.regex deps (hk.pkl's hk package URLs, and the GitHub-release apps pinned in .config/mise/scripts/*.sh), so the grouped hk PR keeps the same automerge policy as the mise bump.",
       "matchManagers": [
         "mise",
         "custom.regex"
@@ -68,6 +68,16 @@
       "packageNameTemplate": "jdx/hk",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>\\S+)"
+    },
+    {
+      "description": "Apps with no Homebrew cask that .config/mise/scripts/*.sh installs from a pinned GitHub release. A `# renovate:` comment sits directly above the TAG and SHA256 lines; github-release-attachments updates the tag and the asset's checksum together.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)\\.config/mise/scripts/[^/]+\\.sh$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n[^\\n]*\\bTAG=\"(?<currentValue>[^\"]+)\"\\s*\\n[^\\n]*\\bSHA256=\"(?<currentDigest>[a-f0-9]{64})\""
+      ]
     }
   ]
 }
