@@ -90,7 +90,6 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 # --- Input, window & display utilities ---
 "brew-cask:karabiner-elements" = "latest"
 "brew-cask:linearmouse" = "latest"
-"brew-cask:unnaturalscrollwheels" = "latest"
 "brew-cask:hiddenbar" = "latest"
 "brew-cask:alcove" = "latest"
 "brew-cask:dockdoor" = "latest"
@@ -137,7 +136,6 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 
 # --- Browsers ---
 "brew-cask:google-chrome" = "latest"
-"brew-cask:arc" = "latest"
 "brew-cask:vivaldi" = "latest"
 "brew-cask:zen" = "latest"
 
