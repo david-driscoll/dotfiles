@@ -61,11 +61,22 @@
         'would silently disappear for anyone who hasn''t set ' +
         '-InformationAction Continue, which defeats the point here.'
 )]
-param()
+param(
+    [Parameter()]
+    [string]$Persona = $env:PERSONA
+)
 
 if (-not [Security.Principal.WindowsIdentity]::GetCurrent().Owner.IsWellKnown([Security.Principal.WellKnownSidType]::BuiltinAdministratorsSid)) {
-    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-File', ('"{0}"' -f $PSCommandPath)) -Verb RunAs
+    $elevateArgs = @('-File', ('"{0}"' -f $PSCommandPath))
+    if (-not [string]::IsNullOrWhiteSpace($Persona)) {
+        $elevateArgs += @('-Persona', $Persona)
+    }
+    Start-Process -FilePath 'powershell.exe' -ArgumentList $elevateArgs -Verb RunAs
     exit
+}
+
+if (-not [string]::IsNullOrWhiteSpace($Persona)) {
+    $env:PERSONA = $Persona
 }
 
 # Local scripts need SOME execution policy that isn't the Windows client
@@ -155,7 +166,6 @@ if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
 # 6+ addition -- so every multi-segment join below is nested two-arg calls.
 $MiseConfigHome = Join-Path (Join-Path $env:USERPROFILE '.config') 'mise'
 $MiseConfigRepo = Join-Path (Join-Path $RepoRoot '.config') 'mise'
-$MiseConfigFile = Join-Path $MiseConfigRepo 'config.toml'
 $MiseDotnetRoot = Join-Path $env:LOCALAPPDATA 'mise\dotnet-root'
 
 $ExistingLink = Get-Item -LiteralPath $MiseConfigHome -ErrorAction SilentlyContinue
@@ -175,8 +185,10 @@ if (-not $LinkIsCorrect) {
             # it pointed at untouched.
             Remove-Item -LiteralPath $MiseConfigHome -Force
         } else {
-            # A real, non-linked directory (or a stray file) -- safe to clear.
-            Remove-Item -LiteralPath $MiseConfigHome -Recurse -Force
+            # Back up an existing real directory/file rather than deleting it.
+            $MiseBackup = "$MiseConfigHome.bak.$(Get-Date -Format yyyyMMddHHmmss)"
+            Move-Item -LiteralPath $MiseConfigHome -Destination $MiseBackup
+            Write-Host "Backed up existing $MiseConfigHome to $MiseBackup"
         }
     }
     New-Item -ItemType Directory -Path (Split-Path -Parent $MiseConfigHome) -Force | Out-Null
@@ -186,74 +198,24 @@ if (-not $LinkIsCorrect) {
     } catch {
         # Directory junctions don't require elevation on NTFS in the normal
         # case (unlike file symlinks), so this should be rare -- but if it
-        # does fail (locked-down policy, non-NTFS volume, etc.), point mise
-        # at the repo's config file directly instead of leaving it unlinked.
-        Write-Warning "Could not create the ~/.config/mise junction ($($_.Exception.Message)); falling back to MISE_GLOBAL_CONFIG_FILE."
-        [Environment]::SetEnvironmentVariable('MISE_GLOBAL_CONFIG_FILE', $MiseConfigFile, 'User')
-        $env:MISE_GLOBAL_CONFIG_FILE = $MiseConfigFile
+        # does fail (locked-down policy, non-NTFS volume, etc.), fall back to
+        # MISE_CONFIG_DIR (NOT MISE_GLOBAL_CONFIG_FILE, which bypasses conf.d).
+        Write-Warning "Could not create the ~/.config/mise junction ($($_.Exception.Message)); falling back to MISE_CONFIG_DIR."
+        [Environment]::SetEnvironmentVariable('MISE_CONFIG_DIR', $MiseConfigRepo, 'User')
+        $env:MISE_CONFIG_DIR = $MiseConfigRepo
     }
 } else {
     Write-Verbose "~/.config/mise is already junctioned to the repo."
 }
 
-# --- age.key for fnox and mise decryption -----------------------------------
-
-# Repository secrets in fnox.toml are encrypted against the age recipients.
-# Ensure ~/.config/mise/age.key and ~/.config/fnox/age.key exist and match an authorized recipient.
-$FnoxConfigHome = Join-Path (Join-Path $env:USERPROFILE '.config') 'fnox'
-$MiseAgeKey = Join-Path $MiseConfigHome 'age.key'
-$MiseAgeTxt = Join-Path $MiseConfigHome 'age.txt'
-$FnoxAgeKey = Join-Path $FnoxConfigHome 'age.key'
-$FnoxAgeTxt = Join-Path $FnoxConfigHome 'age.txt'
-$SopsAgeKey = Join-Path (Join-Path $env:APPDATA 'sops') (Join-Path 'age' 'keys.txt')
-
-if (-not (Test-Path -LiteralPath $FnoxConfigHome)) {
-    New-Item -ItemType Directory -Path $FnoxConfigHome -Force | Out-Null
+if (-not [string]::IsNullOrWhiteSpace($env:MISE_GLOBAL_CONFIG_FILE)) {
+    Write-Warning "MISE_GLOBAL_CONFIG_FILE is set ('$($env:MISE_GLOBAL_CONFIG_FILE)'); clearing it for this run so conf.d/*.local.toml layers load properly. Consider unsetting it in User environment variables in favor of MISE_CONFIG_DIR."
+    Remove-Item Env:\MISE_GLOBAL_CONFIG_FILE -ErrorAction SilentlyContinue
 }
 
-if (-not (Test-Path -LiteralPath $MiseAgeKey)) {
-    if (Test-Path -LiteralPath $FnoxAgeKey) {
-        New-Item -ItemType HardLink -Path $MiseAgeKey -Value $FnoxAgeKey -Force | Out-Null
-        Write-Host "Linked $FnoxAgeKey -> $MiseAgeKey"
-    } elseif (Test-Path -LiteralPath $MiseAgeTxt) {
-        New-Item -ItemType HardLink -Path $MiseAgeKey -Value $MiseAgeTxt -Force | Out-Null
-        Write-Host "Linked $MiseAgeTxt -> $MiseAgeKey"
-    } elseif (Test-Path -LiteralPath $SopsAgeKey) {
-        New-Item -ItemType HardLink -Path $MiseAgeKey -Value $SopsAgeKey -Force | Out-Null
-        Write-Host "Linked $SopsAgeKey -> $MiseAgeKey"
-    } else {
-        Write-Host "No age key found at $MiseAgeKey. Generating a new key..."
-        New-Item -ItemType Directory -Path (Split-Path -Parent $MiseAgeKey) -Force | Out-Null
-        if (Get-Command age-keygen -ErrorAction SilentlyContinue) {
-            & age-keygen -o $MiseAgeKey
-        } else {
-            mise exec age -- age-keygen -o $MiseAgeKey
-        }
-        Write-Warning "Generated new age key at $MiseAgeKey. Add its public key to fnox.toml to decrypt repository secrets."
-    }
-}
-if ((Test-Path -LiteralPath $MiseAgeKey) -and -not (Test-Path -LiteralPath $MiseAgeTxt)) {
-    New-Item -ItemType HardLink -Path $MiseAgeTxt -Value $MiseAgeKey -Force | Out-Null
-}
-if ((Test-Path -LiteralPath $MiseAgeKey) -and -not (Test-Path -LiteralPath $FnoxAgeKey)) {
-    New-Item -ItemType HardLink -Path $FnoxAgeKey -Value $MiseAgeKey -Force | Out-Null
-    Write-Host "Linked $MiseAgeKey -> $FnoxAgeKey"
-}
-if ((Test-Path -LiteralPath $FnoxAgeKey) -and -not (Test-Path -LiteralPath $FnoxAgeTxt)) {
-    New-Item -ItemType HardLink -Path $FnoxAgeTxt -Value $FnoxAgeKey -Force | Out-Null
-}
-
-# --- fnox: dotfiles hardlinks (zero drift on Windows) -----------------------
-
-$FnoxConfigFile = Join-Path $FnoxConfigHome 'config.toml'
-$FnoxRepoFile = Join-Path $RepoRoot 'fnox.toml'
-
-if (Test-Path -LiteralPath $FnoxRepoFile) {
-    if (-not (Test-Path -LiteralPath $FnoxConfigFile)) {
-        New-Item -ItemType HardLink -Path $FnoxConfigFile -Value $FnoxRepoFile -Force | Out-Null
-        Write-Host "Linked $FnoxConfigFile -> $FnoxRepoFile (hardlink)"
-    }
-}
+# Never generate or store age private keys inside ~/.config/mise (junctioned
+# to this git repository). Persona bootstrap manages OS keychain storage via
+# fnox and reads user keys from ~/.config/fnox/age.txt or env vars.
 
 # --- mcpmu: dotfiles hardlinks (zero drift on Windows) -----------------------
 
@@ -339,9 +301,26 @@ $env:DOTNET_ROOT = $MiseDotnetRoot
 $env:DOTNET_MULTILEVEL_LOOKUP = '0'
 $env:PATH = "$MiseDotnetRoot;$env:PATH"
 
-mise trust --all
-if ($LASTEXITCODE -ne 0) {
-    throw "mise trust failed with exit code $LASTEXITCODE."
+$MiseConfigsToTrust = @((Join-Path $RepoRoot 'mise.toml')) + @(
+    Get-ChildItem -LiteralPath $MiseConfigRepo -Filter 'config*.toml' -File -ErrorAction SilentlyContinue |
+        ForEach-Object { $_.FullName }
+) + @(
+    Get-ChildItem -LiteralPath (Join-Path $MiseConfigRepo 'backends') -Filter 'mise.backend-*.toml' -File -ErrorAction SilentlyContinue |
+        ForEach-Object { $_.FullName }
+)
+foreach ($CfgPath in $MiseConfigsToTrust) {
+    if (Test-Path -LiteralPath $CfgPath) {
+        mise trust --quiet $CfgPath
+        if ($LASTEXITCODE -ne 0) {
+            throw "mise trust failed for $CfgPath with exit code $LASTEXITCODE."
+        }
+    }
+}
+
+if (-not [string]::IsNullOrWhiteSpace($env:PERSONA)) {
+    Write-Host "Bootstrapping with persona '$($env:PERSONA)'..."
+} else {
+    Write-Host 'No PERSONA set -- running base bootstrap.'
 }
 
 mise bootstrap --yes

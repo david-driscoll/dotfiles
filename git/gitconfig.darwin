@@ -1,2 +1,7 @@
-[gpg "ssh"]
-	program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
+## macOS overrides. Included from ~/.gitconfig.local (rendered from
+## git/gitconfig.local.tera).
+##
+## SSH commit signing uses `gpg.ssh.program = ssh-keygen` from git/gitconfig
+## across all secret backends (1Password, Bitwarden, gopass, local), talking
+## to the active SSH_AUTH_SOCK configured by the persona layer.
+

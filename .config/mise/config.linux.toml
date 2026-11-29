@@ -58,4 +58,7 @@ talhelper = "3.1.17" # aqua:budimanjojo/talhelper
 # so symlinking it on every Linux box (Codespaces, Coder, bare-metal, WSL)
 # is harmless where it isn't WSL — it just sits unread.
 "~/.wslrc" = {}
-"~/.ssh" = { source = "~/dotfiles/ssh", mode = "symlink-each" }
+# ~/.ssh/config is managed via Include edits in config.toml rather than
+# symlink-each over ~/.ssh so machine-local keys and ~/.ssh/config.persona
+# are never clobbered. Secret-backend mise layers live in
+# ~/.config/mise/conf.d/backends (declared in config.toml).

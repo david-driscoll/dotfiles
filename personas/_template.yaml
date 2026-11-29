@@ -1,0 +1,126 @@
+# Persona template (unencrypted reference — copy to personas/<name>.yaml,
+# add a matching creation_rule to .sops.yaml with ONLY this persona's age
+# public key(s) plus the neo admin key, then encrypt with:
+#   sops encrypt -i personas/<name>.yaml
+#
+# Reserved Matrix persona names:
+#   neo, commander-lock, trinity, morpheus, agent-smith, the-oracle
+# Keep names neutral — never label personas as "work" or "personal".
+
+persona: trinity
+secret_backend: 1password # one of: 1password | bitwarden | gopass | local
+
+age:
+  # Public age recipient(s) owned by this persona (never put private keys here).
+  # .sops.yaml enforces that only these keys + the neo admin key may decrypt/edit.
+  public_keys:
+    - age1replacewithpersonaagepublickey000000000000000000000000000000
+  # Optional initial key recovery source for `mise run persona:keychain` / bootstrap
+  # when no local key file, env var, or OS keychain entry exists yet.
+  key_source:
+    provider: op # op | bitwarden | gopass | file
+    value: age.key/credential
+
+git:
+  name: Your Name
+  email: trinity@example.com
+  signing_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithPrimarySigningPublicKey
+  # Optional extra gitconfig sections written to ~/.gitconfig.machine
+  extra:
+    github:
+      user: your-github-handle
+    # url "git@github-alt:":
+    #   insteadOf: https://github.com/example-org/
+
+ssh:
+  # At least 1 key; may define multiple keys.
+  # - signing: true      -> written to ~/.ssh/allowed_signers (uses key.email or git.email)
+  # - authorized: true   -> written to ~/.ssh/authorized_keys (default: true)
+  # - hosts + identity_file -> writes a per-host block in ~/.ssh/config.persona with
+  #                            IdentityFile and IdentitiesOnly yes
+  keys:
+    - name: primary
+      public_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithPrimarySigningPublicKey
+      signing: true
+      authorized: true
+    - name: secondary-host
+      public_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIReplaceWithSecondaryPublicKey
+      email: trinity-alt@example.com
+      signing: true
+      authorized: true
+      hosts:
+        - git.internal.example.com
+        - "*.internal.example.com"
+      identity_file: ~/.ssh/id_ed25519_secondary.pub
+      identities_only: true
+      user: git
+  # Optional verbatim lines appended to ~/.ssh/config.persona
+  extra_config: ""
+
+# ---------------------------------------------------------------------------
+# Backend-specific settings (choose the block matching `secret_backend` above)
+# ---------------------------------------------------------------------------
+
+# Example 1: secret_backend: 1password
+backend:
+  vault: Development
+  # account: my.1password.com
+  # Vaults written into ~/.config/1Password/ssh/agent.toml
+  ssh_agent_vaults:
+    - Development
+
+# Example 2: secret_backend: bitwarden
+# backend:
+#   client: bw            # bw | rbw
+#   # folder: Development
+#   # profile: Main
+#   # organization_id: ""
+#   # collection: ""
+
+# Example 3: secret_backend: gopass
+# backend:
+#   mount: ""             # optional gopass mount prefix (omit for root store)
+#   # For gopass/local, SSH uses the native ssh-agent (AddKeysToAgent yes) with
+#   # no vault SSH_AUTH_SOCK override. List local key paths under ssh.keys[].identity_file.
+
+# Example 4: secret_backend: local
+# backend:
+#   ssh_dir: ~/.ssh       # local user-directory keys (~/.ssh/, ~/.config/, age-only)
+#   # Put local key paths in ssh.keys[].identity_file (e.g. ~/.ssh/id_ed25519).
+#   # No external vault CLI or SSH_AUTH_SOCK override is configured.
+
+# ---------------------------------------------------------------------------
+# Optional fnox layer customization (merged into ~/.config/fnox/config.local.toml)
+# ---------------------------------------------------------------------------
+fnox:
+  default_provider: age
+  providers:
+    # Example extra provider (e.g., Vault / OpenBao):
+    # openbao:
+    #   type: vault
+    #   address: https://bao.example.com
+    #   credential_command: bao login -method=oidc -token-only
+  secrets:
+    # Example 1Password secret references:
+    # GITHUB_TOKEN:
+    #   provider: op
+    #   value: GitHub Personal Access Token/token
+    # SOPS_AGE_KEY_FILE:
+    #   provider: op
+    #   value: age.key/credential
+    #   as_file: true
+    #
+    # Example Bitwarden secret reference:
+    # GITHUB_TOKEN:
+    #   provider: bitwarden
+    #   value: GitHub Token/password
+    #
+    # Example gopass secret reference:
+    # GITHUB_TOKEN:
+    #   provider: gopass
+    #   value: github/token
+    #
+    # Example local age-only secret (encrypt ciphertext with `fnox set` on machine):
+    # LOCAL_API_KEY:
+    #   provider: age
+    #   value: ""

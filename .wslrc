@@ -1,23 +1,35 @@
-export WINDOWS_USER=$(/mnt/c/Windows/System32/cmd.exe /c 'echo %USERNAME%' | sed -e 's/\r//g') > /dev/null 2>&1
+# shellcheck shell=bash
+WINDOWS_USER=$(/mnt/c/Windows/System32/cmd.exe /c 'echo %USERNAME%' 2>/dev/null | sed -e 's/\r//g')
+export WINDOWS_USER
 #export DISPLAY=:0
 # export PULSE_SERVER=tcp:$(cat /etc/resolv.conf | grep nameserver | awk '{print $2; exit;}') #GWSL
 # export LIBGL_ALWAYS_INDIRECT=1 #GWSL
 # export GDK_SCALE=1 #GWSL
 # export QT_SCALE_FACTOR=1 #GWSL
 
-# Configure ssh forwarding
-export SSH_AUTH_SOCK=$HOME/.1password/agent.sock
-# need `ps -ww` to get non-truncated command for matching
-# use square brackets to generate a regex match for the process we want but that doesn't match the grep command running it!
-ALREADY_RUNNING=$(ps -auxww | grep -q "[n]piperelay.exe -ei -s //./pipe/openssh-ssh-agent"; echo $?)
-if [[ $ALREADY_RUNNING != "0" ]]; then
-    if [[ -S $SSH_AUTH_SOCK ]]; then
-        # not expecting the socket to exist as the forwarding command isn't running (http://www.tldp.org/LDP/abs/html/fto.html)
-        echo "removing previous socket..."
-        rm $SSH_AUTH_SOCK
-    fi
-    echo "Starting SSH-Agent relay..."
-    # setsid to force new session to keep running
-    # set socat to listen on $SSH_AUTH_SOCK and forward to npiperelay which then forwards to openssh-ssh-agent on windows
-    (setsid socat UNIX-LISTEN:$SSH_AUTH_SOCK,fork EXEC:"npiperelay.exe -ei -s //./pipe/openssh-ssh-agent",nofork &) >/dev/null 2>&1
+# Only start the Windows-hosted SSH agent relay (socat + npiperelay.exe) when
+# the active persona explicitly enables it (1password / bitwarden on WSL).
+# Personas using gopass / local (or base bootstrap without a persona) leave
+# PERSONA_WSL_SSH_RELAY unset and use the native Linux ssh-agent instead.
+if [ "${PERSONA_WSL_SSH_RELAY:-}" != "1" ]; then
+	_persona_conf="${MISE_CONFIG_DIR:-$HOME/.config/mise}/conf.d/persona.local.toml"
+	if [ -f "$_persona_conf" ] && grep -qE '^[[:space:]]*PERSONA_WSL_SSH_RELAY[[:space:]]*=[[:space:]]*"1"' "$_persona_conf"; then
+		export PERSONA_WSL_SSH_RELAY=1
+	fi
+	unset _persona_conf
+fi
+
+if [ "${PERSONA_WSL_SSH_RELAY:-0}" = "1" ]; then
+	export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-$HOME/.ssh/agent.sock}"
+	if command -v socat >/dev/null 2>&1 && command -v npiperelay.exe >/dev/null 2>&1; then
+		mkdir -p "$(dirname "$SSH_AUTH_SOCK")"
+		# Use [n]piperelay.exe so grep does not match itself.
+		# shellcheck disable=SC2009
+		if ! ps -auxww | grep -q "[n]piperelay.exe -ei -s //./pipe/openssh-ssh-agent"; then
+			if [ -S "$SSH_AUTH_SOCK" ]; then
+				rm -f "$SSH_AUTH_SOCK"
+			fi
+			(setsid socat "UNIX-LISTEN:${SSH_AUTH_SOCK},fork" EXEC:"npiperelay.exe -ei -s //./pipe/openssh-ssh-agent",nofork &) >/dev/null 2>&1
+		fi
+	fi
 fi

@@ -47,6 +47,15 @@ age.txt
 *secrets.json
 !*secrets.enc.json
 
+# Machine-local mise and fnox persona layers (never commit — ~/.config/mise is
+# junctioned directly to .config/mise on Windows)
+.config/mise/conf.d/*.local.toml
+.config/mise/conf.d/backends
+.config/mise/miserc.local.toml
+.config/mise/config.local.toml
+.config/mise/config.*.local.toml
+.config/fnox/config.local.toml
+
 .agents/skills/.mise-skills.json
 .agents/skills/hk-debug
 .agents/skills/hk-configure

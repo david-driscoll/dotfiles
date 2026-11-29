@@ -179,8 +179,7 @@ link_repo_home() {
 # directory at the checkout, which made those two entries self-referential:
 # the target already existed as the source file seen through the directory
 # link, and `mise bootstrap` stopped at "refusing to overwrite existing
-# files". It also meant ensure_age_key() below generated the age PRIVATE
-# key inside the git checkout.
+# files". Private age keys are never stored inside ~/.config/mise.
 #
 # Links are spelled via ~/dotfiles (see link_repo_home) so they are
 # byte-identical to the [dotfiles] `source` strings and mise treats them as
@@ -204,6 +203,7 @@ link_mise_config() {
 	local cfg name link
 	# config.toml + this platform's layer + the workspace layer, if one was
 	# detected; config.macos*.toml has no business in a Linux home.
+	# Secret-backend layers are deployed via ~/.config/mise/conf.d/backends.
 	for cfg in "$source/config.toml" "$source/config.linux.toml" ${WORKSPACE_ENV:+"$source/config.$WORKSPACE_ENV.toml"}; do
 		[ -f "$cfg" ] || continue
 		name="$(basename -- "$cfg")"
@@ -220,6 +220,8 @@ link_mise_config() {
 		ln -s "$cfg" "$link"
 		log "linked $link -> $cfg"
 	done
+
+	mkdir -p "$target/conf.d"
 }
 
 # --- workspace environment layer -------------------------------------------
@@ -333,49 +335,6 @@ adopt_workspace_gitconfig() {
 	log "moved the workspace's ~/.gitconfig to $adopted so [dotfiles] can seed ~/.gitconfig"
 }
 
-# --- age.key for fnox and mise decryption --------------------------------
-#
-# Repository secrets in fnox.toml are encrypted against the age recipients.
-# Ensure ~/.config/mise/age.key and ~/.config/fnox/age.key exist.
-ensure_age_key() {
-	local mise_age_key="$HOME/.config/mise/age.key"
-	local mise_age_txt="$HOME/.config/mise/age.txt"
-	local fnox_age_key="$HOME/.config/fnox/age.key"
-	local fnox_age_txt="$HOME/.config/fnox/age.txt"
-	local sops_age_key="$HOME/.config/sops/age/keys.txt"
-
-	mkdir -p "$HOME/.config/fnox"
-
-	if [ ! -f "$mise_age_key" ]; then
-		if [ -f "$fnox_age_key" ]; then
-			ln -sf "$fnox_age_key" "$mise_age_key"
-			log "linked $fnox_age_key -> $mise_age_key"
-		elif [ -f "$mise_age_txt" ]; then
-			ln -sf "$mise_age_txt" "$mise_age_key"
-			log "linked $mise_age_txt -> $mise_age_key"
-		elif [ -f "$sops_age_key" ]; then
-			ln -sf "$sops_age_key" "$mise_age_key"
-			log "linked $sops_age_key -> $mise_age_key"
-		else
-			log "no age key found — generating new age key at $mise_age_key"
-			mkdir -p "$HOME/.config/mise"
-			if command -v age-keygen >/dev/null 2>&1; then
-				age-keygen -o "$mise_age_key"
-			fi
-		fi
-	fi
-	if [ -f "$mise_age_key" ] && [ ! -f "$mise_age_txt" ]; then
-		ln -sf "$mise_age_key" "$mise_age_txt"
-	fi
-	if [ -f "$mise_age_key" ] && [ ! -f "$fnox_age_key" ]; then
-		ln -sf "$mise_age_key" "$fnox_age_key"
-		log "linked $mise_age_key -> $fnox_age_key"
-	fi
-	if [ -f "$fnox_age_key" ] && [ ! -f "$fnox_age_txt" ]; then
-		ln -sf "$fnox_age_key" "$fnox_age_txt"
-	fi
-}
-
 # --- mise trust + bootstrap ----------------------------------------------
 #
 # MISE_AUTO_ENV=1 makes mise also load config.linux.toml alongside
@@ -383,14 +342,19 @@ ensure_age_key() {
 # header comment, and .zshrc/.bashrc which export the same var ahead of
 # `mise activate` for the same reason). Exported here too since this
 # script's own `mise trust`/`mise bootstrap` calls need to see the
-# Linux-only [dotfiles] entries (currently ~/.wslrc and
-# ~/.gitconfig.local) as well as the cross-platform ones.
+# Linux-only [dotfiles] entries as well as the cross-platform ones.
 trust_and_bootstrap() {
 	export MISE_AUTO_ENV=1
 	# The workspace layer, for this script's own calls (see
 	# select_workspace_env for everything after it).
 	if [ -n "$WORKSPACE_ENV" ]; then
 		export MISE_ENV="$WORKSPACE_ENV"
+	fi
+	if [ -n "${PERSONA:-}" ]; then
+		export PERSONA
+		log "persona selected: $PERSONA"
+	else
+		log "no PERSONA set — running base bootstrap"
 	fi
 
 	# Trust each config by explicit path -- NOT `mise trust --all`. `--all`
@@ -405,13 +369,13 @@ trust_and_bootstrap() {
 	# are what `mise bootstrap` runs from this checkout.
 	log "trusting mise config: $REPO_DIR"
 	local cfg
-	for cfg in "$REPO_DIR/mise.toml" "$REPO_DIR"/.config/mise/config*.toml; do
+	for cfg in "$REPO_DIR/mise.toml" "$REPO_DIR"/.config/mise/config*.toml "$REPO_DIR"/.config/mise/backends/mise.backend-*.toml; do
 		[ -f "$cfg" ] || continue
 		mise trust --quiet "$cfg" ||
 			die "mise trust failed for $cfg — see output above"
 	done
 
-	log "running mise bootstrap --yes (packages, dotfiles, tools)"
+	log "running mise bootstrap --yes (packages, dotfiles, tools, bootstrap task)"
 	mise bootstrap --yes --force-dotfiles ||
 		die "mise bootstrap failed — see output above. Safe to re-run: 'mise bootstrap --yes', or inspect state first with 'mise bootstrap status'."
 }
@@ -463,7 +427,6 @@ main() {
 	select_workspace_env
 	unlink_legacy_gitconfig
 	adopt_workspace_gitconfig
-	ensure_age_key
 	trust_and_bootstrap
 
 	# mise bootstrap's [tools] step (gh, etc.) lands in the shims dir;

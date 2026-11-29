@@ -3,9 +3,8 @@
 ## "linux"), so the template detects WSL itself: the kernel release in
 ## /proc/sys/kernel/osrelease contains "microsoft" on WSL 1 and 2.
 ##
-## Identity block below (#81 review): starting point is an identical copy
-## of git/gitconfig.darwin's values. Put a machine-specific identity in the
-## untracked ~/.gitconfig instead of editing this shared file.
+## SSH commit signing inherits `gpg.ssh.program = ssh-keygen` from
+## git/gitconfig, talking to the persona's SSH_AUTH_SOCK (the WSL relay
+## socket when using a Windows-hosted agent, or native ssh-agent for
+## gopass/local personas).
 
-[gpg "ssh"]
-	program = /mnt/c/Program Files/1Password/app/8/op-ssh-sign-wsl

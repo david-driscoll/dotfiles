@@ -1,0 +1,8 @@
+#:schema https://fnox.jdx.dev/schema.json
+# Secret-backend layer: Bitwarden (bw / rbw CLI + OS keychain age identity).
+# Imported by machine-local ~/.config/fnox/config.local.toml when a persona
+# selects `secret_backend: bitwarden`.
+
+[providers.bitwarden]
+type = "bitwarden"
+backend = "bw"
