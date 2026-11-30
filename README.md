@@ -156,6 +156,17 @@ composable layers driven by `mise`, `fnox`, and `SOPS + age`:
    file tasks in `.config/mise/tasks/persona/` (`persona:apply`,
    `persona:status`, `persona:reset`).
 
+Each persona also has a persistent fnox store at
+`personas/<name>.fnox.toml`. mise links the active store to
+`~/.config/fnox/config.local.toml` without selecting a fnox profile, and sets
+`SOPS_AGE_KEY_CMD="fnox get SOPS_AGE_KEY"` for on-demand SOPS access. Use an explicit
+`fnox set --global ...` or `fnox sync --global` to save only into machine-owned
+`~/.config/fnox/config.toml`. Manually copy references (without sync caches) into
+the symlinked `config.local.toml` when they should be shared across machines.
+On Windows, run the targeted `mise dot apply` command printed by `persona:apply`
+in an administrator PowerShell window, then verify the three fnox links are symlinks
+before using `fnox --global`.
+
 Common persona commands:
 
 ```sh
@@ -294,20 +305,18 @@ convention](https://mise.jdx.dev/configuration/environments.html#platform-enviro
 | `config.toml` | every platform |
 | `config.macos.toml` | macOS |
 | `config.linux.toml` | Linux (including WSL — mise reports WSL as plain `linux`, there's no separate WSL platform) |
+| `config.windows.toml` | Windows |
 
-**This layering only activates when `MISE_AUTO_ENV=1` is set as a real
-environment variable before mise reads any config** — confirmed empirically
-against mise 2026.7.7 and documented in `config.toml`'s own `[settings]`
-comment. Setting `auto_env = true` in `[settings]` is not sufficient by
-itself (bootstrap ordering: mise has to know which extra files to read
-before it can read the file that tells it to). `.zshrc` and `.bashrc` both
+**Platform discovery must be enabled before mise reads its regular config**,
+using `MISE_AUTO_ENV=1` or `auto_env = true` in `miserc.toml`. Setting
+`auto_env = true` in `config.toml`'s `[settings]` is not sufficient by
+itself. `.zshrc` and `.bashrc` both
 `export MISE_AUTO_ENV=1` ahead of `mise activate`; `install.sh` and
 `setup/setup-macos.sh` export it too, since their own `mise trust`/`mise
-bootstrap` calls need to see the platform-only entries. **Windows does not
-set `MISE_AUTO_ENV=1`**, but as of the junction in `setup/setup.ps1`,
-`%USERPROFILE%\.config\mise` points at this same directory — so Windows
-loads plain `config.toml` (nothing platform-gated), with a copy fallback
-for `[dotfiles]` entries (see [Windows caveats](#platform-caveats)).
+bootstrap` calls need to see the platform-only entries. On Windows, mise
+seeds `~/.config/mise/miserc.toml` with `auto_env = true` so platform
+discovery starts before `config.toml` is read. An existing `miserc.toml`
+is preserved and must enable `auto_env` itself.
 
 ### The one bootstrap symlink
 
@@ -477,10 +486,9 @@ These will bite if you don't know about them going in.
   with no copy to go stale. Directory entries (like `~/.config/mise`
   itself) still get a real junction, which Windows allows without
   elevation.
-- **`MISE_AUTO_ENV=1` is required for platform config layering to
-  activate** — see [Platform config layering](#platform-config-layering)
-  above. Without it, `config.macos.toml`/`config.linux.toml` are never
-  read, even with `auto_env = true` set in `[settings]`.
+- **Platform config layering requires `MISE_AUTO_ENV=1` or an early
+  `miserc.toml` setting** — see [Platform config layering](#platform-config-layering)
+  above. Setting `auto_env = true` in `config.toml` alone is too late.
 - **`~/.gitconfig` is this machine's own file, not a link into the repo.**
   mise seeds it once (`content` + `create_if_missing` in `config.toml`) with
   `[include] path = ~/dotfiles/git/gitconfig` and never touches it again,

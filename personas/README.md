@@ -6,7 +6,7 @@ Per-machine identity and secret-backend definitions stored as SOPS + age encrypt
 
 Machine setup composes four clean layers managed natively by **mise** and **fnox**:
 
-1. **Base layer** — `.config/mise/config.toml` (shared tools, dotfiles, `bootstrap` task) + `.config/mise/tasks/persona/*.ps1` (mise PowerShell file tasks: `persona:apply`, `persona:status`, `persona:reset`) + `.config/fnox/config.toml` (`[audit]`, daemon TTLs, OS keychain provider, `import = ["./config.local.toml"]`).
+1. **Base layer** — `.config/mise/config.toml` (shared tools, dotfiles, `bootstrap` task) + `.config/mise/tasks/persona/*.ps1` (mise PowerShell file tasks: `persona:apply`, `persona:status`, `persona:reset`) + `.config/fnox/config.toml` (`[audit]`, daemon TTLs, and OS keychain provider).
 2. **OS / Workspace layer** — `.config/mise/config.macos.toml`, `config.linux.toml`, `config.coder.toml` (no hardcoded secret manager or `SSH_AUTH_SOCK`).
 3. **Secret-backend layer** — selectable mise (`.config/mise/backends/mise.backend-<backend>.toml`, deployed as a `conf.d` folder at `~/.config/mise/conf.d/backends` and matched natively by Renovate's `**/mise{,.*}.toml` pattern) and fnox (`.config/fnox/backends/<backend>.toml`) layers for:
    - `1password` — 1Password CLI (`op`), 1Password SSH agent socket + `~/.config/1Password/ssh/agent.toml`
@@ -71,9 +71,44 @@ Omitting `PERSONA` runs a clean base bootstrap (ideal for ephemeral Codespaces /
 - `~/.ssh/authorized_keys` — authorized SSH public keys
 - `~/.ssh/config.persona` — backend `IdentityAgent` (or `AddKeysToAgent yes` for `gopass`/`local`) and per-host `IdentityFile`/`IdentitiesOnly` routing (included at the top of `~/.ssh/config` via mise's managed edit)
 - 1Password SSH agent `agent.toml` — generated for `1password` personas at `~/.config/1Password/ssh/agent.toml` (`$XDG_CONFIG_HOME/1Password/ssh/` when set; `%LOCALAPPDATA%\1Password\config\ssh\` on Windows). 1Password only reads this file and never syncs it, so it is not tracked in this repo; a leftover symlink there is replaced with a real file.
-- `~/.config/fnox/config.local.toml` — imports `./backends/<backend>.toml`, configures `[providers.age]` with OS keychain + fallback identities, backend overrides, and persona fnox providers/secrets
-- `~/.config/mise/conf.d/persona.local.toml` (gitignored) — static `DOTFILES_ACTIVE_PERSONA`, `PERSONA_BACKEND`, OS-appropriate `SSH_AUTH_SOCK` (for `1password`/`bitwarden` only), `PERSONA_WSL_SSH_RELAY = "1"` (on WSL with `1password`/`bitwarden` only), and macOS `[bootstrap.macos.launchd.agents.persona-ssh-agent]`
+- `~/.config/fnox/config.toml` — generated machine-owned combination of backend defaults, persona providers, age identities, and secret references; native fnox saves and sync caches stay here
+- `~/.config/fnox/config.global.toml` — mise-managed symlink to the shared `.config/fnox/config.toml`
+- `~/.config/fnox/config.local.toml` — mise-managed symlink to curated `personas/<name>.fnox.toml`; directly imported by the machine-owned root alongside `config.global.toml`
+- `~/.config/fnox/providers.local.toml` — generated persona provider input to the machine-owned root
+- `~/.config/fnox/backend.local.toml` — mise-managed symlink to `.config/fnox/backends/<backend>.toml`
+- `~/.config/mise/conf.d/persona/mise.local.toml` (gitignored) — the three `[dotfiles]` symlink declarations, static `DOTFILES_ACTIVE_PERSONA`, `PERSONA_BACKEND`, OS-appropriate `SSH_AUTH_SOCK` (for `1password`/`bitwarden` only), `PERSONA_WSL_SSH_RELAY = "1"` (on WSL with `1password`/`bitwarden` only), and macOS `[bootstrap.macos.launchd.agents.persona-ssh-agent]`
 - `~/.config/mise/miserc.local.toml` (gitignored) — selects `backend-<backend>` while preserving workspace environments such as `coder`
+
+On Windows, run the targeted `mise dot apply` command printed by `persona:apply`
+in an administrator PowerShell window, then verify the three targets are
+symbolic links before using `fnox --global`. Apply backs up regular local files
+and retains same-persona machine secrets and caches without copying them into
+the repository. Switching personas keeps the previous root in a local backup;
+restore desired entries manually when returning to that persona.
+
+### Persisting fnox secrets
+
+mise selects the persona by linking its curated store as `config.local.toml`; it
+does not set `FNOX_PROFILE`. Use:
+
+```powershell
+fnox set --global API_TOKEN --provider age
+fnox sync --global
+```
+
+These commands write only to machine-owned `config.toml`. Manually copy entries
+you want shared into the symlinked `config.local.toml`, without their `.sync`
+blocks, to re-sync them separately on each machine. Machine-root entries take
+precedence over imported entries; remove a local override when a changed curated
+reference should take effect. Project `[secrets.fnox]`
+declarations can read the linked store without selecting a profile.
+See [fnox setup](../.config/fnox/README.md) for the source-code findings and layout.
+
+`SOPS_AGE_KEY` is configured automatically from `secret_backend` + `secret_key`;
+do not add a separate `fnox.secrets.SOPS_AGE_KEY_FILE`/`as_file` entry. The global
+mise environment always sets `SOPS_AGE_KEY_CMD = "fnox get SOPS_AGE_KEY"`, allowing
+SOPS to retrieve the key on demand without materializing a temporary key file.
+Existing `SOPS_AGE_KEY_FILE` fnox entries are migrated to the direct key name.
 
 ## Keychain bootstrap & age key input
 
@@ -92,7 +127,7 @@ During `mise run persona:apply`, the age private key is resolved from the first 
 
 Every source is tried in order, and only a key whose public key is an actual SOPS recipient of the persona file is used, so an unrelated key in an earlier source does not block the rest.
 
-Once resolved and verified, the key is stored into the OS keychain via `fnox` (macOS Keychain, Windows Credential Manager, or Linux Secret Service) so subsequent runs and `fnox` commands unlock without keeping a plaintext key file on disk. On headless machines without a Secret Service, bootstrap warns and falls back cleanly to file-based identity.
+Once resolved and verified, the key is stored into the OS keychain via `fnox` (macOS Keychain, Windows Credential Manager, or Linux Secret Service) so subsequent runs and `fnox` commands unlock without keeping a plaintext key file on disk. If the keychain is unavailable, age identities fall back to a matching local key file or the external `secret_backend`/`secret_key` reference. A local-only persona instead stores `SOPS_AGE_KEY` as age ciphertext and still needs an independently available local identity to decrypt it.
 
 On macOS the keychain entry is protected with Touch ID when fnox's signed `Fnox.app` helper is installed (in `/Applications`, `~/Applications`, or beside `fnox`). Touch ID items live under the `<service>.touch-id` keychain service. Set `PERSONA_KEYCHAIN_TOUCH_ID=1` / `0` to force it on / off.
 
@@ -147,7 +182,7 @@ Check the active persona and generated files:
 mise run persona:status
 ```
 
-Reset a machine back to a clean base bootstrap state (removes `~/.gitconfig.machine`, `~/.ssh/allowed_signers`, `~/.ssh/authorized_keys`, `~/.ssh/config.persona`, `~/.config/mise/conf.d/persona.local.toml`, `backend-*` from `miserc.local.toml`, resets `~/.config/fnox/config.local.toml`, and unloads the macOS LaunchAgent; preserves `~/.gitconfig`, `~/.ssh/config`, and private keys):
+Reset a machine back to a clean base bootstrap state (removes generated identity/SSH files, `~/.config/mise/conf.d/persona/mise.local.toml`, and `backend-*` from `miserc.local.toml`; backs up the machine-owned fnox root before restoring bootstrap files, and unloads the macOS LaunchAgent). On Windows, run the printed mise command from an administrator PowerShell window. Reset preserves `personas/<name>.fnox.toml`, local backup copies of saved secrets/caches, `~/.gitconfig`, `~/.ssh/config`, and private keys:
 
 ```sh
 mise run persona:reset

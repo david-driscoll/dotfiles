@@ -1,7 +1,7 @@
 [env]
 # SSH_AUTH_SOCK, 1Password agent.toml, and fnox backend config are intentionally
 # NOT hardcoded here — they live in the secret-backend layer and machine-local
-# ~/.config/mise/conf.d/persona.local.toml (applied by `mise bootstrap` /
+# ~/.config/mise/conf.d/persona/mise.local.toml (applied by `mise bootstrap` /
 # `mise run persona:apply`).
 
 [tools]

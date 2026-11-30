@@ -15,7 +15,7 @@ prune = true
 [secrets.fnox]
 
 [env]
-FNOX_CONFIG_DIR = "~/.config/fnox"
+SOPS_AGE_KEY_CMD = "fnox get SOPS_AGE_KEY"
 # SOPS_AGE_KEY = "{{ env.FNOX_AGE_KEY }}"
 # CREW_PERSONAL_DIR = "{{config_root}}/.crew/.crew"
 # CREW_SRC = "{{config_root}}/.cache/crew-source"
@@ -84,18 +84,20 @@ builtin = "tool-update"
 """, create_if_missing = true }
 # Per-OS overrides (windows / macos / linux / wsl), chosen by the template.
 "~/.gitconfig.local" = { source = "~/dotfiles/git/gitconfig.local.tera", mode = "template" }
-"~/.config/fnox/config.toml" = { source = "~/dotfiles/.config/fnox/config.toml" }
 "~/.config/fnox/backends" = { source = "~/dotfiles/.config/fnox/backends" }
-"~/.config/fnox/config.local.toml" = { content = "# Machine-local fnox configuration (managed by persona bootstrap or local edits).\n", create_if_missing = true }
+"~/.config/fnox/config.toml" = { content = "#:schema https://fnox.jdx.dev/schema.json\n\nimport = [\"./config.global.toml\", \"./config.local.toml\"]\n", create_if_missing = true }
+"~/.config/fnox/config.global.toml" = { source = "~/dotfiles/.config/fnox/config.toml" }
+"~/.config/fnox/config.local.toml" = { content = "#:schema https://fnox.jdx.dev/schema.json\n\n# No persona selected.\n", create_if_missing = true }
+"~/.config/fnox/providers.local.toml" = { content = "#:schema https://fnox.jdx.dev/schema.json\n\n# Machine-local fnox providers (managed by persona bootstrap).\n", create_if_missing = true }
+"~/.config/fnox/backend.local.toml" = { source = "~/dotfiles/.config/fnox/backends/local.toml", mode = "symlink" }
 # Manage ~/.ssh/config via Include entries instead of symlinking ~/.ssh so
 # machine-local keys and ~/.ssh/config.persona are preserved cleanly.
 "~/.ssh/config/persona" = { line = "Include ~/.ssh/config.persona", position = "prepend" }
 "~/.ssh/config/shared" = { block = "Include ~/dotfiles/ssh/config" }
 "~/.config/mise/config.toml" = { source = "~/dotfiles/.config/mise/config.toml" }
 "~/.config/mise/config.macos.toml" = { source = "~/dotfiles/.config/mise/config.macos.toml", variants = [{ os = "macos" }] }
-# config.macos-arm64.toml was merged into config.macos.toml; remove the old
-# link on Macs that still have it (mise removes the link, never its target).
-"~/.config/mise/config.macos-arm64.toml" = { mode = "absent", variants = [{ os = "macos" }] }
+"~/.config/mise/config.windows.toml" = { source = "~/dotfiles/.config/mise/config.windows.toml", variants = [{ os = "windows" }] }
+"~/.config/mise/miserc.toml" = { content = "auto_env = true\n", create_if_missing = true, variants = [{ os = "windows" }] }
 "~/.config/mise/scripts" = { source = "~/dotfiles/.config/mise/scripts", mode = "symlink-each" }
 "~/.config/mise/tasks" = { source = "~/dotfiles/.config/mise/tasks", mode = "symlink-each" }
 "~/.config/mise/conf.d/backends" = { source = "~/dotfiles/.config/mise/backends" }
