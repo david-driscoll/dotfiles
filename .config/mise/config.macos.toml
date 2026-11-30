@@ -98,6 +98,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "brew-cask:purge" = "latest"
 "mas:441258766" = "latest" # Magnet
 "mas:1160435653" = "latest" # AutoMounter
+"mas:937984704" = "latest" # Amphetamine (keep-awake)
 "brew-cask:macpacker" = "latest" # archive tool (replaces Keka)
 "brew-cask:macusb" = "latest"
 "mas:6444444273" = "latest" # Autostarter
@@ -242,9 +243,12 @@ apps = [
 ## `setup/capture-app-defaults.py <bundle-id>`, which leaves out window and
 ## menu-bar positions, updater state, licences, tokens, launch-at-login and
 ## Mac-local ids. The daily agent below refreshes these blocks; to do it now,
-## run `setup/capture-app-defaults.py --write`. Hidden Bar is sandboxed:
-## its live file is under ~/Library/Containers, so launch it once on a new
-## Mac before applying.
+## run `mise run mac:capture-defaults`. Hidden Bar can be sandboxed
+## (CheeseSandwich's 1.13.1 keeps its file under ~/Library/Containers,
+## Applejack's 1.13.4 doesn't), so launch it once on a new Mac before applying.
+## Its per-app maps (pinnedSections, nativeVisibilityLastSections,
+## pinnedDragLocks) are merged, not replaced: each Mac updates the apps it
+## has and keeps the other Mac's apps' sections as they are.
 ##
 ## Not here, on purpose:
 ## - Karabiner-Elements, LinearMouse: JSON config files, see [dotfiles].
@@ -388,11 +392,11 @@ areSeparatorsHidden = true
 isAutoHide = true
 isShowPreferences = true
 legacyLoginItemReset = true
-nativeVisibilityLastSections = { "com.apple.chronod" = 0, "com.crowdcafe.windowmagnet" = 1, "com.lujjjh.LinearMouse" = 1, "com.1password.1password" = 1, "com.apple.calaccessd" = 0, "com.apple.backgroundtaskmanagement.agent" = 0, "com.anthropic.claudefordesktop" = 1, "com.apple.controlstrip" = 0, "com.apple.wifi.WiFiAgent" = 0, "com.apple.sharingd" = 0, "com.apple.photolibraryd" = 0, "com.apple.UIKitSystemApp" = 0, "nz.co.pixeleyes.AutoMounter" = 1, "dev.warp.Warp-Stable" = 0, "keybase.Electron" = 1, "keybase.Installer2" = 0, "company.thebrowser.browser.helper" = 0, "com.electron.dockerdesktop" = 1, "com.jetbrains.app.daemon" = 0, "io.netbird.client" = 1, "io.tailscale.ipn.macsys" = 1, "com.apple.universalcontrol" = 0, "com.jetbrains.toolbox" = 1, "pro.betterdisplay.BetterDisplay" = 1, "com.ethanbills.DockDoor" = 1, "com.henrikruscon.Alcove" = 1, "com.displaylink.DisplayLinkUserAgent" = 0, "com.apple.systemuiserver" = 1 }
+nativeVisibilityLastSections = { "com.1password.1password" = 1, "com.anthropic.claudefordesktop" = 1, "com.apple.backgroundtaskmanagement.agent" = 0, "com.apple.calaccessd" = 0, "com.apple.chronod" = 0, "com.apple.controlstrip" = 0, "com.apple.photolibraryd" = 0, "com.apple.sharingd" = 0, "com.apple.systemuiserver" = 1, "com.apple.UIKitSystemApp" = 0, "com.apple.universalcontrol" = 0, "com.apple.wifi.WiFiAgent" = 0, "com.crowdcafe.windowmagnet" = 1, "com.displaylink.DisplayLinkUserAgent" = 0, "com.electron.dockerdesktop" = 1, "com.ethanbills.DockDoor" = 1, "com.henrikruscon.Alcove" = 1, "com.jetbrains.app.daemon" = 0, "com.jetbrains.toolbox" = 1, "com.lujjjh.LinearMouse" = 1, "company.thebrowser.browser.helper" = 0, "dev.warp.Warp-Stable" = 0, "io.netbird.client" = 1, "io.tailscale.ipn.macsys" = 1, "keybase.Electron" = 1, "keybase.Installer2" = 0, "nz.co.pixeleyes.AutoMounter" = 1, "pro.betterdisplay.BetterDisplay" = 1 }
 newAppDefaultSection = 0
 numberOfSecondForAutoHide = 30.0
 pinnedDragLocks = ["com.1password.1password", "com.apple.backgroundtaskmanagement.agent", "com.apple.chronod", "com.apple.sharingd", "com.apple.wifi.WiFiAgent"]
-pinnedSections = { "com.apple.chronod" = 0, "com.apple.systemuiserver" = 2, "com.lujjjh.LinearMouse" = 1, "com.1password.1password" = 0, "com.apple.calaccessd" = 0, "com.apple.backgroundtaskmanagement.agent" = 0, "com.anthropic.claudefordesktop" = 0, "io.tailscale.ipn.macsys" = 0, "com.apple.wifi.WiFiAgent" = 0, "com.apple.photolibraryd" = 0, "com.apple.sharingd" = 0, "com.apple.controlstrip" = 0, "com.apple.UIKitSystemApp" = 0, "dev.warp.Warp-Stable" = 0, "nz.co.pixeleyes.AutoMounter" = 1, "com.electron.dockerdesktop" = 0, "io.netbird.client" = 0, "com.apple.universalcontrol" = 0, "com.jetbrains.toolbox" = 0, "pro.betterdisplay.BetterDisplay" = 1, "com.henrikruscon.Alcove" = 1, "com.ethanbills.DockDoor" = 1, "com.crowdcafe.windowmagnet" = 0 }
+pinnedSections = { "com.1password.1password" = 0, "com.anthropic.claudefordesktop" = 0, "com.apple.backgroundtaskmanagement.agent" = 0, "com.apple.calaccessd" = 0, "com.apple.chronod" = 0, "com.apple.controlstrip" = 0, "com.apple.photolibraryd" = 0, "com.apple.sharingd" = 0, "com.apple.systemuiserver" = 2, "com.apple.UIKitSystemApp" = 0, "com.apple.universalcontrol" = 0, "com.apple.wifi.WiFiAgent" = 0, "com.crowdcafe.windowmagnet" = 0, "com.electron.dockerdesktop" = 0, "com.ethanbills.DockDoor" = 1, "com.henrikruscon.Alcove" = 1, "com.jetbrains.toolbox" = 0, "com.lujjjh.LinearMouse" = 1, "dev.warp.Warp-Stable" = 0, "io.netbird.client" = 0, "io.tailscale.ipn.macsys" = 0, "nz.co.pixeleyes.AutoMounter" = 1, "pro.betterdisplay.BetterDisplay" = 1 }
 presentationModeActive = false
 rightClickAction = "showMenu"
 useFullStatusBarOnExpandEnabled = true
