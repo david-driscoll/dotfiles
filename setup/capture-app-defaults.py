@@ -12,7 +12,9 @@ The first form only prints. --write refreshes, in place, every
 current settings, and touches nothing else in the file. It never runs
 `defaults write` and never commits: the change waits in `git diff` for you to
 review. The daily dev.mise.capture-app-defaults agent runs this form. Apps
-whose plist isn't on this Mac keep their block as it is.
+whose plist isn't on this Mac keep their block as it is. Values keyed by app
+bundle id (PER_APP_KEYS, e.g. Hidden Bar's sections) are merged: this Mac
+updates the apps it has, and the other Mac's apps keep their entries.
 
 --write also regenerates the "menu bar layout" region (between the
 `## >>> menu bar layout` and `## <<< menu bar layout` lines): every menu-bar
@@ -126,6 +128,74 @@ def capture(domain: str):
     return path, kept, dropped
 
 
+# Keys whose value is keyed by app bundle id, so each Mac only knows about the
+# apps installed on it. --write merges these instead of replacing them: this
+# Mac decides for apps it has, the config keeps entries for apps it doesn't,
+# and keys are sorted so both Macs write the same text.
+PER_APP_KEYS = {
+    "com.dwarvesv.minimalbar": {
+        "pinnedSections",  # Hidden Bar section per app: 0 shown, 1 hidden, 2 always hidden
+        "nativeVisibilityLastSections",
+        "pinnedDragLocks",  # apps locked to their section
+    },
+}
+_DICT_ITEM = re.compile(r'"((?:[^"\\]|\\.)*)" = (-?\d+(?:\.\d+)?|true|false|"(?:[^"\\]|\\.)*")')
+_LIST_ITEM = re.compile(r'"((?:[^"\\]|\\.)*)"')
+
+
+def parse_per_app(literal: str):
+    """Parse the flat inline table / string array this script writes for
+    PER_APP_KEYS (no tomllib: the launchd agent runs the system Python 3.9)."""
+    literal = literal.strip()
+    if literal.startswith("{"):
+        return dict(_DICT_ITEM.findall(literal))
+    if literal.startswith("["):
+        return _LIST_ITEM.findall(literal)
+    return None
+
+
+def render_per_app(value) -> str:
+    if isinstance(value, dict):
+        return "{ " + ", ".join(f'"{k}" = {v}' for k, v in sorted(value.items(), key=lambda e: e[0].lower())) + " }"
+    return "[" + ", ".join(f'"{x}"' for x in sorted(value, key=str.lower)) + "]"
+
+
+def merge_per_app(domain: str, kept, old_lines: list[str]):
+    keys = PER_APP_KEYS.get(domain)
+    if not keys:
+        return kept
+    old = {}
+    for line in old_lines[1:]:
+        m = re.match(r'^("?)([^"=]+?)\1 = (.+)$', line)
+        if m and m.group(2) in keys:
+            old[m.group(2)] = parse_per_app(m.group(3))
+    running, present = running_bundle_ids(), {}
+
+    def here(bundle_id: str) -> bool:
+        if bundle_id not in present:
+            present[bundle_id] = app_present(bundle_id, running)
+        return present[bundle_id]
+
+    merged, seen = [], set()
+    for k, v in kept:
+        if k in keys:
+            seen.add(k)
+            new, prev = parse_per_app(v), old.get(k)
+            if isinstance(new, dict) and isinstance(prev, dict):
+                new = {**{a: s for a, s in prev.items() if a not in new and not here(a)}, **new}
+            elif isinstance(new, list) and isinstance(prev, list):
+                new = new + [a for a in prev if a not in new and not here(a)]
+            if new is not None:
+                v = render_per_app(new)
+        merged.append((k, v))
+    # This Mac's app doesn't store the key at all (an older version): keep the
+    # config's value as it is rather than dropping it.
+    for k, prev in old.items():
+        if k not in seen and prev is not None:
+            merged.append((k, render_per_app(prev)))
+    return sorted(merged, key=lambda e: e[0].lower())
+
+
 def block(domain: str, kept) -> list[str]:
     return [f'[bootstrap.settings.macos.defaults."{domain}"]'] + [f"{toml_key(k)} = {v}" for k, v in kept]
 
@@ -145,7 +215,7 @@ def write(config: Path) -> None:
         while end < len(lines) and lines[end].strip():
             end += 1
         old, result = lines[i:end], capture(m.group(1))
-        new = block(m.group(1), result[1]) if result else old
+        new = block(m.group(1), merge_per_app(m.group(1), result[1], old)) if result else old
         if result and len(new) == 1 and len(old) > 1:
             # Never empty out a block: an unreadable or reset plist looks
             # like this, and committing it would throw the settings away.
