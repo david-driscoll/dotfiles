@@ -1,18 +1,15 @@
 #!/usr/bin/python3
-"""
-Apply [bootstrap.settings.macos] and relaunch what needs it to notice.
-
-`mise bootstrap macos defaults apply` writes preferences but never restarts
-anything, and most apps (Hidden Bar, menu bar icon positions, the Dock) only
-read them at launch. This asks mise which values differ, applies them, then:
-
-  - restarts Dock / Finder / ControlCenter / SystemUIServer if theirs changed
-  - quits and reopens running menu bar (LSUIElement) apps whose values changed
-  - lists any other running app that needs a relaunch, rather than closing
-    its windows for you
-
-Run it as `mise run mac:defaults`. `--dry-run` shows what would happen.
-"""
+"""Apply [bootstrap.settings.macos] and relaunch what needs it to notice."""
+# `mise bootstrap macos defaults apply` writes preferences but never restarts
+# anything, and most apps (Hidden Bar, menu bar icon positions, the Dock) only
+# read them at launch. This asks mise which values differ, applies them, then:
+#
+#   - restarts Dock / Finder / ControlCenter / SystemUIServer if theirs changed
+#   - quits and reopens running menu bar (LSUIElement) apps whose values changed
+#   - lists any other running app that needs a relaunch, rather than closing
+#     its windows for you
+#
+# Run it as `mise run mac:defaults`. `--dry-run` shows what would happen.
 from __future__ import annotations
 
 import json
@@ -46,7 +43,7 @@ QUIT_TIMEOUT_S = 5.0
 
 def run(cmd: list[str]) -> subprocess.CompletedProcess:
     """Run a command without a shell, capture its output, never raise."""
-    return subprocess.run(cmd, capture_output=True, text=True, check=False)  # nosec B603
+    return subprocess.run(cmd, capture_output=True, text=True, check=False)  # nosec B603 # nosemgrep
 
 
 def mise_path() -> str:
@@ -126,20 +123,26 @@ class Plan:
     logout: list[str] = field(default_factory=list)  # domains read only at login
 
 
+def classify(plan: Plan, domain: str, running: dict[str, int]) -> None:
+    """Add one changed domain to the plan."""
+    if domain in APPLE_RESTART:
+        plan.restart.add(APPLE_RESTART[domain])
+    elif domain.startswith("com.apple.") or domain in GLOBAL_DOMAINS:
+        plan.logout.append(domain)
+    elif domain in running:
+        path = app_path(domain)
+        name = path.stem if path else domain
+        if path and is_menu_bar_app(path):
+            plan.relaunch[domain] = name
+        else:
+            plan.manual.append(name)
+
+
 def plan_for(domains: set[str], running: dict[str, int]) -> Plan:
     """Sort changed domains by what it takes to make each one take effect."""
     plan = Plan()
     for domain in sorted(domains):
-        if domain in APPLE_RESTART:
-            plan.restart.add(APPLE_RESTART[domain])
-        elif domain.startswith("com.apple.") or domain in GLOBAL_DOMAINS:
-            plan.logout.append(domain)
-        elif domain in running:
-            path = app_path(domain)
-            if path and is_menu_bar_app(path):
-                plan.relaunch[domain] = path.stem
-            else:
-                plan.manual.append(path.stem if path else domain)
+        classify(plan, domain, running)
     return plan
 
 
@@ -168,7 +171,7 @@ def main(argv: list[str]) -> None:
     if dry:
         print("(dry run: not applying)", flush=True)
     else:
-        applied = subprocess.run([mise, "bootstrap", "macos", "defaults", "apply"], check=False)  # nosec B603
+        applied = subprocess.run([mise, "bootstrap", "macos", "defaults", "apply"], check=False)  # nosec B603 # nosemgrep
         if applied.returncode != 0:
             sys.exit(applied.returncode)
     running = running_apps()
