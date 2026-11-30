@@ -573,6 +573,10 @@ arg "[b]" help="Host folder name to compare against (default: the other one)"
 '''
 run = '~/dotfiles/setup/inventory/mac-inventory.sh diff "${usage_a:-}" "${usage_b:-}"'
 
+[tasks."mac:defaults"]
+description = "Apply [bootstrap.settings.macos] and relaunch the apps whose settings changed (Hidden Bar, Dock, ...) — add --dry-run to preview"
+run = "~/dotfiles/setup/apply-macos-defaults.py"
+
 [tasks."mac:status"]
 description = "Show where this Mac differs from [bootstrap.packages] and [tools] (read-only)"
 run = "~/dotfiles/setup/inventory/mac-inventory.sh status"
