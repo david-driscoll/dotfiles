@@ -47,6 +47,17 @@ function Get-AgePublicKey {
     return ([string]($pub | Select-Object -First 1)).Trim()
 }
 
+function Get-FnoxExecutable {
+    $command = Get-Command fnox -CommandType Application -ErrorAction Stop | Select-Object -First 1
+    if ((Split-Path -Leaf (Split-Path -Parent $command.Source)) -eq 'shims') {
+        # A mise shim re-applies [env], overriding our isolated FNOX_* values.
+        $path = & mise which fnox 2>$null
+        if ($LASTEXITCODE -ne 0 -or -not $path) { throw 'Could not resolve the fnox executable through mise.' }
+        return ([string]$path).Trim()
+    }
+    return $command.Source
+}
+
 # Run fnox against a throwaway config without loading the user's global
 # ~/.config/fnox/config.toml. Before persona:apply has written
 # config.local.toml, the global config references `default_provider = "age"`
@@ -55,15 +66,17 @@ function Invoke-FnoxIsolated {
     $isolatedDir = Join-Path ([IO.Path]::GetTempPath()) ("fnox-isolated-{0}" -f [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $isolatedDir -Force | Out-Null
     $prevConfigDir = $env:FNOX_CONFIG_DIR
+    $prevProfile = $env:FNOX_PROFILE
     # Call the fnox executable, never the `fnox` function that `fnox activate
     # pwsh` defines in profiles: that wrapper cannot take pipeline input, so
     # `$key | fnox set ...` fails under a profile-loading pwsh (e.g. mise tasks).
-    $fnoxExe = Get-Command fnox -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $fnoxExe) { throw 'fnox executable not found on PATH.' }
+    $fnoxExe = Get-FnoxExecutable
     try {
         $env:FNOX_CONFIG_DIR = $isolatedDir
-        $input | & $fnoxExe.Source @args
+        Remove-Item Env:\FNOX_PROFILE -ErrorAction SilentlyContinue
+        $input | & $fnoxExe @args
     } finally {
+        if ($null -ne $prevProfile) { $env:FNOX_PROFILE = $prevProfile } else { Remove-Item Env:\FNOX_PROFILE -ErrorAction SilentlyContinue }
         if ($null -ne $prevConfigDir) { $env:FNOX_CONFIG_DIR = $prevConfigDir } else { Remove-Item Env:\FNOX_CONFIG_DIR -ErrorAction SilentlyContinue }
         Remove-Item -LiteralPath $isolatedDir -Recurse -Force -ErrorAction SilentlyContinue
     }
@@ -273,6 +286,8 @@ function Get-AgeKeysFromVault {
     $tmpCfg = Join-Path ([IO.Path]::GetTempPath()) ("fnox-vault-read-{0}.toml" -f [Guid]::NewGuid().ToString('N'))
     try {
         @(
+            '#:schema https://fnox.jdx.dev/schema.json'
+            ''
             'if_missing = "error"'
             '[providers.v]'
             $providerLines
@@ -395,6 +410,59 @@ function Get-KeychainProviderToml {
 # ---------------------------------------------------------------------------
 # Generated files
 # ---------------------------------------------------------------------------
+
+function Initialize-FnoxPersonaStore {
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][string]$Name,
+        [string]$LegacyConfig,
+        [string]$LegacyStore,
+        [string]$SopsProvider,
+        [string]$SopsReference
+    )
+    New-Item -ItemType Directory -Path (Split-Path -Parent $Path) -Force | Out-Null
+    if (-not (Test-Path -LiteralPath $Path)) {
+        if ($LegacyStore -and (Test-Path -LiteralPath $LegacyStore -PathType Leaf)) {
+            Copy-Item -LiteralPath $LegacyStore -Destination $Path
+        } else {
+            Set-Content -LiteralPath $Path -Value '[secrets]' -Encoding utf8NoBOM
+        }
+    }
+    $profileSecrets = ".profiles.$(ConvertTo-TomlString -Value $Name).secrets"
+    $legacySecrets = if ($LegacyConfig) { '($legacy.secrets // {}) + ' + '($legacy.profiles.' + (ConvertTo-TomlString -Value $Name) + '.secrets // {}) + ' } else { '' }
+    # Replace whole entries: deep merging can attach an old source's cache to a new reference.
+    $profilePath = ".profiles.$(ConvertTo-TomlString -Value $Name)"
+    $expression = '.import = (.import // [] | map(select(. != "./fnox.global.toml" and . != "./config.global.toml" and . != "./config.local.toml" and . != "./providers.local.toml" and . != "./backend.local.toml"))) | del(.import | select(length == 0)) | ' +
+        ".secrets = ($legacySecrets(.secrets // {}) + ($profileSecrets // {})) | del($profileSecrets) | del($profilePath | select(length == 0)) | del(.profiles | select(length == 0))"
+    $expression += ' | with(.secrets; select(has("SOPS_AGE_KEY_FILE") or has("SOPS_AGE_KEY")) |= (.SOPS_AGE_KEY = (.SOPS_AGE_KEY // .SOPS_AGE_KEY_FILE) | del(.SOPS_AGE_KEY_FILE) | del(.SOPS_AGE_KEY.as_file)))'
+    if ($SopsProvider -and $SopsReference) {
+        $entry = '.secrets.SOPS_AGE_KEY'
+        $provider = ConvertTo-TomlString -Value $SopsProvider
+        $reference = ConvertTo-TomlString -Value $SopsReference
+        # A cache for a different source must never survive a key-source change.
+        $expression += " | with($entry; (select(.provider != $provider or .value != $reference) |= del(.sync)) | .provider = $provider | .value = $reference | del(.default))"
+    }
+    $result = if ($LegacyConfig) {
+        & yq eval-all -p=toml -o=toml -i ('select(fileIndex == 0) as $profile | select(fileIndex == 1) as $legacy | $profile | ' + $expression) $Path $LegacyConfig 2>&1
+    } else {
+        & yq -p=toml -o=toml -i $expression $Path 2>&1
+    }
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to update fnox persona store '$Name' in $Path (yq exit $LASTEXITCODE)."
+    }
+    Write-FnoxConfig -Path $Path -Content (Get-Content -LiteralPath $Path -Raw)
+}
+
+function Write-FnoxConfig {
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Content
+    )
+    if ($Content -notmatch '(?m)^#:schema https://fnox\.jdx\.dev/schema\.json\r?$') {
+        $Content = "#:schema https://fnox.jdx.dev/schema.json`n`n$Content"
+    }
+    Write-GeneratedFile -Path $Path -Content $Content
+}
 
 # Write a generated file as a real file. If the target is a symlink (even a
 # dangling one, e.g. a leftover link into the dotfiles repo), remove the link

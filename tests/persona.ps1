@@ -84,9 +84,11 @@ function Clear-PersonaEnvVars {
         'PERSONA_GOPASS_MOUNT',
         'SOPS_AGE_KEY',
         'SOPS_AGE_KEY_FILE',
+        'SOPS_AGE_KEY_CMD',
         'FNOX_AGE_KEY',
         'FNOX_AGE_KEY_FILE',
         'FNOX_AGE_IDENTITY',
+        'FNOX_PROFILE',
         'MISE_GLOBAL_CONFIG_FILE',
         'MISE_ENV',
         'MISE_AUTO_ENV',
@@ -162,8 +164,8 @@ $trackedEnvVars = @(
     'PERSONA', 'PERSONA_BACKEND', 'PERSONA_SECRET_BACKEND', 'PERSONA_HOME', 'PERSONA_DOTFILES_DIR',
     'PERSONA_OS_OVERRIDE', 'PERSONA_SKIP_KEYCHAIN', 'PERSONA_ADMIN_AGE_KEY', 'PERSONA_KEYCHAIN_SERVICE',
     'PERSONA_KEYCHAIN_ACCOUNT', 'PERSONA_KEY_PROVIDER', 'PERSONA_KEY_REF', 'PERSONA_OP_VAULT',
-    'PERSONA_BW_CLIENT', 'PERSONA_GOPASS_MOUNT', 'SOPS_AGE_KEY', 'SOPS_AGE_KEY_FILE', 'FNOX_AGE_KEY',
-    'FNOX_AGE_KEY_FILE', 'FNOX_AGE_IDENTITY', 'FNOX_CONFIG_DIR', 'MISE_CONFIG_DIR', 'MISE_STATE_DIR',
+    'PERSONA_BW_CLIENT', 'PERSONA_GOPASS_MOUNT', 'SOPS_AGE_KEY', 'SOPS_AGE_KEY_FILE', 'SOPS_AGE_KEY_CMD', 'FNOX_AGE_KEY',
+    'FNOX_AGE_KEY_FILE', 'FNOX_AGE_IDENTITY', 'FNOX_PROFILE', 'FNOX_CONFIG_DIR', 'MISE_CONFIG_DIR', 'MISE_STATE_DIR',
     'MISE_CACHE_DIR', 'MISE_GLOBAL_CONFIG_ROOT', 'MISE_GLOBAL_CONFIG_FILE', 'MISE_ENV', 'MISE_AUTO_ENV',
     'MISE_AUTO_INSTALL', 'SSH_AUTH_SOCK', 'PERSONA_WSL_SSH_RELAY',
     'PERSONA_INTERACTIVE', 'PERSONA_NONINTERACTIVE', 'PERSONA_KEYCHAIN_TOUCH_ID', 'PATH'
@@ -389,7 +391,7 @@ function fnox { [CmdletBinding()] param([Parameter(ValueFromRemainingArguments =
         Assert-Condition -Condition ($LASTEXITCODE -eq 0) -Message "fnox config-files succeeds cleanly after base bootstrap ($($fnoxCheck -join '; '))"
 
         Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testHome '.gitconfig.machine'))) -Message 'No ~/.gitconfig.machine generated without PERSONA'
-        Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml'))) -Message 'No conf.d/persona.local.toml generated without PERSONA'
+        Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml'))) -Message 'No persona local fragment generated without PERSONA'
         Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testMiseConfig 'conf.d/backends/mise.backend-1password.toml')) -Message '~/.config/mise/conf.d/backends deployed by base bootstrap'
         Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testMiseConfig 'tasks/persona/apply.ps1')) -Message '~/.config/mise/tasks/persona/*.ps1 deployed by base bootstrap'
 
@@ -455,6 +457,7 @@ creation_rules:
     $neoFixturePath = New-EncryptedTestPersona -Name 'neo' -YamlContent @"
 persona: neo
 secret_backend: 1password
+secret_key: age.key/credential
 age:
   public_keys:
     - $($ephemeralAdmin.PublicKey)
@@ -505,6 +508,7 @@ fnox:
     $lockFixturePath = New-EncryptedTestPersona -Name 'commander-lock' -YamlContent @"
 persona: commander-lock
 secret_backend: bitwarden
+secret_key: age-key/password
 age:
   public_keys:
     - $($ephemeralLock.PublicKey)
@@ -532,6 +536,7 @@ fnox:
     $morpheusFixturePath = New-EncryptedTestPersona -Name 'morpheus' -YamlContent @"
 persona: morpheus
 secret_backend: gopass
+secret_key: age/identity
 age:
   public_keys:
     - $($ephemeralMorpheus.PublicKey)
@@ -690,16 +695,26 @@ fnox:
         $opAgentToml = Get-Content -LiteralPath (Join-Path $testHome '.config/1Password/ssh/agent.toml') -Raw
         Assert-Condition -Condition ($opAgentToml -match 'vault = "Development"' -and $opAgentToml -match 'vault = "SharedInfra"') -Message '~/.config/1Password/ssh/agent.toml generated with all configured vaults'
 
-        # mise conf.d/persona.local.toml + LaunchAgent + miserc.local.toml
-        $misePersona = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml') -Raw
-        Assert-Condition -Condition ($misePersona -match 'SSH_AUTH_SOCK\s*=.*2BUA8C4S2C\.com\.1password/t/agent\.sock' -and $misePersona -match '\[bootstrap\.macos\.launchd\.agents\.persona-ssh-agent\]' -and $misePersona -match '"/bin/launchctl"' -and $misePersona -notmatch 'PERSONA_WSL_SSH_RELAY') -Message 'conf.d/persona.local.toml sets macOS 1Password SSH_AUTH_SOCK and launchd agent'
+        # mise persona fragment + LaunchAgent + miserc.local.toml
+        $misePersona = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml') -Raw
+        Assert-Condition -Condition ($misePersona -match 'SSH_AUTH_SOCK\s*=.*2BUA8C4S2C\.com\.1password/t/agent\.sock' -and $misePersona -match '\[bootstrap\.macos\.launchd\.agents\.persona-ssh-agent\]' -and $misePersona -match '"/bin/launchctl"' -and $misePersona -notmatch 'PERSONA_WSL_SSH_RELAY') -Message 'The persona fragment sets macOS 1Password SSH_AUTH_SOCK and launchd agent'
+        Assert-Condition -Condition ($misePersona -notmatch 'FNOX_PROFILE' -and $misePersona -match '\[dotfiles\]' -and $misePersona -match 'mode = "symlink"') -Message 'mise owns the persona file links without selecting a fnox profile'
+        foreach ($linkName in @('config.local.toml', 'config.global.toml', 'backend.local.toml')) {
+            Assert-Condition -Condition ((Get-Item -LiteralPath (Join-Path $testFnoxConfig $linkName)).LinkType -eq 'SymbolicLink') -Message "mise created a real $linkName symlink"
+        }
+        $neoStore = Join-Path $testDotfiles 'personas/neo.fnox.toml'
+        $neoProfile = & yq -p=toml -o=json '.secrets' (Join-Path $testFnoxConfig 'config.toml') | ConvertFrom-Json
+        Assert-Condition -Condition ($neoProfile.SOPS_AGE_KEY.provider -eq 'op' -and $neoProfile.SOPS_AGE_KEY.value -eq 'age.key/credential' -and
+            -not $neoProfile.SOPS_AGE_KEY.PSObject.Properties['as_file']) -Message 'Machine root gets a direct SOPS_AGE_KEY reference from the plaintext backend header'
+        $script:NeoStoreHash = (Get-FileHash -LiteralPath $neoStore).Hash
 
         $miserc = Get-Content -LiteralPath (Join-Path $testMiseConfig 'miserc.local.toml') -Raw
         Assert-Condition -Condition ($miserc -match '"backend-1password"') -Message 'miserc.local.toml selects backend-1password'
 
         # Verify mise loads conf.d/backends/mise.backend-1password.toml when selected in miserc.local.toml
         $backendEnvRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('env', '--json')
-        Assert-Condition -Condition ($backendEnvRes.ExitCode -eq 0 -and $backendEnvRes.Output -match '"PERSONA_SECRET_BACKEND":\s*"1password"') -Message 'mise loads conf.d/backends/mise.backend-1password.toml via miserc.local.toml'
+        Assert-Condition -Condition ($backendEnvRes.ExitCode -eq 0 -and $backendEnvRes.Output -match '"PERSONA_SECRET_BACKEND":\s*"1password"' -and
+            $backendEnvRes.Output -notmatch '"FNOX_PROFILE":' -and $backendEnvRes.Output -match '"SOPS_AGE_KEY_CMD":\s*"fnox get SOPS_AGE_KEY"') -Message 'mise selects the backend and always-on SOPS key command without a fnox profile'
 
         # Verify OS keychain was bootstrapped: clear all key env vars and verify fnox age decrypts via keychain!
         Clear-PersonaEnvVars
@@ -707,7 +722,7 @@ fnox:
         Assert-Condition -Condition ($LASTEXITCODE -eq 0 -and $fnoxProviders -match 'op' -and $fnoxProviders -match 'age' -and $fnoxProviders -match 'keychain' -and $fnoxProviders -match 'openbao-test') -Message 'fnox loads 1password backend layer + persona providers cleanly'
 
         $kcTestCfg = Join-Path $testFnoxConfig 'fnox-kc-verify.toml'
-        Copy-Item -LiteralPath (Join-Path $testFnoxConfig 'config.local.toml') -Destination $kcTestCfg -Force
+        Copy-Item -LiteralPath (Join-Path $testFnoxConfig 'providers.local.toml') -Destination $kcTestCfg -Force
         $kcSetOut = "keychain-roundtrip-ok" | & fnox --no-daemon -c $kcTestCfg set ROUNDTRIP_TEST --provider age 2>&1
         Assert-Condition -Condition ($LASTEXITCODE -eq 0) -Message "fnox encrypted test secret using persona age recipients ($($kcSetOut -join '; '))"
         $roundtripVal = (& fnox --no-daemon -c $kcTestCfg get ROUNDTRIP_TEST | Out-String).Trim()
@@ -719,7 +734,7 @@ fnox:
         $env:PERSONA_OS_OVERRIDE = 'wsl'
         $wslRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
         Assert-Condition -Condition ($wslRes.ExitCode -eq 0) -Message 'persona:apply re-runs using OS keychain alone (no env vars or key files)'
-        $miseWsl = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml') -Raw
+        $miseWsl = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml') -Raw
         Assert-Condition -Condition ($miseWsl -match 'SSH_AUTH_SOCK\s*=.*\.ssh/agent\.sock' -and $miseWsl -match 'PERSONA_WSL_SSH_RELAY\s*=\s*"1"') -Message '1Password on WSL enables PERSONA_WSL_SSH_RELAY=1 and ~/.ssh/agent.sock'
 
         # Windows 1Password socket
@@ -728,14 +743,14 @@ fnox:
         Assert-Condition -Condition ($winRes.ExitCode -eq 0) -Message '1Password on Windows succeeded'
         $winAgentToml = Join-Path $testHome 'AppData/Local/1Password/config/ssh/agent.toml'
         Assert-Condition -Condition ((Test-Path -LiteralPath $winAgentToml) -and ((Get-Content -LiteralPath $winAgentToml -Raw) -match 'vault = "Development"')) -Message '1Password on Windows writes %LOCALAPPDATA%\1Password\config\ssh\agent.toml'
-        $miseWin = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml') -Raw
+        $miseWin = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml') -Raw
         Assert-Condition -Condition ($miseWin -match 'openssh-ssh-agent' -and $miseWin -notmatch 'PERSONA_WSL_SSH_RELAY') -Message '1Password on Windows sets \\.\pipe\openssh-ssh-agent and disables WSL relay'
 
         # Linux (non-WSL) 1Password socket
         $env:PERSONA_OS_OVERRIDE = 'linux'
         $linRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
         Assert-Condition -Condition ($linRes.ExitCode -eq 0) -Message '1Password on Linux succeeded'
-        $miseLin = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml') -Raw
+        $miseLin = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml') -Raw
         if ($canSymlink) {
             # Dangling leftover link (repo copy already deleted) is replaced too.
             Remove-Item -LiteralPath $opAgentPath -Force
@@ -747,7 +762,7 @@ fnox:
 
         # persona:status
         $statusRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:status')
-        Assert-Condition -Condition ($statusRes.ExitCode -eq 0 -and $statusRes.Output -match 'PERSONA:\s+neo' -and $statusRes.Output -match 'PERSONA_BACKEND:\s+1password') -Message 'persona:status reports active persona and backend from conf.d/persona.local.toml'
+        Assert-Condition -Condition ($statusRes.ExitCode -eq 0 -and $statusRes.Output -match 'PERSONA:\s+neo' -and $statusRes.Output -match 'PERSONA_BACKEND:\s+1password') -Message 'persona:status reports active persona and backend from the persona fragment'
 
         # Ensure no private keys exist inside ~/.config/mise
         $strayKeys = Get-ChildItem -LiteralPath $testMiseConfig -Recurse -File | Where-Object { $_.Name -match 'age\.(txt|key)$' }
@@ -770,11 +785,15 @@ fnox:
         $res = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
         Assert-Condition -Condition ($res.ExitCode -eq 0) -Message "Bitwarden persona:apply (macOS) succeeded via FNOX_AGE_KEY_FILE ($($res.Output.Trim()))"
 
-        $miseBw = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml') -Raw
+        $miseBw = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml') -Raw
         Assert-Condition -Condition ($miseBw -match '\.bitwarden-ssh-agent\.sock' -and $miseBw -match '\[bootstrap\.macos\.launchd\.agents\.persona-ssh-agent\]') -Message 'Bitwarden on macOS sets ~/.bitwarden-ssh-agent.sock and launchd agent'
 
-        $fnoxBw = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'config.local.toml') -Raw
-        Assert-Condition -Condition ($fnoxBw -match '\./backends/bitwarden\.toml' -and $fnoxBw -match 'backend = "rbw"' -and $fnoxBw -match 'auth_command = "rbw unlock"' -and $fnoxBw -match 'folder = "ZionOps"') -Message 'fnox/config.local.toml configures Bitwarden rbw backend, folder, and profile'
+        $fnoxBw = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'providers.local.toml') -Raw
+        Assert-Condition -Condition ($fnoxBw -match 'backend = "rbw"' -and $fnoxBw -match 'auth_command = "rbw unlock"' -and $fnoxBw -match 'folder = "ZionOps"') -Message 'fnox/providers.local.toml configures Bitwarden rbw backend, folder, and profile'
+        $lockStore = Join-Path $testDotfiles 'personas/commander-lock.fnox.toml'
+        $lockProfile = & yq -p=toml -o=json '.secrets' (Join-Path $testFnoxConfig 'config.toml') | ConvertFrom-Json
+        Assert-Condition -Condition ($lockProfile.SOPS_AGE_KEY.provider -eq 'bitwarden' -and $lockProfile.SOPS_AGE_KEY.value -eq 'age-key/password') -Message 'Switching personas selects the matching Bitwarden SOPS key reference'
+        Assert-Condition -Condition ((Get-FileHash -LiteralPath (Join-Path $testDotfiles 'personas/neo.fnox.toml')).Hash -eq $script:NeoStoreHash) -Message 'Switching personas preserves the inactive persona store'
 
         $bwProviders = (& fnox --no-daemon -c (Join-Path $testFnoxConfig 'config.toml') provider list 2>&1) -join "`n"
         Assert-Condition -Condition ($LASTEXITCODE -eq 0 -and $bwProviders -match 'bitwarden' -and $bwProviders -match 'age') -Message "fnox provider list resolves bitwarden backend layer cleanly (exit=$LASTEXITCODE, out=$bwProviders)"
@@ -783,7 +802,7 @@ fnox:
         $env:PERSONA_OS_OVERRIDE = 'wsl'
         $bwWslRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
         Assert-Condition -Condition ($bwWslRes.ExitCode -eq 0) -Message 'Bitwarden on WSL succeeded'
-        $miseBwWsl = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml') -Raw
+        $miseBwWsl = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml') -Raw
         Assert-Condition -Condition ($miseBwWsl -match '\.ssh/agent\.sock' -and $miseBwWsl -match 'PERSONA_WSL_SSH_RELAY\s*=\s*"1"') -Message 'Bitwarden on WSL enables PERSONA_WSL_SSH_RELAY=1 and ~/.ssh/agent.sock'
     }
 
@@ -800,14 +819,14 @@ fnox:
         $res = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
         Assert-Condition -Condition ($res.ExitCode -eq 0) -Message "gopass persona:apply (WSL) succeeded ($($res.Output.Trim()))"
 
-        $miseGp = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml') -Raw
+        $miseGp = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml') -Raw
         Assert-Condition -Condition ($miseGp -notmatch 'SSH_AUTH_SOCK' -and $miseGp -notmatch 'PERSONA_WSL_SSH_RELAY') -Message 'gopass backend does NOT override SSH_AUTH_SOCK or enable WSL relay'
 
         $sshGp = Get-Content -LiteralPath (Join-Path $testHome '.ssh/config.persona') -Raw
         Assert-Condition -Condition ($sshGp -match 'AddKeysToAgent yes' -and $sshGp -match 'IdentityFile .+/\.ssh/id_morpheus' -and $sshGp -notmatch 'IdentityAgent') -Message 'gopass ~/.ssh/config.persona uses AddKeysToAgent yes + local IdentityFile (no vault IdentityAgent)'
 
-        $fnoxGp = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'config.local.toml') -Raw
-        Assert-Condition -Condition ($fnoxGp -match '\./backends/gopass\.toml' -and $fnoxGp -match 'mount = "ship-store"') -Message 'fnox/config.local.toml configures gopass backend with mount'
+        $fnoxGp = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'providers.local.toml') -Raw
+        Assert-Condition -Condition ($fnoxGp -match 'mount = "ship-store"') -Message 'fnox/providers.local.toml configures gopass backend with mount'
 
         $gpProviders = (& fnox --no-daemon -c (Join-Path $testFnoxConfig 'config.toml') provider list 2>&1) -join "`n"
         Assert-Condition -Condition ($LASTEXITCODE -eq 0 -and $gpProviders -match 'gopass' -and $gpProviders -match 'age') -Message 'fnox provider list resolves gopass backend layer cleanly'
@@ -828,7 +847,7 @@ fnox:
         $res = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
         Assert-Condition -Condition ($res.ExitCode -eq 0) -Message "local persona:apply succeeded via ~/.config/fnox/age.txt ($($res.Output.Trim()))"
 
-        $miseLocal = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml') -Raw
+        $miseLocal = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml') -Raw
         Assert-Condition -Condition ($miseLocal -notmatch 'SSH_AUTH_SOCK' -and $miseLocal -notmatch 'launchd' -and $miseLocal -notmatch 'PERSONA_WSL_SSH_RELAY') -Message 'local backend leaves SSH_AUTH_SOCK unset and creates no vault LaunchAgent'
 
         $sshLocal = Get-Content -LiteralPath (Join-Path $testHome '.ssh/config.persona') -Raw
@@ -836,6 +855,8 @@ fnox:
 
         $localProviders = (& fnox --no-daemon -c (Join-Path $testFnoxConfig 'config.toml') provider list 2>&1) -join "`n"
         Assert-Condition -Condition ($LASTEXITCODE -eq 0 -and $localProviders -match 'age' -and $localProviders -notmatch '(?m)^(op|bitwarden|gopass)$') -Message 'local fnox config exposes only age + keychain (no external vault provider)'
+        $localKey = (& fnox --no-daemon get SOPS_AGE_KEY | Out-String).Trim()
+        Assert-Condition -Condition ($LASTEXITCODE -eq 0 -and $localKey -eq $ephemeralTrinity.SecretKey) -Message 'Local SOPS key ciphertext decrypts with the independent local identity'
     }
 
     # -------------------------------------------------------------------------
@@ -907,19 +928,19 @@ case "`$*" in *age/the-oracle*) cat '$oracleKeyFile' ;; *) echo 'entry not found
             Assert-Condition -Condition ($gitOracle -match 'name = The Oracle') -Message '~/.gitconfig.machine generated for the-oracle'
 
             # Generated fnox config uses its own keychain provider name; Touch ID off.
-            $fnoxOracle = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'config.local.toml') -Raw
-            Assert-Condition -Condition ($fnoxOracle -match '(?m)^\[providers\.persona-keychain\]' -and $fnoxOracle -match 'provider = "persona-keychain"' -and $fnoxOracle -notmatch '(?m)^\[providers\.keychain\]') -Message 'config.local.toml defines [providers.persona-keychain] and the age identity uses it'
+            $fnoxOracle = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'providers.local.toml') -Raw
+            Assert-Condition -Condition ($fnoxOracle -match '(?m)^\[providers\.persona-keychain\]' -and $fnoxOracle -match 'provider = "persona-keychain"' -and $fnoxOracle -notmatch '(?m)^\[providers\.keychain\]') -Message 'providers.local.toml defines [providers.persona-keychain] and the age identity uses it'
             Assert-Condition -Condition ($fnoxOracle -notmatch 'touch_id') -Message 'PERSONA_KEYCHAIN_TOUCH_ID=0 leaves touch_id off'
             Assert-Condition -Condition ($res.Output -match 'touch_id=False') -Message 'persona:apply reports touch_id=False'
 
             # Touch ID forced on (macOS) is written to the provider; off on Linux.
             $env:PERSONA_KEYCHAIN_TOUCH_ID = '1'
             $tidRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
-            $fnoxTid = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'config.local.toml') -Raw
+            $fnoxTid = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'providers.local.toml') -Raw
             Assert-Condition -Condition ($tidRes.ExitCode -eq 0 -and $tidRes.Output -match 'touch_id=True' -and $fnoxTid -match '(?ms)\[providers\.persona-keychain\][^\[]*touch_id = true') -Message 'PERSONA_KEYCHAIN_TOUCH_ID=1 on macOS sets touch_id = true on persona-keychain'
             $env:PERSONA_OS_OVERRIDE = 'linux'
             $linTid = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
-            $fnoxLinTid = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'config.local.toml') -Raw
+            $fnoxLinTid = Get-Content -LiteralPath (Join-Path $testFnoxConfig 'providers.local.toml') -Raw
             Assert-Condition -Condition ($linTid.ExitCode -eq 0 -and $fnoxLinTid -notmatch 'touch_id') -Message 'Touch ID is never enabled off macOS'
             $env:PERSONA_KEYCHAIN_TOUCH_ID = '0'
             $env:PERSONA_OS_OVERRIDE = 'macos'
@@ -956,6 +977,10 @@ case "`$*" in *age/the-oracle*) cat '$oracleKeyFile' ;; *) echo 'entry not found
         Clear-PersonaEnvVars
         # Simulate a Coder workspace that also had a backend selected
         Set-Content -LiteralPath (Join-Path $testMiseConfig 'miserc.local.toml') -Value 'env = ["coder", "backend-local"]' -Encoding utf8NoBOM
+        $profileHashes = @{}
+        foreach ($profileFile in Get-ChildItem -LiteralPath (Join-Path $testDotfiles 'personas') -Filter '*.fnox.toml' -File) {
+            $profileHashes[$profileFile.FullName] = (Get-FileHash -LiteralPath $profileFile.FullName).Hash
+        }
 
         $resetRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:reset')
         Assert-Condition -Condition ($resetRes.ExitCode -eq 0) -Message "persona:reset succeeded ($($resetRes.Output.Trim()))"
@@ -963,7 +988,7 @@ case "`$*" in *age/the-oracle*) cat '$oracleKeyFile' ;; *) echo 'entry not found
         foreach ($removedRel in @('.gitconfig.machine', '.ssh/allowed_signers', '.ssh/authorized_keys', '.ssh/config.persona', '.config/1Password/ssh/agent.toml')) {
             Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testHome $removedRel))) -Message "persona:reset removed ~/$removedRel"
         }
-        Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona.local.toml'))) -Message 'persona:reset removed conf.d/persona.local.toml'
+        Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml'))) -Message 'persona:reset removed the persona local fragment'
 
         $misercAfter = Get-Content -LiteralPath (Join-Path $testMiseConfig 'miserc.local.toml') -Raw
         Assert-Condition -Condition ($misercAfter -match '"coder"' -and $misercAfter -notmatch 'backend-') -Message 'persona:reset stripped backend-* while preserving coder env in miserc.local.toml'
@@ -972,6 +997,9 @@ case "`$*" in *age/the-oracle*) cat '$oracleKeyFile' ;; *) echo 'entry not found
         Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testHome '.gitconfig')) -Message 'persona:reset preserved ~/.gitconfig'
         Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testHome '.ssh/config')) -Message 'persona:reset preserved ~/.ssh/config'
         Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testFnoxConfig 'age.txt')) -Message 'persona:reset preserved ~/.config/fnox/age.txt'
+        foreach ($profilePath in $profileHashes.Keys) {
+            Assert-Condition -Condition ((Get-FileHash -LiteralPath $profilePath).Hash -eq $profileHashes[$profilePath]) -Message "persona:reset preserved saved profile $([IO.Path]::GetFileName($profilePath))"
+        }
 
         $fnoxAfterReset = & fnox --no-daemon -c (Join-Path $testFnoxConfig 'config.toml') config-files 2>&1
         Assert-Condition -Condition ($LASTEXITCODE -eq 0) -Message 'fnox config-files succeeds cleanly after persona:reset'

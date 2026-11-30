@@ -1,0 +1,3 @@
+# Windows-specific fnox configuration.
+[env]
+FNOX_CONFIG_DIR = '{{ [env.USERPROFILE, ".config", "fnox"] | join_path }}'

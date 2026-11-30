@@ -1,7 +1,6 @@
 #:schema https://fnox.jdx.dev/schema.json
 
 if_missing = "warn"
-import = ["./config.local.toml"]
 default_provider = "age"
 env = "exec"
 
