@@ -580,6 +580,12 @@ repo is public.
 generated `menu bar layout` region in place (a launchd agent does it daily);
 it never commits, so review `git diff` before you do.
 
+**Apply settings and see them** — `mise bootstrap macos defaults apply` never
+restarts anything, and Hidden Bar, menu bar icons and the Dock only read
+their settings at launch. `mise run mac:defaults` applies them, then restarts
+Dock/Finder/Control Center and relaunches running menu bar apps whose values
+changed; other apps are listed for you to relaunch (`--dry-run` previews).
+
 **Roll back the pwsh login shell** (macOS) back to zsh:
 
 ```sh
