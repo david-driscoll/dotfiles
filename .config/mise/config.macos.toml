@@ -209,6 +209,21 @@ orientation = "bottom"
 tilesize = 68
 magnification = true
 largesize = 98
+apps = [
+    "/System/Applications/Apps.app",
+    "/System/Applications/Calendar.app",
+    "/System/Applications/Messages.app",
+    "/Applications/Discord.app",
+    "/Applications/Microsoft Teams.app",
+    "/Applications/Signal.app",
+    "/Applications/Obsidian.app",
+    "/Applications/Zen.app",
+    "/Applications/Claude.app",
+    "/Applications/Paseo.app",
+    "/Applications/Visual Studio Code - Insiders.app",
+    "/Applications/Headlamp.app",
+    "/Applications/Warp.app",
+]
 
 [bootstrap.settings.macos.finder]
 show_all_files = true
