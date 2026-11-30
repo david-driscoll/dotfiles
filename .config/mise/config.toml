@@ -53,7 +53,7 @@ powershell = "7.7.0"
 python = "3.15.2"
 # "pipx:graphifyy" = "0.9.112"
 "dotnet:graphify-dotnet" = "0.7.0"
-kubelogin = "1.36.4"
+kubelogin = "1.36.5"
 
 [bootstrap.services.mise-history]
 builtin = "history-watch"
