@@ -332,7 +332,7 @@ link gets relinked, and a real directory in the way gets moved aside
 | `[tools]` (`config.toml`) | every platform | CLI tools mise/aqua can install directly — pinned versions |
 | `[dotfiles]` (`config.toml` + platform layers) | symlinks/copies from repo → `$HOME`, gated per-platform via the layering above | `.zshrc`, `~/.ssh`, `~/.gitconfig` (seeded once, then machine-owned), `.gitconfig.local` (template, every OS), `starship.toml`, `~/.config/powershell`, macOS-only entries (karabiner, linearmouse, 1Password SSH agent), Linux-only entries (`.wslrc`) |
 | `[bootstrap.packages]` (`config.macos.toml`) | macOS only | Homebrew **formulae** mise's registry can't provide, Homebrew **casks** (`brew-cask:`, GUI apps) and Mac App Store apps (`mas:`) |
-| `[bootstrap.settings.macos.*]` (`config.macos.toml`) | macOS only | Dock/Finder/keyboard/trackpad `defaults`, Open at Login items, and per-app settings (Alcove, DockDoor, Hidden Bar, LinearMouse) |
+| `[bootstrap.settings.macos.*]` (`config.macos.toml`) | macOS only | Dock/Finder/keyboard/trackpad `defaults`, Open at Login items, per-app settings (Alcove, DockDoor, Hidden Bar, LinearMouse) and the menu bar layout (icon order, Hidden Bar sections, "Allow in the Menu Bar", Control Center modules) |
 | `[bootstrap.user]` (`config.macos.toml`) | macOS only | `login_shell` for `chsh` |
 
 ### Lockfile and version bumps
@@ -575,6 +575,10 @@ setup/capture-app-defaults.py com.ethanbills.DockDoor
 Replace that app's `[bootstrap.settings.macos.defaults."<bundle-id>"]` block
 in `config.macos.toml` with the output, and read it before committing: this
 repo is public.
+
+`setup/capture-app-defaults.py --write` refreshes those blocks and the
+generated `menu bar layout` region in place (a launchd agent does it daily);
+it never commits, so review `git diff` before you do.
 
 **Roll back the pwsh login shell** (macOS) back to zsh:
 

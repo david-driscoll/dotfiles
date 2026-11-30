@@ -14,6 +14,16 @@ current settings, and touches nothing else in the file. It never runs
 review. The daily dev.mise.capture-app-defaults agent runs this form. Apps
 whose plist isn't on this Mac keep their block as it is.
 
+--write also regenerates the "menu bar layout" region (between the
+`## >>> menu bar layout` and `## <<< menu bar layout` lines): every menu-bar
+icon's position (`NSStatusItem Preferred Position <name>`, which also decides
+which side of Hidden Bar's separators it sits on), its System Settings >
+Menu Bar "Allow in the Menu Bar" switch (`NSStatusItem VisibleCC <name>`),
+and Control Center's per-Mac module settings (Wi-Fi, Sound, Battery, ...,
+`-currentHost`). Only icons of apps installed or running here, or Apple's,
+are taken; entries it can't read right now (sandboxed apps under launchd, apps
+only on the other Mac) are kept as they are.
+
 It reads the plist straight from disk (sandboxed apps' container copy wins
 over a stale ~/Library/Preferences one), so types come out exactly as stored
 (bool vs int vs real), which `defaults read` hides.
@@ -38,11 +48,13 @@ HOME = Path.home()
 
 # Key patterns that are never worth syncing (state, secrets, per-machine).
 SKIP_PATTERNS = [
-    r"^NS(Window|StatusItem|Split ?View|Toolbar|Nav|OSP)",  # AppKit UI state
+    r"^NS(Window|StatusItem|Split ?View|Toolbar|Nav|OSP|OutlineView)",  # AppKit UI state
     r"^SU",  # Sparkle updater bookkeeping
     r"__DEFAULTS__",  # Defaults-library sync timestamps
     r"token|secret|password|licen[cs]e|serial|activation|receipt",
-    r"^cached|^last|^has(Seen|Prompted|Launched)|firstLaunch|^launched$",
+    r"^cached|(^|\.)last|^has(Seen|Prompted|Launched)|firstLaunch|firstSeen|^launched$",
+    r"pending|ForBuild$|^total|^recent|ColumnSelection|PreferencesVersion$",  # run state
+    r"firebase",  # analytics SDK state
     r"launchAtLogin|isAutoStart",  # login items are managed by mise
     r"persisted|migrat|counter|usage$",
     r"^MASConfirmations$|^PathAt",
@@ -145,6 +157,12 @@ def write(config: Path) -> None:
             changed.append(m.group(1))
         out += new
         i = end
+    if MENUBAR_BEGIN in out and MENUBAR_END in out:
+        a, b = out.index(MENUBAR_BEGIN), out.index(MENUBAR_END)
+        region = menubar_region(out[a + 1 : b])
+        if region != out[a + 1 : b]:
+            changed.append("menu bar layout")
+            out[a + 1 : b] = region
     if not changed:
         print("no changes")
         return
@@ -153,6 +171,109 @@ def write(config: Path) -> None:
     print("review with: git -C " + str(config.parents[2]) + " diff")
     note = f"App settings changed: {', '.join(changed)}. Review git diff in dotfiles."
     subprocess.run(["osascript", "-e", f'display notification "{note}" with title "capture-app-defaults"'], check=False)
+
+
+MENUBAR_BEGIN = "## >>> menu bar layout"
+MENUBAR_END = "## <<< menu bar layout"
+STATUS_KEY = re.compile(r"^NSStatusItem (Preferred Position|VisibleCC|Visible) (.+)$")
+# Apple's own legacy "Visible Item-N" slots are leftovers, not settings.
+APPLE_LEGACY_SLOT = re.compile(r"^NSStatusItem Visible Item-\d+$")
+CC_BYHOST = re.compile(r"^com\.apple\.controlcenter\.[0-9A-F-]{36}\.plist$", re.IGNORECASE)
+ENTRY = re.compile(r'^\s*\{ domain = "([^"]+)", key = "([^"]+)",(?: host = "(current)",)? value = (.+) \},$')
+
+
+def running_bundle_ids() -> set[str]:
+    r = subprocess.run(["/usr/bin/lsappinfo", "list"], capture_output=True, text=True)
+    return set(re.findall(r'bundleID="([^"]+)"', r.stdout))
+
+
+def app_present(domain: str, running: set[str]) -> bool:
+    if domain.startswith("com.apple.") or domain in running:
+        return True
+    r = subprocess.run(["/usr/bin/mdfind", f"kMDItemCFBundleIdentifier == '{domain}'"], capture_output=True, text=True)
+    return bool(r.stdout.strip())
+
+
+def scalar(v):
+    """TOML literal for a bool/int/float, else None."""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return repr(v)
+    return None
+
+
+def load(path: Path):
+    try:
+        with path.open("rb") as f:
+            d = plistlib.load(f)
+        return d if isinstance(d, dict) and d else None
+    except (OSError, plistlib.InvalidFileException, ValueError):
+        return None
+
+
+def menubar_capture():
+    """Return ({(domain, key, host): value}, set of (domain, host) read)."""
+    running = running_bundle_ids()
+    entries, readable = {}, set()
+    # mise writes a sandboxed app's domain into its container, so for those
+    # apps only the container copy's keys can be applied. (Control Center
+    # also writes "Allow in the Menu Bar" into the plain ~/Library copy of a
+    # sandboxed app, where mise can't reach it: those are left out.)
+    containers = {c.name: c / f"Data/Library/Preferences/{c.name}.plist" for c in (HOME / "Library/Containers").glob("*")}
+    containers = {d: p for d, p in containers.items() if p.exists()}
+    files = [(p.stem, p) for p in (HOME / "Library/Preferences").glob("*.plist") if p.stem not in containers]
+    files += list(containers.items())
+    for domain, path in files:
+        if not path.exists():
+            continue
+        prefs = load(path)
+        if prefs is None:
+            continue
+        keys = [k for k in prefs if STATUS_KEY.match(k)]
+        if not keys or not app_present(domain, running):
+            continue
+        readable.add((domain, None))
+        for k in keys:
+            v = scalar(prefs[k])
+            if v is None or UUID.search(k) or (domain.startswith("com.apple.") and APPLE_LEGACY_SLOT.match(k)):
+                continue
+            entries[(domain, k, None)] = v
+    for path in (HOME / "Library/Preferences/ByHost").glob("com.apple.controlcenter.*.plist"):
+        if not CC_BYHOST.match(path.name):
+            continue
+        prefs = load(path)
+        if prefs is None:
+            continue
+        readable.add(("com.apple.controlcenter", "current"))
+        for k, val in prefs.items():
+            v = scalar(val)
+            if v is not None and not SKIP.search(k):
+                entries[("com.apple.controlcenter", k, "current")] = v
+    return entries, readable
+
+
+def menubar_region(old_lines: list[str]) -> list[str]:
+    """Rebuild the region body, keeping old entries for anything unreadable."""
+    old = {}
+    for line in old_lines:
+        m = ENTRY.match(line)
+        if m:
+            old[(m.group(1), m.group(2), m.group(3))] = m.group(4)
+    entries, readable = menubar_capture()
+    for (domain, key, host), v in old.items():
+        if (domain, host) not in readable:
+            entries[(domain, key, host)] = v
+    if not entries:
+        return old_lines
+    def q(x):
+        return '"' + x.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    body = ["[bootstrap.settings.macos]", "defaults_entries = ["]
+    for (domain, key, host), v in sorted(entries.items(), key=lambda e: (e[0][0].lower(), e[0][2] or "", e[0][1].lower())):
+        h = ' host = "current",' if host else ""
+        body.append(f"    {{ domain = {q(domain)}, key = {q(key)},{h} value = {v} }},")
+    body.append("]")
+    return body
 
 
 def main(args: list[str]) -> None:
