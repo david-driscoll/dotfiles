@@ -273,7 +273,7 @@ enableCalendar = true
 enableVolume = true
 expandNotchOnHover = true
 forceEnableActivity = false
-forceSimulatedNotch = false
+forceSimulatedNotch = true
 hideFromScreenCapture = false
 hideLabel = false
 hideSongTitleExtras = false
@@ -386,8 +386,15 @@ windowTitleVisibility = "alwaysVisible"
 alwaysHiddenSectionEnabled = true
 areSeparatorsHidden = true
 isAutoHide = true
-isShowPreferences = false
+isShowPreferences = true
+legacyLoginItemReset = true
+nativeVisibilityLastSections = { "com.apple.chronod" = 0, "com.crowdcafe.windowmagnet" = 1, "com.lujjjh.LinearMouse" = 1, "com.1password.1password" = 1, "com.apple.calaccessd" = 0, "com.apple.backgroundtaskmanagement.agent" = 0, "com.anthropic.claudefordesktop" = 1, "com.apple.controlstrip" = 0, "com.apple.wifi.WiFiAgent" = 0, "com.apple.sharingd" = 0, "com.apple.photolibraryd" = 0, "com.apple.UIKitSystemApp" = 0, "nz.co.pixeleyes.AutoMounter" = 1, "dev.warp.Warp-Stable" = 0, "keybase.Electron" = 1, "keybase.Installer2" = 0, "company.thebrowser.browser.helper" = 0, "com.electron.dockerdesktop" = 1, "com.jetbrains.app.daemon" = 0, "io.netbird.client" = 1, "io.tailscale.ipn.macsys" = 1, "com.apple.universalcontrol" = 0, "com.jetbrains.toolbox" = 1, "pro.betterdisplay.BetterDisplay" = 1, "com.ethanbills.DockDoor" = 1, "com.henrikruscon.Alcove" = 1, "com.displaylink.DisplayLinkUserAgent" = 0, "com.apple.systemuiserver" = 1 }
+newAppDefaultSection = 0
 numberOfSecondForAutoHide = 30.0
+pinnedDragLocks = ["com.1password.1password", "com.apple.backgroundtaskmanagement.agent", "com.apple.chronod", "com.apple.sharingd", "com.apple.wifi.WiFiAgent"]
+pinnedSections = { "com.apple.chronod" = 0, "com.apple.systemuiserver" = 2, "com.lujjjh.LinearMouse" = 1, "com.1password.1password" = 0, "com.apple.calaccessd" = 0, "com.apple.backgroundtaskmanagement.agent" = 0, "com.anthropic.claudefordesktop" = 0, "io.tailscale.ipn.macsys" = 0, "com.apple.wifi.WiFiAgent" = 0, "com.apple.photolibraryd" = 0, "com.apple.sharingd" = 0, "com.apple.controlstrip" = 0, "com.apple.UIKitSystemApp" = 0, "dev.warp.Warp-Stable" = 0, "nz.co.pixeleyes.AutoMounter" = 1, "com.electron.dockerdesktop" = 0, "io.netbird.client" = 0, "com.apple.universalcontrol" = 0, "com.jetbrains.toolbox" = 0, "pro.betterdisplay.BetterDisplay" = 1, "com.henrikruscon.Alcove" = 1, "com.ethanbills.DockDoor" = 1, "com.crowdcafe.windowmagnet" = 0 }
+presentationModeActive = false
+rightClickAction = "showMenu"
 useFullStatusBarOnExpandEnabled = true
 
 [bootstrap.settings.macos.defaults."com.lujjjh.LinearMouse"]
@@ -403,6 +410,7 @@ hasCompletedOnboarding = true
 AudioEffectSelectedProfile = 0
 language = "auto"
 VideoEffectSelectedProfile = 0
+VLCFullscreenAssociatedWindowRect = "{{0, 0}, {3840, 1600}}"
 
 ## Menu bar layout: which icons show, in what order, and so which side of
 ## Hidden Bar's separators they sit on (left of `hiddenbar_separate` hides on
@@ -421,36 +429,50 @@ VideoEffectSelectedProfile = 0
 [bootstrap.settings.macos]
 defaults_entries = [
     { domain = "ai.elementlabs.lmstudio", key = "NSStatusItem Preferred Position Item-0", value = 711.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position AudioVideoModule", value = 798.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Battery", value = 332.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position BentoBox", value = 173.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position BentoBox-0", value = 141.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Bluetooth", value = 169.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Clock", value = 28.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Display", value = 305.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position FocusModes", value = 264.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Hearing", value = 5851.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position KeyboardBrightness", value = 5990.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position MusicRecognition", value = 5744.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position NowPlaying", value = 5625.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position ScreenMirroring", value = 112.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Sound", value = 173.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position UserSwitcher", value = 211.0 },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position WiFi", value = 201.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible AccessibilityShortcuts", value = false },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible AirDrop", value = false },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible AudioVideoModule", value = false },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Visible BentoBox", value = true },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible DoNotDisturb", value = true },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible FaceTime", value = false },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Visible Hearing", value = false },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Visible KeyboardBrightness", value = false },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Visible MusicRecognition", value = false },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible NowPlaying", value = false },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible ScreenMirroring", value = false },
     { domain = "com.apple.controlcenter", key = "NSStatusItem Visible UserSwitcher", value = false },
     { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC Battery", value = true },
     { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC BentoBox-0", value = true },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC Bluetooth", value = true },
     { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC Clock", value = true },
     { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC Display", value = true },
     { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC FocusModes", value = true },
     { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC Sound", value = true },
     { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC WiFi", value = true },
+    { domain = "com.apple.controlcenter", key = "AccessibilityShortcuts", host = "current", value = 9 },
     { domain = "com.apple.controlcenter", key = "AirDrop", host = "current", value = 8 },
     { domain = "com.apple.controlcenter", key = "Battery", host = "current", value = 1 },
     { domain = "com.apple.controlcenter", key = "BatteryShowEnergyMode", host = "current", value = 0 },
     { domain = "com.apple.controlcenter", key = "BatteryShowPercentage", host = "current", value = false },
     { domain = "com.apple.controlcenter", key = "Bluetooth", host = "current", value = 8 },
     { domain = "com.apple.controlcenter", key = "Display", host = "current", value = 18 },
+    { domain = "com.apple.controlcenter", key = "DoNotDisturb", host = "current", value = 2 },
     { domain = "com.apple.controlcenter", key = "FocusModes", host = "current", value = 2 },
     { domain = "com.apple.controlcenter", key = "Hearing", host = "current", value = 9 },
     { domain = "com.apple.controlcenter", key = "KeyboardBrightness", host = "current", value = 9 },
@@ -464,14 +486,18 @@ defaults_entries = [
     { domain = "com.apple.controlcenter", key = "VoiceControl", host = "current", value = 8 },
     { domain = "com.apple.controlcenter", key = "VPN", host = "current", value = 8 },
     { domain = "com.apple.ScriptMonitor", key = "NSStatusItem Preferred Position Item-0", value = 5971.0 },
+    { domain = "com.apple.systemuiserver", key = "NSStatusItem Preferred Position com.apple.menuextra.TimeMachine", value = 5435.0 },
+    { domain = "com.apple.systemuiserver", key = "NSStatusItem Preferred Position Siri", value = 66.0 },
+    { domain = "com.apple.systemuiserver", key = "NSStatusItem VisibleCC com.apple.menuextra.TimeMachine", value = true },
     { domain = "com.apple.systemuiserver", key = "NSStatusItem VisibleCC Item-1", value = false },
     { domain = "com.apple.TextInputMenuAgent", key = "NSStatusItem Preferred Position Item-0", value = 280.0 },
     { domain = "com.apple.TextInputMenuAgent", key = "NSStatusItem VisibleCC Item-0", value = true },
     { domain = "com.apple.weather.menu", key = "NSStatusItem Preferred Position Item-0", value = 364.0 },
     { domain = "com.crowdcafe.windowmagnet", key = "NSStatusItem Preferred Position Item-0", value = 252.0 },
+    { domain = "com.docker.docker", key = "NSStatusItem Preferred Position Item-0", value = 5579.0 },
     { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_expandcollapse", value = 499.0 },
-    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_separate", value = 521.0 },
-    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_terminate", value = 739.0 },
+    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem VisibleCC hiddenbar_separate", value = false },
+    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem VisibleCC hiddenbar_terminate", value = false },
     { domain = "com.ethanbills.DockDoor", key = "NSStatusItem Preferred Position Item-0", value = 849.0 },
     { domain = "com.henrikruscon.Alcove", key = "NSStatusItem Preferred Position Alcove", value = 821.0 },
     { domain = "com.henrikruscon.Alcove", key = "NSStatusItem VisibleCC Alcove", value = true },
@@ -577,3 +603,9 @@ run = '~/dotfiles/setup/inventory/mac-inventory.sh diff "${usage_a:-}" "${usage_
 [tasks."mac:status"]
 description = "Show where this Mac differs from [bootstrap.packages] and [tools] (read-only)"
 run = "~/dotfiles/setup/inventory/mac-inventory.sh status"
+
+## Same as the daily capture-app-defaults agent, run by hand. From Terminal it
+## can also read sandboxed apps (Hidden Bar) that the agent has to skip.
+[tasks."mac:capture-defaults"]
+description = "Refresh the per-app defaults blocks and menu bar layout in config.macos.toml from this Mac (never commits; review git diff)"
+run = "~/dotfiles/setup/capture-app-defaults.py --write"
