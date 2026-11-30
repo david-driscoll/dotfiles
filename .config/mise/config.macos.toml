@@ -60,6 +60,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "brew:zsh-syntax-highlighting" = "latest"
 "brew:zsh-completions" = "latest"
 "brew:zsh-you-should-use" = "latest"
+"brew:bash" = "latest" # bash 5 for `#!/usr/bin/env bash` scripts; macOS ships 3.2
 # --- CLI tools with no mise registry entry ---
 # powershell is deliberately NOT a brew formula here: it depends on
 # Homebrew's `dotnet` formula and its `pwsh` wrapper exports DOTNET_ROOT to the
