@@ -198,6 +198,11 @@ pre-user = [
 ## in-memory values back. These use the [bootstrap.settings.macos.*]
 ## spelling: the older [bootstrap.macos.dock|finder|...] names are
 ## deprecated (warnings from mise 2027.5, ignored from 2028.5).
+##
+## `apps` is the Dock's app list, in order (mise writes it to persistent-apps).
+## The capture agent rewrites it from the Dock: each Mac decides for apps it
+## has, apps it doesn't have keep their place, and "?" tiles are left out.
+## Paths are absolute: both Macs' home is /Users/david.
 [bootstrap.settings.macos.dock]
 autohide = false
 orientation = "bottom"
@@ -277,7 +282,7 @@ enableCalendar = true
 enableVolume = true
 expandNotchOnHover = true
 forceEnableActivity = false
-forceSimulatedNotch = true
+forceSimulatedNotch = false
 hideFromScreenCapture = false
 hideLabel = false
 hideSongTitleExtras = false
@@ -392,13 +397,14 @@ areSeparatorsHidden = true
 isAutoHide = true
 isShowPreferences = true
 legacyLoginItemReset = true
-nativeVisibilityLastSections = { "com.1password.1password" = 1, "com.anthropic.claudefordesktop" = 1, "com.apple.backgroundtaskmanagement.agent" = 0, "com.apple.calaccessd" = 0, "com.apple.chronod" = 0, "com.apple.controlstrip" = 0, "com.apple.photolibraryd" = 0, "com.apple.sharingd" = 0, "com.apple.systemuiserver" = 1, "com.apple.UIKitSystemApp" = 0, "com.apple.universalcontrol" = 0, "com.apple.wifi.WiFiAgent" = 0, "com.crowdcafe.windowmagnet" = 1, "com.displaylink.DisplayLinkUserAgent" = 0, "com.electron.dockerdesktop" = 1, "com.ethanbills.DockDoor" = 1, "com.henrikruscon.Alcove" = 1, "com.jetbrains.app.daemon" = 0, "com.jetbrains.toolbox" = 1, "com.lujjjh.LinearMouse" = 1, "company.thebrowser.browser.helper" = 0, "dev.warp.Warp-Stable" = 0, "io.netbird.client" = 1, "io.tailscale.ipn.macsys" = 1, "keybase.Electron" = 1, "keybase.Installer2" = 0, "nz.co.pixeleyes.AutoMounter" = 1, "pro.betterdisplay.BetterDisplay" = 1 }
+nativeVisibilityLastSections = { "com.1password.1password" = 1, "com.anthropic.claudefordesktop" = 1, "com.apple.backgroundtaskmanagement.agent" = 0, "com.apple.calaccessd" = 0, "com.apple.chronod" = 0, "com.apple.controlcenter" = 0, "com.apple.controlstrip" = 0, "com.apple.passd" = 0, "com.apple.photolibraryd" = 0, "com.apple.sharingd" = 0, "com.apple.systemuiserver" = 1, "com.apple.UIKitSystemApp" = 0, "com.apple.universalcontrol" = 0, "com.apple.weather.menu" = 1, "com.apple.wifi.WiFiAgent" = 0, "com.crowdcafe.windowmagnet" = 0, "com.displaylink.DisplayLinkUserAgent" = 0, "com.electron.dockerdesktop" = 1, "com.ethanbills.DockDoor" = 2, "com.henrikruscon.Alcove" = 2, "com.if.Amphetamine" = 2, "com.jetbrains.app.daemon" = 0, "com.jetbrains.toolbox" = 1, "com.lujjjh.LinearMouse" = 2, "company.thebrowser.browser.helper" = 0, "dev.warp.Warp-Stable" = 0, "io.netbird.client" = 1, "io.tailscale.ipn.macsys" = 1, "keybase.Electron" = 1, "keybase.Installer2" = 0, "nz.co.pixeleyes.AutoMounter" = 2, "pro.betterdisplay.BetterDisplay" = 1 }
 newAppDefaultSection = 0
 numberOfSecondForAutoHide = 30.0
 pinnedDragLocks = ["com.1password.1password", "com.apple.backgroundtaskmanagement.agent", "com.apple.chronod", "com.apple.sharingd", "com.apple.wifi.WiFiAgent"]
-pinnedSections = { "com.1password.1password" = 0, "com.anthropic.claudefordesktop" = 0, "com.apple.backgroundtaskmanagement.agent" = 0, "com.apple.calaccessd" = 0, "com.apple.chronod" = 0, "com.apple.controlstrip" = 0, "com.apple.photolibraryd" = 0, "com.apple.sharingd" = 0, "com.apple.systemuiserver" = 2, "com.apple.UIKitSystemApp" = 0, "com.apple.universalcontrol" = 0, "com.apple.wifi.WiFiAgent" = 0, "com.crowdcafe.windowmagnet" = 0, "com.electron.dockerdesktop" = 0, "com.ethanbills.DockDoor" = 1, "com.henrikruscon.Alcove" = 1, "com.jetbrains.toolbox" = 0, "com.lujjjh.LinearMouse" = 1, "dev.warp.Warp-Stable" = 0, "io.netbird.client" = 0, "io.tailscale.ipn.macsys" = 0, "nz.co.pixeleyes.AutoMounter" = 1, "pro.betterdisplay.BetterDisplay" = 1 }
+pinnedSections = { "com.1password.1password" = 0, "com.anthropic.claudefordesktop" = 1, "com.apple.backgroundtaskmanagement.agent" = 0, "com.apple.calaccessd" = 0, "com.apple.chronod" = 0, "com.apple.controlcenter" = 1, "com.apple.controlstrip" = 0, "com.apple.passd" = 0, "com.apple.photolibraryd" = 0, "com.apple.sharingd" = 0, "com.apple.systemuiserver" = 1, "com.apple.UIKitSystemApp" = 0, "com.apple.universalcontrol" = 0, "com.apple.weather.menu" = 0, "com.apple.wifi.WiFiAgent" = 0, "com.crowdcafe.windowmagnet" = 0, "com.electron.dockerdesktop" = 1, "com.ethanbills.DockDoor" = 2, "com.henrikruscon.Alcove" = 2, "com.if.Amphetamine" = 2, "com.jetbrains.app.daemon" = 0, "com.jetbrains.toolbox" = 0, "com.lujjjh.LinearMouse" = 2, "dev.warp.Warp-Stable" = 0, "io.netbird.client" = 0, "io.tailscale.ipn.macsys" = 0, "nz.co.pixeleyes.AutoMounter" = 2, "pro.betterdisplay.BetterDisplay" = 1 }
 presentationModeActive = false
 rightClickAction = "showMenu"
+stealthExpandIconEnabled = false
 useFullStatusBarOnExpandEnabled = true
 
 [bootstrap.settings.macos.defaults."com.lujjjh.LinearMouse"]
@@ -424,11 +430,16 @@ VLCFullscreenAssociatedWindowRect = "{{0, 0}, {3840, 1600}}"
 ##                                           "Allow in the Menu Bar"
 ##   com.apple.controlcenter (current host)  Control Center modules: 2 = show,
 ##                                           8 = don't show, 18 = when active
+##   NSGlobalDomain                          auto-hide (_HIHideMenuBar), Fast
+##                                           User Switching style; with
+##                                           current host: icon spacing/padding
+##   com.apple.menuextra.clock               clock: date, seconds, AM/PM, ...
+##   com.apple.TextInputMenu visible         the Input (keyboard layout) menu
 ## Only icons of apps installed or running on the capturing Mac (and Apple's)
 ## are taken. Apps and Control Center read these when they start, so after
 ## `mise bootstrap` log out and back in to see them. Generated: edit the
 ## icons in the menu bar (Cmd-drag, Hidden Bar, System Settings) and let the
-## daily agent, or `setup/capture-app-defaults.py --write`, rewrite this.
+## daily agent, or `mise run mac:capture-defaults`, rewrite this.
 ## >>> menu bar layout
 [bootstrap.settings.macos]
 defaults_entries = [
@@ -475,25 +486,36 @@ defaults_entries = [
     { domain = "com.apple.controlcenter", key = "BatteryShowEnergyMode", host = "current", value = 0 },
     { domain = "com.apple.controlcenter", key = "BatteryShowPercentage", host = "current", value = false },
     { domain = "com.apple.controlcenter", key = "Bluetooth", host = "current", value = 8 },
-    { domain = "com.apple.controlcenter", key = "Display", host = "current", value = 18 },
+    { domain = "com.apple.controlcenter", key = "Display", host = "current", value = 24 },
     { domain = "com.apple.controlcenter", key = "DoNotDisturb", host = "current", value = 2 },
-    { domain = "com.apple.controlcenter", key = "FocusModes", host = "current", value = 2 },
+    { domain = "com.apple.controlcenter", key = "FocusModes", host = "current", value = 8 },
     { domain = "com.apple.controlcenter", key = "Hearing", host = "current", value = 9 },
     { domain = "com.apple.controlcenter", key = "KeyboardBrightness", host = "current", value = 9 },
     { domain = "com.apple.controlcenter", key = "MusicRecognition", host = "current", value = 9 },
     { domain = "com.apple.controlcenter", key = "NowPlaying", host = "current", value = 2 },
     { domain = "com.apple.controlcenter", key = "ScreenMirroring", host = "current", value = 2 },
+    { domain = "com.apple.controlcenter", key = "ShowSuggestions", host = "current", value = true },
     { domain = "com.apple.controlcenter", key = "Siri", host = "current", value = 8 },
     { domain = "com.apple.controlcenter", key = "Sound", host = "current", value = 18 },
     { domain = "com.apple.controlcenter", key = "Spotlight", host = "current", value = 8 },
+    { domain = "com.apple.controlcenter", key = "TimeMachine", host = "current", value = 2 },
     { domain = "com.apple.controlcenter", key = "UserSwitcher", host = "current", value = 8 },
     { domain = "com.apple.controlcenter", key = "VoiceControl", host = "current", value = 8 },
     { domain = "com.apple.controlcenter", key = "VPN", host = "current", value = 8 },
+    { domain = "com.apple.controlcenter", key = "Weather", host = "current", value = 2 },
+    { domain = "com.apple.controlcenter", key = "WiFi", host = "current", value = 2 },
+    { domain = "com.apple.menuextra.clock", key = "FlashDateSeparators", value = false },
+    { domain = "com.apple.menuextra.clock", key = "IsAnalog", value = false },
+    { domain = "com.apple.menuextra.clock", key = "ShowAMPM", value = true },
+    { domain = "com.apple.menuextra.clock", key = "ShowDate", value = 2 },
+    { domain = "com.apple.menuextra.clock", key = "ShowDayOfMonth", value = false },
+    { domain = "com.apple.menuextra.clock", key = "ShowDayOfWeek", value = false },
+    { domain = "com.apple.menuextra.clock", key = "ShowSeconds", value = false },
     { domain = "com.apple.ScriptMonitor", key = "NSStatusItem Preferred Position Item-0", value = 5971.0 },
-    { domain = "com.apple.systemuiserver", key = "NSStatusItem Preferred Position com.apple.menuextra.TimeMachine", value = 5435.0 },
     { domain = "com.apple.systemuiserver", key = "NSStatusItem Preferred Position Siri", value = 66.0 },
     { domain = "com.apple.systemuiserver", key = "NSStatusItem VisibleCC com.apple.menuextra.TimeMachine", value = true },
     { domain = "com.apple.systemuiserver", key = "NSStatusItem VisibleCC Item-1", value = false },
+    { domain = "com.apple.TextInputMenu", key = "visible", value = false },
     { domain = "com.apple.TextInputMenuAgent", key = "NSStatusItem Preferred Position Item-0", value = 280.0 },
     { domain = "com.apple.TextInputMenuAgent", key = "NSStatusItem VisibleCC Item-0", value = true },
     { domain = "com.apple.weather.menu", key = "NSStatusItem Preferred Position Item-0", value = 364.0 },
@@ -520,6 +542,10 @@ defaults_entries = [
     { domain = "io.getpurge.app", key = "NSStatusItem VisibleCC Item-0", value = false },
     { domain = "io.robbie.HomeAssistant", key = "NSStatusItem VisibleCC Item-0", value = false },
     { domain = "io.tailscale.ipn.macsys", key = "NSStatusItem Preferred Position Item-0", value = 471.0 },
+    { domain = "NSGlobalDomain", key = "_HIHideMenuBar", value = false },
+    { domain = "NSGlobalDomain", key = "userMenuExtraStyle", value = 2 },
+    { domain = "NSGlobalDomain", key = "NSStatusItemSelectionPadding", host = "current", value = 6 },
+    { domain = "NSGlobalDomain", key = "NSStatusItemSpacing", host = "current", value = 6 },
     { domain = "nz.co.pixeleyes.AutoMounter", key = "NSStatusItem Preferred Position Item-0", value = 684.0 },
     { domain = "org.videolan.vlc", key = "NSStatusItem Preferred Position statusBarItem", value = 6058.0 },
     { domain = "pro.betterdisplay.BetterDisplay", key = "NSStatusItem Preferred Position Item-0", value = 675.0 },

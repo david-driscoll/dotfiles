@@ -22,7 +22,13 @@ icon's position (`NSStatusItem Preferred Position <name>`, which also decides
 which side of Hidden Bar's separators it sits on), its System Settings >
 Menu Bar "Allow in the Menu Bar" switch (`NSStatusItem VisibleCC <name>`),
 and Control Center's per-Mac module settings (Wi-Fi, Sound, Battery, ...,
-`-currentHost`). Only icons of apps installed or running here, or Apple's,
+`-currentHost`), plus System Settings > Menu Bar itself (MENUBAR_SETTINGS:
+auto-hide, icon spacing, the clock's options, the Input menu).
+
+--write also refreshes `apps` in [bootstrap.settings.macos.dock] from the
+Dock's app tiles, merged the same way as the per-app keys: this Mac decides
+for apps it has, apps it doesn't have keep their place, and tiles whose app
+is gone ("?" tiles) aren't added. Only icons of apps installed or running here, or Apple's,
 are taken; entries it can't read right now (sandboxed apps under launchd, apps
 only on the other Mac) are kept as they are.
 
@@ -44,6 +50,7 @@ import plistlib
 import re
 import subprocess
 import sys
+import urllib.parse
 from pathlib import Path
 
 HOME = Path.home()
@@ -227,6 +234,15 @@ def write(config: Path) -> None:
             changed.append(m.group(1))
         out += new
         i = end
+    if DOCK_HEADER in out:
+        a = out.index(DOCK_HEADER)
+        b = a
+        while b < len(out) and out[b].strip():
+            b += 1
+        table = dock_table(out[a:b])
+        if table != out[a:b]:
+            changed.append("Dock apps")
+            out[a:b] = table
     if MENUBAR_BEGIN in out and MENUBAR_END in out:
         a, b = out.index(MENUBAR_BEGIN), out.index(MENUBAR_END)
         region = menubar_region(out[a + 1 : b])
@@ -241,6 +257,51 @@ def write(config: Path) -> None:
     print("review with: git -C " + str(config.parents[2]) + " diff")
     note = f"App settings changed: {', '.join(changed)}. Review git diff in dotfiles."
     subprocess.run(["osascript", "-e", f'display notification "{note}" with title "capture-app-defaults"'], check=False)
+
+
+DOCK_HEADER = "[bootstrap.settings.macos.dock]"
+
+
+def dock_apps():
+    """The Dock's app tiles, in order, as paths; None if unreadable."""
+    prefs = load(HOME / "Library/Preferences/com.apple.dock.plist")
+    if prefs is None or not isinstance(prefs.get("persistent-apps"), list):
+        return None
+    paths = []
+    for tile in prefs["persistent-apps"]:
+        url = tile.get("tile-data", {}).get("file-data", {}).get("_CFURLString", "")
+        if url.startswith("file://"):
+            paths.append(urllib.parse.unquote(url[len("file://") :]).rstrip("/"))
+    return paths
+
+
+def dock_table(lines: list[str]) -> list[str]:
+    """Rewrite the dock table's `apps` array from this Mac's Dock. Apps that
+    aren't installed here keep their place from the config (after the app
+    before them), and tiles whose app is gone (a "?" tile) aren't added."""
+    new = dock_apps()
+    if new is None:
+        return lines
+    start = next((i for i, l in enumerate(lines) if re.match(r"^apps\s*=", l)), None)
+    old, end = [], start
+    if start is not None:
+        end = start
+        while "]" not in lines[end]:
+            end += 1
+        old = _LIST_ITEM.findall("\n".join(lines[start : end + 1]))
+    here = lambda p: Path(p).exists()  # noqa: E731
+    merged = [p for p in new if here(p)]
+    for i, p in enumerate(old):
+        if p in merged or here(p):
+            continue
+        before = next((q for q in reversed(old[:i]) if q in merged), None)
+        merged.insert(merged.index(before) + 1 if before else 0, p)
+    if not merged:
+        return lines  # never empty the Dock
+    body = ["apps = ["] + [f'    "{p}",' for p in merged] + ["]"]
+    if start is None:
+        return lines + body
+    return lines[:start] + body + lines[end + 1 :]
 
 
 MENUBAR_BEGIN = "## >>> menu bar layout"
@@ -320,7 +381,42 @@ def menubar_capture():
             v = scalar(val)
             if v is not None and not SKIP.search(k):
                 entries[("com.apple.controlcenter", k, "current")] = v
+    for domain, host, keys in MENUBAR_SETTINGS:
+        prefs = load(settings_path(domain, host))
+        if prefs is None:
+            continue
+        readable.add((domain, host))
+        for k, val in prefs.items():
+            v = scalar(val)
+            # Listed keys bypass SKIP: NSStatusItemSpacing looks like UI state to it.
+            if v is not None and (k in keys if keys else not SKIP.search(k)):
+                entries[(domain, k, host)] = v
     return entries, readable
+
+
+# System Settings > Menu Bar (and the clock's options) that live outside the
+# NSStatusItem keys: (domain, host, keys), where keys=None takes every scalar.
+MENUBAR_SETTINGS = [
+    # "Automatically hide and show the menu bar", Fast User Switching menu style
+    ("NSGlobalDomain", None, {"_HIHideMenuBar", "AppleMenuBarVisibleInFullscreen", "userMenuExtraStyle"}),
+    # icon spacing and highlight padding (per Mac, `defaults -currentHost`)
+    ("NSGlobalDomain", "current", {"NSStatusItemSpacing", "NSStatusItemSelectionPadding"}),
+    ("com.apple.menuextra.clock", None, None),  # date, seconds, AM/PM, analog, ...
+    ("com.apple.TextInputMenu", None, {"visible"}),  # Input menu (keyboard layouts)
+]
+
+
+def hardware_uuid() -> str:
+    r = subprocess.run(["/usr/sbin/ioreg", "-rd1", "-c", "IOPlatformExpertDevice"], capture_output=True, text=True)
+    m = re.search(r'"IOPlatformUUID" = "([^"]+)"', r.stdout)
+    return m.group(1) if m else ""
+
+
+def settings_path(domain: str, host) -> Path:
+    name = ".GlobalPreferences" if domain == "NSGlobalDomain" else domain
+    if host:
+        return HOME / f"Library/Preferences/ByHost/{name}.{hardware_uuid()}.plist"
+    return HOME / f"Library/Preferences/{name}.plist"
 
 
 def menubar_region(old_lines: list[str]) -> list[str]:
