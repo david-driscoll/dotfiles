@@ -149,7 +149,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "brew-cask:vlc" = "latest"
 "mas:1136220934" = "latest" # Infuse
 "mas:6761283970" = "latest" # Moonfin
-"mas:1099568401" = "latest" # Home Assistant
+"brew-cask:home-assistant" = "latest"
 
 # --- Productivity ---
 "mas:361304891" = "latest" # Numbers
@@ -281,7 +281,7 @@ hideWhileInFullscreen = false
 hideWhileInMissionControl = true
 hideWhileSourceIsActive = false
 hoverDuration = 0.1
-idleActivity = "nowPlaying"
+idleActivity = "calendar"
 idleDuration = 10.0
 lowBatteryThreshold = 20.0
 mostRecentActivity = true
@@ -393,7 +393,106 @@ useFullStatusBarOnExpandEnabled = true
 menuBarVisibilityMode = "\"always\""
 showInMenuBar = true
 
-## Daily capture of the per-app blocks above (dev.mise.capture-app-defaults).
+[bootstrap.settings.macos.defaults."io.getpurge.app"]
+"filter.appCaches" = "safe"
+hasCompletedOnboarding = true
+"startup.showMenuBarIcon" = false
+
+[bootstrap.settings.macos.defaults."org.videolan.vlc"]
+AudioEffectSelectedProfile = 0
+language = "auto"
+VideoEffectSelectedProfile = 0
+
+## Menu bar layout: which icons show, in what order, and so which side of
+## Hidden Bar's separators they sit on (left of `hiddenbar_separate` hides on
+## collapse, left of `hiddenbar_terminate` is always hidden). The entries are
+##   NSStatusItem Preferred Position <name>  icon order (points from the right)
+##   NSStatusItem VisibleCC <name>           System Settings > Menu Bar >
+##                                           "Allow in the Menu Bar"
+##   com.apple.controlcenter (current host)  Control Center modules: 2 = show,
+##                                           8 = don't show, 18 = when active
+## Only icons of apps installed or running on the capturing Mac (and Apple's)
+## are taken. Apps and Control Center read these when they start, so after
+## `mise bootstrap` log out and back in to see them. Generated: edit the
+## icons in the menu bar (Cmd-drag, Hidden Bar, System Settings) and let the
+## daily agent, or `setup/capture-app-defaults.py --write`, rewrite this.
+## >>> menu bar layout
+[bootstrap.settings.macos]
+defaults_entries = [
+    { domain = "ai.elementlabs.lmstudio", key = "NSStatusItem Preferred Position Item-0", value = 711.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Battery", value = 332.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position BentoBox", value = 173.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position BentoBox-0", value = 141.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Clock", value = 28.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Display", value = 305.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position FocusModes", value = 264.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Hearing", value = 5851.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position KeyboardBrightness", value = 5990.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position MusicRecognition", value = 5744.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position Sound", value = 173.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position UserSwitcher", value = 211.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Preferred Position WiFi", value = 201.0 },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible BentoBox", value = true },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible Hearing", value = false },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible KeyboardBrightness", value = false },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible MusicRecognition", value = false },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem Visible UserSwitcher", value = false },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC Battery", value = true },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC BentoBox-0", value = true },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC Clock", value = true },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC Display", value = true },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC FocusModes", value = true },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC Sound", value = true },
+    { domain = "com.apple.controlcenter", key = "NSStatusItem VisibleCC WiFi", value = true },
+    { domain = "com.apple.controlcenter", key = "AirDrop", host = "current", value = 8 },
+    { domain = "com.apple.controlcenter", key = "Battery", host = "current", value = 1 },
+    { domain = "com.apple.controlcenter", key = "BatteryShowEnergyMode", host = "current", value = 0 },
+    { domain = "com.apple.controlcenter", key = "BatteryShowPercentage", host = "current", value = false },
+    { domain = "com.apple.controlcenter", key = "Bluetooth", host = "current", value = 8 },
+    { domain = "com.apple.controlcenter", key = "Display", host = "current", value = 18 },
+    { domain = "com.apple.controlcenter", key = "FocusModes", host = "current", value = 2 },
+    { domain = "com.apple.controlcenter", key = "Hearing", host = "current", value = 9 },
+    { domain = "com.apple.controlcenter", key = "KeyboardBrightness", host = "current", value = 9 },
+    { domain = "com.apple.controlcenter", key = "MusicRecognition", host = "current", value = 9 },
+    { domain = "com.apple.controlcenter", key = "NowPlaying", host = "current", value = 2 },
+    { domain = "com.apple.controlcenter", key = "ScreenMirroring", host = "current", value = 2 },
+    { domain = "com.apple.controlcenter", key = "Siri", host = "current", value = 8 },
+    { domain = "com.apple.controlcenter", key = "Sound", host = "current", value = 18 },
+    { domain = "com.apple.controlcenter", key = "Spotlight", host = "current", value = 8 },
+    { domain = "com.apple.controlcenter", key = "UserSwitcher", host = "current", value = 8 },
+    { domain = "com.apple.controlcenter", key = "VoiceControl", host = "current", value = 8 },
+    { domain = "com.apple.controlcenter", key = "VPN", host = "current", value = 8 },
+    { domain = "com.apple.ScriptMonitor", key = "NSStatusItem Preferred Position Item-0", value = 5971.0 },
+    { domain = "com.apple.systemuiserver", key = "NSStatusItem VisibleCC Item-1", value = false },
+    { domain = "com.apple.TextInputMenuAgent", key = "NSStatusItem Preferred Position Item-0", value = 280.0 },
+    { domain = "com.apple.TextInputMenuAgent", key = "NSStatusItem VisibleCC Item-0", value = true },
+    { domain = "com.apple.weather.menu", key = "NSStatusItem Preferred Position Item-0", value = 364.0 },
+    { domain = "com.crowdcafe.windowmagnet", key = "NSStatusItem Preferred Position Item-0", value = 252.0 },
+    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_expandcollapse", value = 499.0 },
+    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_separate", value = 521.0 },
+    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_terminate", value = 739.0 },
+    { domain = "com.ethanbills.DockDoor", key = "NSStatusItem Preferred Position Item-0", value = 849.0 },
+    { domain = "com.henrikruscon.Alcove", key = "NSStatusItem Preferred Position Alcove", value = 821.0 },
+    { domain = "com.henrikruscon.Alcove", key = "NSStatusItem VisibleCC Alcove", value = true },
+    { domain = "com.henrikruscon.Alcove", key = "NSStatusItem VisibleCC Item-0", value = false },
+    { domain = "com.jetbrains.toolbox", key = "NSStatusItem Preferred Position Item-0", value = 443.0 },
+    { domain = "com.lujjjh.LinearMouse", key = "NSStatusItem Preferred Position Item-0", value = 765.0 },
+    { domain = "com.microsoft.rdc.macos", key = "NSStatusItem Preferred Position Item-0", value = 6079.0 },
+    { domain = "com.microsoft.teams2", key = "NSStatusItem Preferred Position Item-0", value = 403.0 },
+    { domain = "com.microsoft.teams2", key = "NSStatusItem VisibleCC Item-0", value = true },
+    { domain = "com.typewhisper.mac", key = "NSStatusItem Preferred Position Item-0", value = 624.0 },
+    { domain = "com.utmapp.UTM", key = "NSStatusItem VisibleCC Item-0", value = false },
+    { domain = "io.getpurge.app", key = "NSStatusItem VisibleCC Item-0", value = false },
+    { domain = "io.robbie.HomeAssistant", key = "NSStatusItem VisibleCC Item-0", value = false },
+    { domain = "io.tailscale.ipn.macsys", key = "NSStatusItem Preferred Position Item-0", value = 471.0 },
+    { domain = "nz.co.pixeleyes.AutoMounter", key = "NSStatusItem Preferred Position Item-0", value = 684.0 },
+    { domain = "org.videolan.vlc", key = "NSStatusItem Preferred Position statusBarItem", value = 6058.0 },
+    { domain = "pro.betterdisplay.BetterDisplay", key = "NSStatusItem Preferred Position Item-0", value = 675.0 },
+    { domain = "pro.betterdisplay.BetterDisplay", key = "NSStatusItem Visible Item-0", value = true },
+]
+## <<< menu bar layout
+
+## Daily capture of the per-app blocks and menu bar layout above (dev.mise.capture-app-defaults).
 ## Once a day it runs `setup/capture-app-defaults.py --write`, which rewrites
 ## only those blocks from this Mac's current app settings. It never commits:
 ## a change shows a notification and waits in `git diff` in ~/dotfiles for
