@@ -76,6 +76,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "brew:thefuck" = "latest"
 "brew:yvgude/lean-ctx/lean-ctx" = "latest"
 "brew:librsvg" = "latest" # rsvg-convert; no mise backend for it
+"brew:defaultbrowser" = "latest" # sets the default browser in the post-packages hook
 
 # --- Security & networking ---
 "brew-cask:1password-cli" = "latest"
@@ -186,6 +187,24 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 post-packages = [
     "brew list --cask netbird-ui >/dev/null 2>&1 || brew install --cask netbirdio/tap/netbird-ui",
     "bash ~/dotfiles/.config/mise/scripts/install-mactap.sh", # MacTap has no cask
+    # Default browser. mise has no setting for it, and macOS asks for a click
+    # on every change, so this only calls `defaultbrowser` when the https
+    # handler isn't already the bundle id below. Change both names together:
+    # `defaultbrowser` with no arguments lists the names it accepts.
+    '''
+    browser=vivaldi
+    bundle_id=com.vivaldi.vivaldi
+    plist="$HOME/Library/Preferences/com.apple.LaunchServices/com.apple.launchservices.secure.plist"
+    current=$([ -f "$plist" ] && /usr/bin/python3 -c 'import plistlib,sys; h=plistlib.load(open(sys.argv[1],"rb")).get("LSHandlers",[]); print(next((x.get("LSHandlerRoleAll","") for x in h if x.get("LSHandlerURLScheme")=="https"),""))' "$plist")
+    if [ "$current" = "$bundle_id" ]; then
+        echo "default browser already $bundle_id"
+    elif command -v defaultbrowser >/dev/null 2>&1; then
+        echo "setting default browser to $browser (confirm the macOS dialog)"
+        defaultbrowser "$browser"
+    else
+        echo "defaultbrowser not installed; skipping default browser" >&2
+    fi
+    ''',
 ]
 pre-user = [
     "mise install powershell",
