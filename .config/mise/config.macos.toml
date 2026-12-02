@@ -145,6 +145,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "brew-cask:slack" = "latest"
 "brew-cask:microsoft-teams" = "latest"
 "brew-cask:discord" = "latest"
+"brew-cask:signal" = "latest"
 "mas:310633997" = "latest" # WhatsApp
 
 # --- Media & home ---
@@ -153,6 +154,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "mas:1136220934" = "latest" # Infuse
 "mas:6761283970" = "latest" # Moonfin
 "brew-cask:home-assistant" = "latest"
+"brew-cask:obsidian" = "latest"
 
 # --- Productivity ---
 "mas:361304891" = "latest" # Numbers
