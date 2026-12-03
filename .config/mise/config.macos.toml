@@ -24,7 +24,7 @@ restic = "0.20.0" # aqua:restic/restic
 direnv = "2.38.2" # aqua:direnv/direnv (oh-my-zsh direnv plugin)
 eza = "0.23.5" # oh-my-zsh eza plugin
 krew = "0.5.0" # aqua:kubernetes-sigs/krew (plugins stay in ~/.krew)
-usage = "7.4.1" # aqua:jdx/usage — mise's own shell completions use it
+usage = "7.5.0" # aqua:jdx/usage — mise's own shell completions use it
 # Moved from Homebrew formulae on CheeseSandwich (drift cleanup, 2026-11).
 azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools -> `func`
 "pipx:b2" = "5.0.3" # Backblaze B2 CLI (was brew b2-tools)
