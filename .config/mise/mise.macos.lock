@@ -383,10 +383,9 @@ url_api = "https://api.github.com/repos/openbao/openbao/releases/assets/76893401
 provenance = "cosign"
 
 [[tools."pipx:b2"]]
-version = "5.0.3"
+version = "5.0.4"
 backend = "pipx:b2"
-specifiers = ["5.0.3"]
-uv = { path = "locks/mise.macos/pipx-b2/5.0.3", digest = "sha256:13904b82715a86019811667971125a23f04d7cd0f6d1e8ee64c9cecef5d79211" }
+specifiers = ["5.0.4"]
 
 [[tools."pipx:jupyterlab"]]
 version = "4.6.6"
