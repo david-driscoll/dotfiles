@@ -297,16 +297,18 @@ dependency lifecycle scripts are not executed.
 Both APM projects target Copilot, Claude, OpenCode, Gemini, and Antigravity.
 APM may skip targets that do not support user-scope installation.
 
-Global mise tasks work from any directory: `mise run apm:init`,
-`apm:install`, `apm:update`, and `apm:compile` operate on the current
-project; add `-global` to operate on the APM user home (`$APM_HOME` or
-`~/.apm`). Global initialization refuses to replace an existing manifest.
-Install and update can change or remove APM-managed outputs, including skills;
-preview with `mise run apm:install --dry-run` or
-`mise run apm:update --dry-run` before applying. Compile supports `--dry-run`.
-Native plugins may be parked by the APM executable gate, and not every target
-supports global deployment. The tasks use a C# file-based app and require the
-configured .NET SDK.
+Global mise tasks work from any directory: `mise run apm:install`, `apm:update`,
+and `apm:compile` operate on the current project; add `-global` to operate on
+the APM user home (`$APM_HOME` or `~/.apm`). The global mise postinstall hook
+runs `apm:sync-global` after tool installs or upgrades: it updates dependencies
+without prompting, installs them, then compiles global context. It also runs
+when `mise install` finds all tools already installed.
+
+APM install and update can change or remove managed outputs, including skills.
+Preview individual operations with `mise run apm:install-global --dry-run` or
+`mise run apm:update-global --dry-run`. Set `MISE_NO_HOOKS=1` to skip automatic
+synchronization for a particular mise invocation. Native plugins may be parked
+by the APM executable gate, and not every target supports global deployment.
 
 ### Platform config layering
 
