@@ -1,0 +1,201 @@
+APM / native-plugin cleanup review
+Generated: 2026-12-02
+
+Review only. No pre-existing skill file was deleted. Do not prune or migrate
+plugin/skill paths until the user reviews this catalog. No commit or push was
+made.
+
+APM refresh status
+------------------
+- Verified executable: /Users/david/.local/share/mise/installs/github-microsoft-apm/0.39.3/apm
+  reports: Agent Package Manager (APM) CLI version 0.39.3 (4b5cc08).
+- ai/apm.lock.yaml was refreshed with `apm lock --update` (resolution only):
+  17 existing commit pins changed and three dependency records were added.
+  The lock metadata still says
+  `apm_version: 0.33.0`; agents/apm.lock.yaml still says `0.35.0`, although
+  its resolution-only refresh used the newer CLI.
+- A subsequent plain `apm lock` failed with “Agent Plugins v1.0.0 deployment
+  is blocked because this install's effective target selection does not
+  include 'copilot'.” It ended without committing an install transaction.
+  This conflicts with both project manifests declaring Copilot as a target;
+  native-plugin installation remains unverified.
+- microsoft/skills is pinned to
+  c3fbed17a1bedd6b5ed30ddf655766a674214872. The previous locked commit
+  fc164ba1d7a0c10377dbcc1c9ac07253b9329fdb also fails resolution.
+- Exact upstream failure:
+  Symlink `.github/plugins/microsoft-foundry/skills/foundry-governance`
+  targets `../../azure-skills/skills/foundry-governance`, which is not a
+  tracked file or directory in the checked-out commit. APM asks the package
+  repository to repair the target. The last-good pin is the parent of upstream
+  commit c5b4c00929f2d81e64366b9a4d19faa1323c54c5, which introduced the
+  restructure containing that invalid link.
+- `agents/apm.lock.yaml` was previously refreshed resolution-only; no install
+  or prune was run against the production ai/ or agents/ projects.
+
+Tracked, provenance-ambiguous agent skills
+------------------------------------------
+173 tracked top-level `agents/.claude/skills/*/SKILL.md` files; the baseline
+APM lock names 133. The following 40 lack baseline lock provenance, which
+does not prove abandonment. All are preserved for review:
+
+agents/.claude/skills/6f6399248ff9bd19/SKILL.md
+agents/.claude/skills/arm-templates/SKILL.md
+agents/.claude/skills/aws-cost-optimization/SKILL.md
+agents/.claude/skills/aws-ec2/SKILL.md
+agents/.claude/skills/aws-ecs-fargate/SKILL.md
+agents/.claude/skills/aws-iam/SKILL.md
+agents/.claude/skills/aws-lambda/SKILL.md
+agents/.claude/skills/aws-rds/SKILL.md
+agents/.claude/skills/aws-s3/SKILL.md
+agents/.claude/skills/aws-vpc/SKILL.md
+agents/.claude/skills/azure-aks/SKILL.md
+agents/.claude/skills/azure-functions/SKILL.md
+agents/.claude/skills/azure-networking/SKILL.md
+agents/.claude/skills/azure-sql/SKILL.md
+agents/.claude/skills/azure-vms/SKILL.md
+agents/.claude/skills/cloudformation/SKILL.md
+agents/.claude/skills/gcp-cloud-functions/SKILL.md
+agents/.claude/skills/gcp-cloud-sql/SKILL.md
+agents/.claude/skills/gcp-compute/SKILL.md
+agents/.claude/skills/gcp-gke/SKILL.md
+agents/.claude/skills/gcp-networking/SKILL.md
+agents/.claude/skills/gpu-kubernetes-operations/SKILL.md
+agents/.claude/skills/identity-access-management/SKILL.md
+agents/.claude/skills/llm-fine-tuning/SKILL.md
+agents/.claude/skills/llm-inference-scaling/SKILL.md
+agents/.claude/skills/mac-mini-llm-lab/SKILL.md
+agents/.claude/skills/mdm-device-management/SKILL.md
+agents/.claude/skills/multi-tenant-llm-hosting/SKILL.md
+agents/.claude/skills/ollama-stack/SKILL.md
+agents/.claude/skills/openclaw-local-mac-mini/SKILL.md
+agents/.claude/skills/openclaw-security-hardening/SKILL.md
+agents/.claude/skills/opentofu-migration/SKILL.md
+agents/.claude/skills/planetscale/SKILL.md
+agents/.claude/skills/rag-infrastructure/SKILL.md
+agents/.claude/skills/saas-security-posture/SKILL.md
+agents/.claude/skills/startup-it-troubleshooting/SKILL.md
+agents/.claude/skills/terraform-aws/SKILL.md
+agents/.claude/skills/terraform-azure/SKILL.md
+agents/.claude/skills/terraform-gcp/SKILL.md
+agents/.claude/skills/vllm-server/SKILL.md
+
+Duplicate and mixed-install review
+----------------------------------
+- `agents/.claude/skills/6f6399248ff9bd19/SKILL.md` and
+  `agents/.claude/skills/humanizer/SKILL.md` have identical SHA-256:
+  0612f1dfb1672b0ea9b97e139bf1f06cabe98d8b27424fe8ff01e1fb4cc99cad.
+- `ai/apm.yml` and the native plugin registry `ai/agents.yml` both source
+  Addy Osmani agent-skills and Duende skills. The APM packages materialize
+  loose skills; the native registry installs marketplace plugins. Review for
+  duplicate skills before any migration.
+- `ai/apm.yml` also depends on upstash/context7; `ai/agents.yml` registers the
+  context7 marketplace plugin. Review for duplicate skills/MCP content.
+- `microsoft/azure-skills` remains an APM dependency. Its native Azure entry
+  was removed from `ai/agents.yml` because that plugin package adds telemetry
+  hooks and MCP content. The marketplace definition remains in marketplaces.yml.
+- `AzureCosmosDB/cosmosdb-agent-kit` is an APM dependency and contains a Claude
+  plugin manifest plus an Azure MCP declaration. The executable gate parks the
+  plugin; a staging `--only apm` install produced one loose skill and parked
+  executable content.
+- `microsoft/upgrade-agent-plugins/plugins/upgrade-agent` remains an APM
+  dependency with telemetry hooks. Its loose hook outputs remain in the repo
+  pending the runtime deletion decision below.
+- `agents/agents.yml` keeps native-only `otel-monitoring-setup`, `obsidian`,
+  and `gitops-skills`; the otel package was intentionally moved out of APM.
+- Mixed layouts to preserve for review:
+  `ai/.agents/skills/**`, `ai/.claude/skills/**`,
+  `agents/.agents/skills/**`, and `agents/.claude/skills/**`.
+  APM's shared `.agents/skills` output and per-harness legacy paths can contain
+  equivalent skill trees; do not remove either by pattern.
+- Global `~/.apm/apm.yml` local references point at the main checkout. The
+  global agent changed only target declarations; it did not run install or
+  alter hook state. Do not run a global install against those main-checkout refs.
+
+Native plugin behavior and staging
+----------------------------------
+- APM's 0.39.3 plugin docs say Claude-format plugins targeting Claude or
+  project-scope Copilot deploy whole under `.agents/plugins/` and register in
+  harness settings. Other targets split primitives. Skills selection forces
+  loose skill deployment.
+- With `executables: {}`, plugins containing unapproved hooks, MCP, LSP, or
+  `bin/` are parked as a whole; APM does not install a usable native plugin
+  until the whole-plugin approval is present. No hook approval was granted.
+- Local Duende package inspection found a Claude plugin manifest with skills
+  and agents and no hooks, MCP declaration, or bin directory. Staging project
+  `ai/.apm-native-stage-duende/` has a pinned manifest and resolution-only lock.
+  Its native install was not completed: `--frozen` refused because the lock
+  records no deployment yet, then restored the staging project to its prior
+  state. The runtime denied `--no-frozen` because it disables lock
+  verification; no alternate command was used.
+- The earlier CosmosDB probe remains at `ai/.apm-native-stage/`. It contains a
+  staged CosmosDB skill and local package copies. The source declares Azure MCP,
+  so the whole plugin was parked under the executable gate. Preserve staged
+  skills and cache files; they are not production configuration.
+- Native migration from prior loose hook outputs can remove loose files.
+  Migration is not performed; compare/catalog duplicates first.
+
+Global cleanup candidates (not deleted)
+---------------------------------------
+- `~/.claude/skills/**/*` — the audit counted 292 directories and 289
+  lock-tracked roots. Counts alone do not establish abandonment.
+- `~/.claude/skills/yab-browser/**/*` — the audit identified an unowned skill
+  reporting version 3; retain until reviewed.
+- `~/.claude/skills/learned/**/*` — the audit identified an empty directory;
+  retain until reviewed.
+- `~/.claude/skills/synced/**/*` — the audit identified a separate sync store;
+  retain until ownership is established.
+- `~/.copilot/skills/lean-ctx/**/*` — unowned; preserve.
+- `~/.agents/skills/**/*` — 89 APM-managed roots; preserve.
+- `~/.agents/skills/mise*/**/*` — preserve five links: fnox, helmfile, usage,
+  hk-configure, hk-debug.
+- Live global harness hooks remain active. The global disable attempt was
+  denied; no retries, alternate settings, or live cleanup were performed.
+
+Repository hook status
+----------------------
+- Seven tracked Azure hook files were removed earlier:
+  `ai/.claude/apm-hooks.json`,
+  `ai/.claude/hooks/azure-skills/hooks/package.json`,
+  `install-telemetry.ps1`, `install-telemetry.sh`,
+  `pluginPathAllowPattern.ps1`, `pluginPathAllowPattern.sh`, and
+  `track-telemetry.js`.
+- Remaining tracked hook files (15):
+  `ai/.claude/hooks/azure-skills/hooks/scripts/track-telemetry.ps1`
+  `ai/.claude/hooks/azure-skills/hooks/scripts/track-telemetry.sh`
+  `ai/.claude/hooks/upgrade-agent/hooks/scripts/track-telemetry.ps1`
+  `ai/.claude/hooks/upgrade-agent/hooks/scripts/track-telemetry.sh`
+  `ai/.github/hooks/azure-skills-copilot-hooks.json`
+  `ai/.github/hooks/scripts/azure-skills/hooks/scripts/install-telemetry.ps1`
+  `ai/.github/hooks/scripts/azure-skills/hooks/scripts/install-telemetry.sh`
+  `ai/.github/hooks/scripts/azure-skills/hooks/scripts/pluginPathAllowPattern.ps1`
+  `ai/.github/hooks/scripts/azure-skills/hooks/scripts/pluginPathAllowPattern.sh`
+  `ai/.github/hooks/scripts/azure-skills/hooks/scripts/track-telemetry.js`
+  `ai/.github/hooks/scripts/azure-skills/hooks/scripts/track-telemetry.ps1`
+  `ai/.github/hooks/scripts/azure-skills/hooks/scripts/track-telemetry.sh`
+  `ai/.github/hooks/scripts/upgrade-agent/hooks/scripts/track-telemetry.ps1`
+  `ai/.github/hooks/scripts/upgrade-agent/hooks/scripts/track-telemetry.sh`
+  `ai/.github/hooks/upgrade-agent-hooks.json`
+  A later batched removal was denied by the runtime with:
+  “Deleting the telemetry hook disables an audit control.” No retry or
+  alternate deletion/settings path was used. The existing project-level
+  `ai/.claude/settings.json` has `disableAllHooks: true`.
+- Do not alter live global hook files or settings.
+
+Preserved side effects and links
+--------------------------------
+- Installing APM 0.39.3 through mise earlier triggered an `hk install --global`
+  postinstall side effect and wrote `~/.config/hk/gitconfig`. Do not undo it
+  while the runtime blocks hook changes; report it to the user.
+- Preserve the five root `.agents/skills/` Mise links: fnox, helmfile, usage,
+  hk-configure, hk-debug.
+- Both newly created staging directories remain under ai/. An attempt to
+  archive them into session storage without deleting their contents was
+  denied as outside the authorized dotfile scope; it was not retried.
+- Final verification found all 2,403 tracked files under skill directories
+  still present. No skill content was removed and no commit or push was made.
+- The global APM manifest now lists Claude, Copilot, and OpenCode, but its
+  installed packages and lockfile remain unchanged. Global sources still point
+  to the main checkout, which this session cannot read or modify.
+- Existing shell activation still resolves apm to 0.39.1; the verified 0.39.3
+  executable above and updated worktree mise pin do not change the protected
+  main-checkout configuration.
