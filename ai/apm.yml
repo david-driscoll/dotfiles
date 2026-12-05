@@ -22,6 +22,8 @@ dependencies:
     - github/awesome-copilot/instructions/prompt.instructions.md
     - microsoft/aspire-skills
     - DuendeSoftware/duende-skills
+    # Delivered through APM, not natively: the native plugin adds telemetry
+    # hooks outside APM's executable approval gate.
     - microsoft/azure-skills
     - microsoft/postgres-skills
     # Pinned before upstream commit c5b4c009 introduced a broken Foundry skill
@@ -34,6 +36,39 @@ dependencies:
     - blader/humanizer
     - petrovicistefan/claude-code-plugins/ci-optimizer
     - AzureCosmosDB/cosmosdb-agent-kit
+    # Plugins formerly in agents.yml. Claude Code loads these whole (native
+    # plugins); ones that ship MCP servers stay parked until `apm approve`.
+    # Declared by git path because a dependency manifest like this one may not
+    # declare `marketplaces:`. What APM can't deliver is still in agents.yml.
+    - forrestchang/andrej-karpathy-skills
+    - git: Egonex-AI/Understand-Anything
+      path: understand-anything-plugin
+    # context7 needs an API key in the profile (sops?).
+    # The alias keeps this out of apm_modules/upstash/context7 (the root package
+    # above); nested there, the second install fails with a hash mismatch.
+    - git: upstash/context7
+      path: plugins/claude/context7
+      alias: context7-plugin
+    - git: dotnet/skills
+      path: plugins/dotnet
+    - git: dotnet/skills
+      path: plugins/dotnet-data
+    - git: dotnet/skills
+      path: plugins/dotnet-diag
+    - git: dotnet/skills
+      path: plugins/dotnet-msbuild
+    - git: dotnet/skills
+      path: plugins/dotnet-nuget
+    - git: dotnet/skills
+      path: plugins/dotnet-upgrade
+    - git: dotnet/skills
+      path: plugins/dotnet-ai
+    - git: dotnet/skills
+      path: plugins/dotnet-template-engine
+    - git: dotnet/skills
+      path: plugins/dotnet-test
+    - git: dotnet/skills
+      path: plugins/dotnet-aspnetcore
   mcp:
     - name: mise
       args:
