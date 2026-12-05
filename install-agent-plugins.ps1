@@ -6,11 +6,10 @@
     if none is given).
 
 .DESCRIPTION
-    APM flattens plugin-shaped packages (.claude-plugin/plugin.json) into shared skill
-    directories (~/.claude/skills, ~/.copilot/skills), losing plugin boundaries and
-    causing name collisions (see microsoft/apm#739, #1120 - both open/unresolved).
+    APM installs most plugins itself (declare them in apm.yml). agents.yml manifests
+    are for the ones it cannot deliver; each entry there says why.
 
-    This script instead drives each tool's OWN plugin install CLI, so plugins stay
+    This script drives each tool's OWN plugin install CLI, so those plugins stay
     namespaced and managed the way the tool expects:
       - Claude Code:  claude plugin install
       - Copilot CLI:  copilot plugin install

@@ -1,6 +1,7 @@
 # Native plugin manifest for the "agents" project (machine-specific).
 #
-# See ai/agents.yml for the general-purpose manifest and format notes.
+# See ai/agents.yml for the general-purpose manifest, and
+# install-agent-plugins.ps1 for the format.
 # Marketplaces referenced below live in marketplaces.yml (repo root).
 name: agents
 description: Machine-specific plugins
