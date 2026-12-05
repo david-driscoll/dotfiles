@@ -1,12 +1,16 @@
-lockfile_version: '1'
-generated_at: '2026-11-06T05:14:44.240393+00:00'
+lockfile_version: '4'
+generated_at: '2026-12-02T17:48:00.673052+00:00'
 apm_version: 0.35.0
+manifest_targets:
+- claude
+- copilot
+- opencode
 dependencies:
 - repo_url: agents365-ai/drawio-skill
   materialization_repo_url: Agents365-ai/drawio-skill
   name: drawio-skill
   host: github.com
-  resolved_commit: 053600a8996159f256470dd49ac8d783e5fde588
+  resolved_commit: 454053ef6a72222c4b8de77047d214bea9df5620
   version: unknown
   virtual_path: skills/drawio-skill
   is_virtual: true
@@ -335,7 +339,7 @@ dependencies:
     .claude/skills/drawio-skill/styles/built-in/default.json: sha256:5340c1f80ab983f412e895d58d5dffb4949c246acc516702fd565675fec140e1
     .claude/skills/drawio-skill/styles/built-in/handdrawn.json: sha256:92a1fdca1bbb95e5239fca62b2da81d4035936a11ca690e026419a5c2508e541
     .claude/skills/drawio-skill/styles/schema.json: sha256:4886d76481285d584eaa7963053c1ec6786eb335b4f75e1093b66788dce148c0
-  content_hash: sha256:6948397050f07cde68e573bc17f28c290711daf0227814d211e3644c5db6209d
+  content_hash: sha256:b146f47a813173ea8387450815a46a227167b8568f6fb7d71df8ccebe34266c3
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: audit-logging
@@ -353,7 +357,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/audit-logging/SKILL.md: sha256:44a0c29688f8ff5d899c6425a7a1d9ba9d38be8fae7cc085e1e60de936661cf4
     .claude/skills/audit-logging/SKILL.md: sha256:44a0c29688f8ff5d899c6425a7a1d9ba9d38be8fae7cc085e1e60de936661cf4
-  content_hash: sha256:8accc51c3b6187121e0d5acf5680dc29c442bc876255ec76dddb12d3d2d6d43a
+  content_hash: sha256:1f1619747101503b55057103b2bf0fdb9f948c9036c6e5c1a7e8300eb86af8b4
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: aws-cloudtrail
@@ -371,7 +379,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/aws-cloudtrail/SKILL.md: sha256:c205ee6d0e91d1e040203044a3d5c65ac7290f95b39fc3af670c4140a4198cf0
     .claude/skills/aws-cloudtrail/SKILL.md: sha256:c205ee6d0e91d1e040203044a3d5c65ac7290f95b39fc3af670c4140a4198cf0
-  content_hash: sha256:946e9f622fc9a69fd80d014d2e081d77e71c8db3364dc9e9d5dac237008e090e
+  content_hash: sha256:432c61f3237a47f9048ff48a75e2a29d236fc575d491745b58f2b8b8272b9063
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: azure-monitor-audit
@@ -389,7 +401,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/azure-monitor-audit/SKILL.md: sha256:7b8a1f421d854a0623c3f9e70f7940a1fafe93fb82e93e66b9af806983fd5cbf
     .claude/skills/azure-monitor-audit/SKILL.md: sha256:7b8a1f421d854a0623c3f9e70f7940a1fafe93fb82e93e66b9af806983fd5cbf
-  content_hash: sha256:a1177a77bf3b33b768eb7a135ee2ccee9a853cbaaa72f7a3841a9c9b9996d5b4
+  content_hash: sha256:f9fc4c1ce28f0b5982cb0bfb0d17b17418d9f6c6e180912a3d0bbbbc008d0096
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: gcp-audit-logs
@@ -407,7 +423,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/gcp-audit-logs/SKILL.md: sha256:59526145484424d6e1cae9e1c8d2627e3241943bece4706766dc0b17493756ff
     .claude/skills/gcp-audit-logs/SKILL.md: sha256:59526145484424d6e1cae9e1c8d2627e3241943bece4706766dc0b17493756ff
-  content_hash: sha256:6d670942b81ebc6d14a8daf557867027943aaf027d79bf507303dcda60a830ac
+  content_hash: sha256:1b37714c8bfe46ffd323a28ce57daa070a7d9c0033ec8ad640c3465ef9da6ddd
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: business-continuity
@@ -425,7 +445,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/business-continuity/SKILL.md: sha256:95e39c2e39ae8ae88f6c9a46d7fd775aa9d922620585af413e030b867c64f1f3
     .claude/skills/business-continuity/SKILL.md: sha256:95e39c2e39ae8ae88f6c9a46d7fd775aa9d922620585af413e030b867c64f1f3
-  content_hash: sha256:17c7c328ec63d7d0d55267e1243edd01c0b97427d29d1e04dedcceeb4e44fb52
+  content_hash: sha256:a3c419eeb6b37e2aeff6de2e44447ab9d3481e1300dbba547f42bc490d0b61ba
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: disaster-recovery
@@ -443,7 +467,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/disaster-recovery/SKILL.md: sha256:4a5e24b263eab4958c358b1aec7461b9821edfb78526dc1bd4be06b5e62ac665
     .claude/skills/disaster-recovery/SKILL.md: sha256:4a5e24b263eab4958c358b1aec7461b9821edfb78526dc1bd4be06b5e62ac665
-  content_hash: sha256:a255d14f64d81c3ef9c09de2ad707dce61d70854e0280cd2e3ec900cf5c60f44
+  content_hash: sha256:dac85d21ccb8d40b507c22b8bfc70249cfa61be43420c5fb3ccc7210801224d6
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: incident-management
@@ -461,7 +489,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/incident-management/SKILL.md: sha256:1304b84b23db6e10724dfa90a639b22ab0c102bddd9b19e6371aa394b12751d4
     .claude/skills/incident-management/SKILL.md: sha256:1304b84b23db6e10724dfa90a639b22ab0c102bddd9b19e6371aa394b12751d4
-  content_hash: sha256:12337090340b4ccb05acbd4ac4a0a2d539ed4e9cee098956c4c84cb65ce4bfa8
+  content_hash: sha256:9e068c4a555a67d26b678fc127c1b8a9a8db1ec2488d3a5107ba50cdcc17fc9c
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: runbook-creation
@@ -479,7 +511,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/runbook-creation/SKILL.md: sha256:3c7e619ff282b74e86946ce2b90466103c0fe89c1b030efc43085a5b7be07e78
     .claude/skills/runbook-creation/SKILL.md: sha256:3c7e619ff282b74e86946ce2b90466103c0fe89c1b030efc43085a5b7be07e78
-  content_hash: sha256:2f9e06547ab0e1181eb82542260835f5100148d634d9b30b79b32503152312ac
+  content_hash: sha256:1fa6a99215e7997d3aa82b1212254d8998aeab13589ebf6ec69eede038f68b7a
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: fedramp-compliance
@@ -497,7 +533,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/fedramp-compliance/SKILL.md: sha256:d1c4c957ce0074e38b4fa245d32b9451ee3bea86e4e605f645d59f50aa9cb5be
     .claude/skills/fedramp-compliance/SKILL.md: sha256:d1c4c957ce0074e38b4fa245d32b9451ee3bea86e4e605f645d59f50aa9cb5be
-  content_hash: sha256:35567ecb0dd543727e1cae8d02d499de14c43893837f905314c5d96d6abf9506
+  content_hash: sha256:d637806caeb5bb5c55be38eb46e17296559268e445cf86ae6a82751d4364d461
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: gdpr-compliance
@@ -515,7 +555,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/gdpr-compliance/SKILL.md: sha256:9e4e44f70a2d9791d28f684e9b4ae270da8be8e8d0b8087bb88d4ace2c00c57a
     .claude/skills/gdpr-compliance/SKILL.md: sha256:9e4e44f70a2d9791d28f684e9b4ae270da8be8e8d0b8087bb88d4ace2c00c57a
-  content_hash: sha256:da4d7148ba85c24358224ec9f307f2851a4f2e418cbf8bc6622817b6ab2703d7
+  content_hash: sha256:5e1935541245e99cd13e40884cc23a69e84b5a6f0c1720627c1d3169aa33a386
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: hipaa-compliance
@@ -533,7 +577,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/hipaa-compliance/SKILL.md: sha256:40daf615d9cd6c033c37c3feb4a1f5e0b9e8aba67655d3a87cbc675f1690cb10
     .claude/skills/hipaa-compliance/SKILL.md: sha256:40daf615d9cd6c033c37c3feb4a1f5e0b9e8aba67655d3a87cbc675f1690cb10
-  content_hash: sha256:1b747a4fa3ed8eab0c53089957e743fa397e50502e5bf800409f214d5b1f5a05
+  content_hash: sha256:7ef9b015d6c23e8e1ffcfcf98957fb4695fd7cbe49cab5810eda35fcb4340348
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: iso27001-compliance
@@ -551,7 +599,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/iso27001-compliance/SKILL.md: sha256:0a3628b2a3d90ebf1d09f1cef10049080b00e49611ba4cbc8407feedc3c56094
     .claude/skills/iso27001-compliance/SKILL.md: sha256:0a3628b2a3d90ebf1d09f1cef10049080b00e49611ba4cbc8407feedc3c56094
-  content_hash: sha256:3bae671e949af25c289b53dfec3beddf60291cc08e8d34d62a2e03bb03c242fe
+  content_hash: sha256:206ec2643ebc7f326001ac4c75de4f38fd2f5de0b05ddc1e7328c6521494977b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: pci-dss-compliance
@@ -569,7 +621,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/pci-dss-compliance/SKILL.md: sha256:2a0c9e346d37cc1766cf7d589d12a4eda17f79d94be61294bb04b059414c37c4
     .claude/skills/pci-dss-compliance/SKILL.md: sha256:2a0c9e346d37cc1766cf7d589d12a4eda17f79d94be61294bb04b059414c37c4
-  content_hash: sha256:869c8296177a05a3452f485640b4e011ec6720deed77cd53c33959844ac3ecf9
+  content_hash: sha256:555124f8858915b01fc23a05e591c248c61c30b4eb9d2756adae757906fe1374
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: soc2-compliance
@@ -587,7 +643,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/soc2-compliance/SKILL.md: sha256:2c9b25948cac4ddb424aa381b37b0ac62beb1932ec36cae80b28800ffcf20657
     .claude/skills/soc2-compliance/SKILL.md: sha256:2c9b25948cac4ddb424aa381b37b0ac62beb1932ec36cae80b28800ffcf20657
-  content_hash: sha256:9f0c080647d373e62097a814f30cebc2fd28f0e949f21acaa5a2a2fab830b855
+  content_hash: sha256:628bfe6f2abfb23782bbbc01158bdaed5a40116b51a5e765883d9f63d6972ea6
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: access-review
@@ -605,7 +665,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/access-review/SKILL.md: sha256:a558c7b37b793fd94d3d78c331d84aadcf2b69b067f22892238eccb5cbe9de9b
     .claude/skills/access-review/SKILL.md: sha256:a558c7b37b793fd94d3d78c331d84aadcf2b69b067f22892238eccb5cbe9de9b
-  content_hash: sha256:5b573791b96a44e79de1dce547d1bbb5543780071331c43d6d4386b33e5d3e42
+  content_hash: sha256:77860e17a631c248dcf4b04acda1c6722d02ba8737da24df62edc2643c1096f1
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: asset-inventory
@@ -623,7 +687,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/asset-inventory/SKILL.md: sha256:eabce7e63c1e0bfb161e5d9fe04c524aa4179966978430b9bf867b38bb93bd0a
     .claude/skills/asset-inventory/SKILL.md: sha256:eabce7e63c1e0bfb161e5d9fe04c524aa4179966978430b9bf867b38bb93bd0a
-  content_hash: sha256:9e282cbfaf0d3b8724788f7e5e97103cd0841a2a8767ddbec69bbdcfd9987e5b
+  content_hash: sha256:631e36e681f2b9ec053fe74e7b5ee8dd3123dfae26bced1956dd4b5dbdeaeb9a
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: change-management
@@ -641,7 +709,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/change-management/SKILL.md: sha256:ed9ccf97f13da896cc5a3add62c9a0c8e0640d425a97c6b8961dd626bca0325a
     .claude/skills/change-management/SKILL.md: sha256:ed9ccf97f13da896cc5a3add62c9a0c8e0640d425a97c6b8961dd626bca0325a
-  content_hash: sha256:e92aca80272a26c75f318379eb1d45c458befe45acb9e5310d8e255dfd238f6e
+  content_hash: sha256:35cd58660e1f8c51d61b0dea3cd5e23bb500fb200cf40f5c2229745d52522b27
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: policy-as-code
@@ -659,7 +731,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/policy-as-code/SKILL.md: sha256:d568d12341c408f5c97b8671e4de16f92a848fd5b1066bd25a3bad4d091a605d
     .claude/skills/policy-as-code/SKILL.md: sha256:d568d12341c408f5c97b8671e4de16f92a848fd5b1066bd25a3bad4d091a605d
-  content_hash: sha256:04fd5e9716f9102a9cf3ba11150229fbd9d2a40f5f7cf08b7aa930a15d8325ce
+  content_hash: sha256:a06bf2e212ebcea5bb79294f0c69f0ad85c4c62dabaff42f9bd55aa460ecdbab
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: vendor-management
@@ -677,7 +753,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/vendor-management/SKILL.md: sha256:8837c42c53e3ea20d17dfe00ab9dcf2ffd3be9592b6bf67650212ece68139400
     .claude/skills/vendor-management/SKILL.md: sha256:8837c42c53e3ea20d17dfe00ab9dcf2ffd3be9592b6bf67650212ece68139400
-  content_hash: sha256:81747e68706f3048b8063bbc6a7999e86917077d69777e9ac3962685bef949c4
+  content_hash: sha256:82424f20d6dc7d2aab34c41de3a6c02799565d7fb880eb572a8ebe09fd09afb6
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: agent-evals
@@ -695,7 +775,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/agent-evals/SKILL.md: sha256:8ce9e5d8d469879e3231073a14cb4a2200ad3adfecfd37773de14938c7918444
     .claude/skills/agent-evals/SKILL.md: sha256:8ce9e5d8d469879e3231073a14cb4a2200ad3adfecfd37773de14938c7918444
-  content_hash: sha256:2fb95dcf95cdc50e700ea39f07b6d5e273c13620074e79e641bb0785713b9089
+  content_hash: sha256:021aa1b6ad553a41e339a08ac8a1f1a9050d59504cf888bfd4fb077bff3db179
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: agent-observability
@@ -713,7 +797,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/agent-observability/SKILL.md: sha256:8f2bdc0a8415d2139e5d3cc2b73efc82874f6045ce14ddb849b3e2c7fb55fafe
     .claude/skills/agent-observability/SKILL.md: sha256:8f2bdc0a8415d2139e5d3cc2b73efc82874f6045ce14ddb849b3e2c7fb55fafe
-  content_hash: sha256:86d5675ba99a48c9e36e03871cc95b2a77064127c2e98ec1a594ca7b3b64fae2
+  content_hash: sha256:12cfb3c9ba43562c4726c7d7d7b25ddcc95604eeb88823c4950b45c99e701716
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: ai-pipeline-orchestration
@@ -731,7 +819,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/ai-pipeline-orchestration/SKILL.md: sha256:d8f2463b7d560b6ba58ca66c6f97eed75659b62cc3051a24911c6b3a03ff46ba
     .claude/skills/ai-pipeline-orchestration/SKILL.md: sha256:d8f2463b7d560b6ba58ca66c6f97eed75659b62cc3051a24911c6b3a03ff46ba
-  content_hash: sha256:3f5785d1eac2598980f5a099534c256b60a35c53f9ce79128a2192b715f34b9a
+  content_hash: sha256:e289553aba7dbb8e9d7dbabde01ac476841bf4a073c2740be386c3264e141cd6
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: ai-sre-incident-response
@@ -749,7 +841,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/ai-sre-incident-response/SKILL.md: sha256:5ac51b898d050fbda44d6a89326f878f19b1b621c911f4bacbccb74ff99b3c70
     .claude/skills/ai-sre-incident-response/SKILL.md: sha256:5ac51b898d050fbda44d6a89326f878f19b1b621c911f4bacbccb74ff99b3c70
-  content_hash: sha256:1d164ad357dabae72a9b1820a29eb1c322a04f2c4026f2e0c67b4e6db55e7fdd
+  content_hash: sha256:2cb5aa67563caa900726a24277db127d32e6e074b2e4597f5da88fbed4be5580
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: llm-caching
@@ -767,7 +863,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/llm-caching/SKILL.md: sha256:9cab5c0ac471a042e3645e28d7f5595ee188c34ff99dc8ebc73947ea679776b8
     .claude/skills/llm-caching/SKILL.md: sha256:9cab5c0ac471a042e3645e28d7f5595ee188c34ff99dc8ebc73947ea679776b8
-  content_hash: sha256:f8d750fca2dcc272d90b2977d92f9d13ce547803451289acbd2176329b54efd7
+  content_hash: sha256:4266dce61efad026e332c211e6e2744766cfdf7df0d321fa4c50507a5a0bf9f1
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: llm-cost-optimization
@@ -785,7 +885,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/llm-cost-optimization/SKILL.md: sha256:93152256a3f78f1919c66238c4ae0aa951471068958678baa54d249d388debb1
     .claude/skills/llm-cost-optimization/SKILL.md: sha256:93152256a3f78f1919c66238c4ae0aa951471068958678baa54d249d388debb1
-  content_hash: sha256:4d9cfa72e66e416bb764279153dba564da069efaadd3b81c617bbdf393239233
+  content_hash: sha256:dc571d41b4da370bb5c7265783285e371d863daa794904536e5dcb3455c98e50
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: llmops-platform-engineering
@@ -803,7 +907,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/llmops-platform-engineering/SKILL.md: sha256:22c0fda1dab3babc45557b10e5e1dd50ab3ed393591d058e73d388998a2fd697
     .claude/skills/llmops-platform-engineering/SKILL.md: sha256:22c0fda1dab3babc45557b10e5e1dd50ab3ed393591d058e73d388998a2fd697
-  content_hash: sha256:0c013859eb7f8003799095bce553ecbc3b692e8b71ac9f785f72925b20d377b4
+  content_hash: sha256:94ff271e4054910c31d4c58b339e824479c36e3a1fcdbe7d2673811aa0f40a98
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: model-registry-governance
@@ -821,7 +929,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/model-registry-governance/SKILL.md: sha256:86891d0e67beec3be22e237a8bff5ed3bc626424030ceb667df23273f2c4ea10
     .claude/skills/model-registry-governance/SKILL.md: sha256:86891d0e67beec3be22e237a8bff5ed3bc626424030ceb667df23273f2c4ea10
-  content_hash: sha256:cfbd51d3f2164eeeefb86ea2f02d9ae46b4a13fccc355aa60137421d72a0a64b
+  content_hash: sha256:c4204a6e9d84011f100278201fcb106976ea00eae1f50502c2e629bcff5a8ecb
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: rag-observability-evals
@@ -839,7 +951,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/rag-observability-evals/SKILL.md: sha256:a439f2368bd046434b7dfd77e64155ce67a08e7203c258ac4351530ac798e6db
     .claude/skills/rag-observability-evals/SKILL.md: sha256:a439f2368bd046434b7dfd77e64155ce67a08e7203c258ac4351530ac798e6db
-  content_hash: sha256:190b42fd05d4691f3c700fb83650e281f984a796aaf591ae22a880dfa6db8bcc
+  content_hash: sha256:40411fd5fa160b32a63ee5085cb9b81f77c2d36a47e27a602fef88acf08c0ee8
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: azure-devops
@@ -857,7 +973,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/azure-devops/SKILL.md: sha256:847957d6a32ac782e6dea7f2f71d0531b74be4a0468d287967c10cba7852ad99
     .claude/skills/azure-devops/SKILL.md: sha256:847957d6a32ac782e6dea7f2f71d0531b74be4a0468d287967c10cba7852ad99
-  content_hash: sha256:b406764ece9fa5fe0df26ae85242f393a34faadb86b9c46444c8b850b6663e61
+  content_hash: sha256:68b4be52d206bbadf38b2861ec9d97a326ac4797e420ec3cd175df628eec9a38
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: circleci
@@ -875,7 +995,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/circleci/SKILL.md: sha256:0662c7d0b90c85fe0fd85f0e9ae0779b1c9a638ea500533ae58da01c4ed2ccfb
     .claude/skills/circleci/SKILL.md: sha256:0662c7d0b90c85fe0fd85f0e9ae0779b1c9a638ea500533ae58da01c4ed2ccfb
-  content_hash: sha256:d21dc3fcde7752374ba97a2685738483af6cf6bda5030e6b7883f428cd8b38df
+  content_hash: sha256:bd1a73ce19587fa975c1b075ac3f723624ba9a035c8d448c321adc89fe5e8346
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: github-actions
@@ -897,7 +1021,11 @@ dependencies:
     .agents/skills/github-actions/references/workflow-patterns.md: sha256:175343992f7696f419d33354f1e495616e2c53fe6d61cf92440fe38208f2a1bd
     .claude/skills/github-actions/SKILL.md: sha256:856cc627397b38a3e32a39fd1df2ffdb14d00b3534a8331b1d124c969581e623
     .claude/skills/github-actions/references/workflow-patterns.md: sha256:175343992f7696f419d33354f1e495616e2c53fe6d61cf92440fe38208f2a1bd
-  content_hash: sha256:689fafe9e843ac6fe1ecb41aaf5c4a6a8a493123b01aa9c1d4c59fa801f70dc1
+  content_hash: sha256:9d054ea39847bf2ac763202acf73833503352e47a33c2d31f81ee40828f6aab5
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: gitlab-ci
@@ -919,7 +1047,11 @@ dependencies:
     .agents/skills/gitlab-ci/references/pipeline-patterns.md: sha256:9f1402d2245cbadcedcfcf344393e204f17fdb96decce6f223b1909bf2b0cc24
     .claude/skills/gitlab-ci/SKILL.md: sha256:4d5994344c88541b94fba7a283a91d392e14ce2451e53e2927426f1c2872b8b3
     .claude/skills/gitlab-ci/references/pipeline-patterns.md: sha256:9f1402d2245cbadcedcfcf344393e204f17fdb96decce6f223b1909bf2b0cc24
-  content_hash: sha256:db06e0900d3d74cb92bd251ed6f03750a0208d04b41b2af90749ce90d34d562b
+  content_hash: sha256:883e30db303e86b1db39cb4932287d404e67e950dd41c080779f0777d946a66d
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: jenkins
@@ -941,7 +1073,11 @@ dependencies:
     .agents/skills/jenkins/references/pipeline-syntax.md: sha256:916a986100e443db91348d1ca29d7d91aaed57e1db55450a6a09ddfb1dacb43d
     .claude/skills/jenkins/SKILL.md: sha256:f99e39055a9f2414be63ac16512c8807fb15a7c90992562f9d77b037c81803a4
     .claude/skills/jenkins/references/pipeline-syntax.md: sha256:916a986100e443db91348d1ca29d7d91aaed57e1db55450a6a09ddfb1dacb43d
-  content_hash: sha256:a23d3f0423cd52d546be8bc4ba1b4cf19362931a6b9b8301c85a64d50ca9fc61
+  content_hash: sha256:656399da034e89e5b475dd764866de6cc25a488e8c651ad0e287a89b2f8aa556
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: container-registries
@@ -959,7 +1095,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/container-registries/SKILL.md: sha256:6b90973e7c44520b5906162cfc72e17b7d7ef49f564f8d89bc08d8f22357e881
     .claude/skills/container-registries/SKILL.md: sha256:6b90973e7c44520b5906162cfc72e17b7d7ef49f564f8d89bc08d8f22357e881
-  content_hash: sha256:8beceb785f7d391ac59bb50c26389a155bea083a039d43532a45db213aa05fe6
+  content_hash: sha256:a8e3628cbb801a5244a7070f800a071e3effd14b93ee66a7cee7cf9e0e40d36b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: docker-compose
@@ -981,7 +1121,11 @@ dependencies:
     .agents/skills/docker-compose/references/compose-patterns.md: sha256:b9f13e6e97c542bebad2d01c2694abf7bb98b99020f6eaa82c5464dddba17e8e
     .claude/skills/docker-compose/SKILL.md: sha256:0a3ca0d9b2b521e639f408127066977cd14de75ef412bab3d921820f6c60ff0d
     .claude/skills/docker-compose/references/compose-patterns.md: sha256:b9f13e6e97c542bebad2d01c2694abf7bb98b99020f6eaa82c5464dddba17e8e
-  content_hash: sha256:15681d481ffb92f88ee6c04103a9cf5b8d78904434d27389f64b05ac0704f3d6
+  content_hash: sha256:5ce3a577a02c9dc560d72b7dd3a484c598550ac6f0b5b88240db6214c63126ff
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: docker-management
@@ -1003,7 +1147,11 @@ dependencies:
     .agents/skills/docker-management/references/docker-commands.md: sha256:c924a066b8de789d4c774d00e566b30fd4d8a19e6721c43d19e41fb792161e0f
     .claude/skills/docker-management/SKILL.md: sha256:b9b779cecb24ce973d09bf99a524beecdff795429e18b8c1feb43c46a09916d1
     .claude/skills/docker-management/references/docker-commands.md: sha256:c924a066b8de789d4c774d00e566b30fd4d8a19e6721c43d19e41fb792161e0f
-  content_hash: sha256:3ad8de6180870e76fa2794b9f9d40aaf16bd10cc860efc0c0b8ef24fcb55c365
+  content_hash: sha256:f6a200453efe227acc5b30a70073374e4f94554842b0e51bcca8e58368c049bb
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: podman
@@ -1021,7 +1169,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/podman/SKILL.md: sha256:036afae1c18924b1ac688c62fcd2f2d27c0598981737935eeebf7ac5d4d23e19
     .claude/skills/podman/SKILL.md: sha256:036afae1c18924b1ac688c62fcd2f2d27c0598981737935eeebf7ac5d4d23e19
-  content_hash: sha256:630c1d74b1c5d4e588916434b5c4a7fc80e0e5b4405b9b8faf08b7c53f80ee13
+  content_hash: sha256:8390716c560dd8a9f305702c90d8812086dd94005c18cdb7f8eec61675f2cfda
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: devcontainers-nix
@@ -1039,7 +1191,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/devcontainers-nix/SKILL.md: sha256:ab8c0c43254a50010f6084a44b87259531871a8f6761479bb01d464f80f45e8f
     .claude/skills/devcontainers-nix/SKILL.md: sha256:ab8c0c43254a50010f6084a44b87259531871a8f6761479bb01d464f80f45e8f
-  content_hash: sha256:9a7ce43a54668567f5c987c5efdcf85fabc8ccab843498510b93ac6dc0edb147
+  content_hash: sha256:a92659a359b52919160baab95c116deddec61515944336c76193192e26b31118
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: alerting-oncall
@@ -1057,7 +1213,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/alerting-oncall/SKILL.md: sha256:79528e413e1163d01f981177aab013e143cda4ffc20fe1bfb7c1413e3d641144
     .claude/skills/alerting-oncall/SKILL.md: sha256:79528e413e1163d01f981177aab013e143cda4ffc20fe1bfb7c1413e3d641144
-  content_hash: sha256:57c1d465674d14543ae1c497473af3d85d765af137325154128ec4caec3042b6
+  content_hash: sha256:7071bbfb0c923424035c1751a3e59eeb3c5685623b15568d6c569750f9dbdc49
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: datadog
@@ -1079,7 +1239,11 @@ dependencies:
     .agents/skills/datadog/references/datadog-integrations.md: sha256:ccfe7f719d20c6f342f18577e633fc4b4ccdeba6029c3a0f90079997f786445e
     .claude/skills/datadog/SKILL.md: sha256:5db1eca3ac5b37075b386910150a68ea8fab6aa5c1ab5c6dff3cbc6b4dfc8a2f
     .claude/skills/datadog/references/datadog-integrations.md: sha256:ccfe7f719d20c6f342f18577e633fc4b4ccdeba6029c3a0f90079997f786445e
-  content_hash: sha256:157e0004894133f03e515e06038f741df00ec25955b9b7b020c00c039e5e3560
+  content_hash: sha256:da94ab899a6b594dd12da0f2707426723a66175a3e56d4bc094e2bbf484d38c3
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: ebpf-observability
@@ -1097,7 +1261,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/ebpf-observability/SKILL.md: sha256:ad86539dd7bf9670dc19ea3d09fd835e9660da2329b53ba1d3c5a6fd7864d7cf
     .claude/skills/ebpf-observability/SKILL.md: sha256:ad86539dd7bf9670dc19ea3d09fd835e9660da2329b53ba1d3c5a6fd7864d7cf
-  content_hash: sha256:7ec02c7cc039e15e4c6f31e1f05711d48bc671998fa30c87f5ba40353af28308
+  content_hash: sha256:339d0122e932171745cf89b655eed68e8378695da6b3244fd40e9ee67d5539da
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: elk-stack
@@ -1119,7 +1287,11 @@ dependencies:
     .agents/skills/elk-stack/references/elasticsearch-queries.md: sha256:634116a55252c1701dc9c1bbee6534fc67542d159ebacf4c9102e2d1182f98f0
     .claude/skills/elk-stack/SKILL.md: sha256:645caec2cd4bc775e9f636a4f4622989fad12564751db2e93f7d5149db54171e
     .claude/skills/elk-stack/references/elasticsearch-queries.md: sha256:634116a55252c1701dc9c1bbee6534fc67542d159ebacf4c9102e2d1182f98f0
-  content_hash: sha256:e12162d34a01a553285a680b0426a3b205a25faa9fa948c4ffb778527984c6c8
+  content_hash: sha256:2eb5d7ba6829c3e0ca3b422586530b651265ca381d152a41010f8739679c0c36
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: loki-logging
@@ -1137,7 +1309,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/loki-logging/SKILL.md: sha256:070dd6006a1c43db1c3ee2c8eb48b03dfd9ebe73afa7f35de65d506712dcc8f0
     .claude/skills/loki-logging/SKILL.md: sha256:070dd6006a1c43db1c3ee2c8eb48b03dfd9ebe73afa7f35de65d506712dcc8f0
-  content_hash: sha256:6f09a29729f48149a26f2a01e5e981d9add02f12abbb5c931b41adee7db7a933
+  content_hash: sha256:de8b2c9bc384251cb889f6fee14f4e55d223674079ad96360f257025c17f66b0
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: new-relic
@@ -1155,7 +1331,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/new-relic/SKILL.md: sha256:f2ed2f2fd422880d219d9842742ea3d90ac970e3389c6ee5f731f6e9a96ee256
     .claude/skills/new-relic/SKILL.md: sha256:f2ed2f2fd422880d219d9842742ea3d90ac970e3389c6ee5f731f6e9a96ee256
-  content_hash: sha256:5e84d51853cf9dbe7eb40b377ff409e613c0a5d1aa164c53f466b998fafeeacc
+  content_hash: sha256:b5714faaac400ba8c8dc8c88ce79eff564532c92def65eb4c67f70cd4d41f9c5
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: opentelemetry
@@ -1173,7 +1353,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/opentelemetry/SKILL.md: sha256:d39bcaa4265333f7cca3d0e48948f6cef5425ad53ccd66a5840a4fb0d8a30e4a
     .claude/skills/opentelemetry/SKILL.md: sha256:d39bcaa4265333f7cca3d0e48948f6cef5425ad53ccd66a5840a4fb0d8a30e4a
-  content_hash: sha256:4bd78c98c86693865af435ebd23af68e2be370eace1cfc0ce5855084e0528dfa
+  content_hash: sha256:939e514c5365ae9cc8735a3714dc996551f8fd7f54bae7f41583f85fa7e8b1a8
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: prometheus-grafana
@@ -1215,7 +1399,11 @@ dependencies:
     .claude/skills/prometheus-grafana/references/promql-cheatsheet.md: sha256:d8fd3939b64a1f8a5e7adf17ea486802becce341079b53dfe677d8525337ea61
     .claude/skills/prometheus-grafana/scripts/backup-grafana.sh: sha256:6c314efbb2966ae7ec9f9b08ee226bd688e3524e58d32a704ddb6ffc93977308
     .claude/skills/prometheus-grafana/scripts/prometheus-health-check.sh: sha256:1945804b25e3e7d61369434388534c808f8e2bbf6c4923e5fba04b4342074dea
-  content_hash: sha256:e8a637d3ed7a9215607ec58bdc595d524be23fd115fe9df8f0c85c444fd988d0
+  content_hash: sha256:0faafd4750a5de9e7a33a506a855c1aabf5056f1ff1c044e0a80b98111a95b81
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: sre-dashboards
@@ -1233,7 +1421,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/sre-dashboards/SKILL.md: sha256:af924c21a9a967258d4c27c668afc21cc38fbca15331f7d0cd53b14dc45edb65
     .claude/skills/sre-dashboards/SKILL.md: sha256:af924c21a9a967258d4c27c668afc21cc38fbca15331f7d0cd53b14dc45edb65
-  content_hash: sha256:18da48413dd734202ef73a69a014f7a296a3d836c639d563894a7e3dd2962d7a
+  content_hash: sha256:80264afd1496dc1140b1fe083efb96911d94a41753251e17518baee3c85b88b8
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: argocd-gitops
@@ -1255,7 +1447,11 @@ dependencies:
     .agents/skills/argocd-gitops/references/argocd-patterns.md: sha256:6157972dc4bc8f46291e33a1e89a241b7e7cdf7e86ac375fcc1ca84e0e9d6258
     .claude/skills/argocd-gitops/SKILL.md: sha256:d0310ea76e7cc5df2368084f19e802b82094d0de45751048b036caabe2434fc5
     .claude/skills/argocd-gitops/references/argocd-patterns.md: sha256:6157972dc4bc8f46291e33a1e89a241b7e7cdf7e86ac375fcc1ca84e0e9d6258
-  content_hash: sha256:f6195cbc79bcf3121006ef566efd848b21659d97d5064bc98d803c12dc4bccc8
+  content_hash: sha256:dd3bb790aec49ea5be6b366e751dadd73e7a9ef174962e67afa9f53996716adc
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: helm-charts
@@ -1277,7 +1473,11 @@ dependencies:
     .agents/skills/helm-charts/references/helm-commands.md: sha256:9544cd3bf665c97b1ad8689aefccf1607aec97b14cefe6cf11693a8baa0619ee
     .claude/skills/helm-charts/SKILL.md: sha256:130234c7fe3127592d7d4d1b35baa1f2da0be908f9a9c8880a91be2b98eb16b1
     .claude/skills/helm-charts/references/helm-commands.md: sha256:9544cd3bf665c97b1ad8689aefccf1607aec97b14cefe6cf11693a8baa0619ee
-  content_hash: sha256:b2553959b173cf002d974fecf8b087b40c6dd1bd17623b32b7a151e12c0d1c6f
+  content_hash: sha256:1dfc01d04ff8e9866bdbbf69e686338a75d0f9c849eccb6dbf98b9524d7d40d4
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: kubernetes-ops
@@ -1319,7 +1519,11 @@ dependencies:
     .claude/skills/kubernetes-ops/scripts/cluster-health-check.sh: sha256:6285264aa10b1a5f0d5df085317e9ca5453613c1b8cd29d985d9ebdb9a5be6b8
     .claude/skills/kubernetes-ops/scripts/namespace-cleanup.sh: sha256:34151756d1ee02db8dccfc46edbf5bde631baab87e82c660ab03903a2c621bb1
     .claude/skills/kubernetes-ops/scripts/pod-debug.sh: sha256:548e1024a9faca709fed9b2ff49fa4d5d8b717811418bd9766aef0e23505bdd5
-  content_hash: sha256:717cef2051851a86c077065bd983d64253208701c2bf2be9f3f8125eb2668dab
+  content_hash: sha256:6f62efe0c68b8504d9efcb2ef81abad28698a3819d772519cb375fd53666365f
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: kustomize
@@ -1337,7 +1541,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/kustomize/SKILL.md: sha256:47b7a56e0f50ae7be2ee3bd7ebce8cf046d784e2c16f86d9bbed346ff7243399
     .claude/skills/kustomize/SKILL.md: sha256:47b7a56e0f50ae7be2ee3bd7ebce8cf046d784e2c16f86d9bbed346ff7243399
-  content_hash: sha256:97181b25c69648f8b0f0afdcd2315d490dbce6e78ff028e09e98e76cb220a69d
+  content_hash: sha256:ef7a2e6815da63ca8ef8019f1142cb152381a6803e3f18b866dc4226223da75f
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: model-serving-kubernetes
@@ -1355,7 +1563,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/model-serving-kubernetes/SKILL.md: sha256:9d2019080321a0af0be7ae82d46ce3bbcf6fa3509b66185130fd91fb4ec3a422
     .claude/skills/model-serving-kubernetes/SKILL.md: sha256:9d2019080321a0af0be7ae82d46ce3bbcf6fa3509b66185130fd91fb4ec3a422
-  content_hash: sha256:90083c4bff7bf834dc668f049702e3a966d7db05d36f2b3009e198250808b68e
+  content_hash: sha256:ac25590b12240a8a39c63d8aa6c7d20bc3efe9aa86b8f2c3ccec7d23a28305f9
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: openshift
@@ -1373,7 +1585,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/openshift/SKILL.md: sha256:6039de50eee3be75dd5262f19137f72cad852b7f7f1e4f23b3e962b53ee074be
     .claude/skills/openshift/SKILL.md: sha256:6039de50eee3be75dd5262f19137f72cad852b7f7f1e4f23b3e962b53ee074be
-  content_hash: sha256:bc07bed84a4cda6f5e8cd7f9d7b578eccdda32078fd7deb236f03e9720ec1085
+  content_hash: sha256:be57458e80b4c0cd4c5670a821b3751d9eef11aff23447a8e526334be74b55d5
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: platform-engineering
@@ -1391,7 +1607,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/platform-engineering/SKILL.md: sha256:91b2abfbbccd761889aeb982d7cf1094e5be96905ce800dec21c84c2418aa39a
     .claude/skills/platform-engineering/SKILL.md: sha256:91b2abfbbccd761889aeb982d7cf1094e5be96905ce800dec21c84c2418aa39a
-  content_hash: sha256:ff20c8d05f6784339ef415e860425c972e8a3e6f392999cc84e4a1e20b56e5b6
+  content_hash: sha256:c7d8fef4cca7bfc0bc683c72a970d7742d8739a8511dd57406b0cd71b505500f
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: blue-green-deploy
@@ -1409,7 +1629,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/blue-green-deploy/SKILL.md: sha256:e3588835bb2d721a22c81e5662de8b7c842ac1aa00a9703ba38a4f87d190df8a
     .claude/skills/blue-green-deploy/SKILL.md: sha256:e3588835bb2d721a22c81e5662de8b7c842ac1aa00a9703ba38a4f87d190df8a
-  content_hash: sha256:d4cd9fc45a06518e1531dfa79d5a8f3554f291a9b20ce5b90d35a1b3e0635215
+  content_hash: sha256:c7951f5cbfff7778fbed37861a6379e4e924a76c21243e3ce03730cdf3d90e4b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: feature-flags
@@ -1427,7 +1651,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/feature-flags/SKILL.md: sha256:76424e453a912a71cfa7af153e0bc0df2c6061eef7c48d6b5d7adb12ef40f957
     .claude/skills/feature-flags/SKILL.md: sha256:76424e453a912a71cfa7af153e0bc0df2c6061eef7c48d6b5d7adb12ef40f957
-  content_hash: sha256:a9f7042330da416cfe9725285ac2645941d7a2e959ab8c7de5b9e365ad25aa05
+  content_hash: sha256:15ec1aa0ad72604aaf4249e45e82da8e4715a6bad874ef45d490990421d34829
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: git-workflow
@@ -1445,7 +1673,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/git-workflow/SKILL.md: sha256:b9561ee54960129090607f963423d599a6f766e7d0709a35f3a9384d5cddadeb
     .claude/skills/git-workflow/SKILL.md: sha256:b9561ee54960129090607f963423d599a6f766e7d0709a35f3a9384d5cddadeb
-  content_hash: sha256:00a6fa10aa9b4d8d58d57d8b654203416e2ec6a1489f695ca5152adf409681b5
+  content_hash: sha256:a3c35f7feb9d64160b9340bcb2de3c2abbd402ce322b874b8be6d4c47054881c
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: semantic-versioning
@@ -1463,7 +1695,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/semantic-versioning/SKILL.md: sha256:50dd655ca9a3a488050ff26ebd5c4d73d26b1ac84614f523fe7a0b73219d9083
     .claude/skills/semantic-versioning/SKILL.md: sha256:50dd655ca9a3a488050ff26ebd5c4d73d26b1ac84614f523fe7a0b73219d9083
-  content_hash: sha256:f2407283a6aa911a8e5f06b04204b397b04020a9ac33244cf394f0396f472a18
+  content_hash: sha256:dec5bd9fa19b732128789a08138fbfb8588a85e3457e15e2e24d91dd4ccf97bf
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: cloudflare-pages
@@ -1481,7 +1717,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/cloudflare-pages/SKILL.md: sha256:77efe54cd1e03691fa5b78cfce2dc4ebe8e5ef43b420b8231a022b05a74fd988
     .claude/skills/cloudflare-pages/SKILL.md: sha256:77efe54cd1e03691fa5b78cfce2dc4ebe8e5ef43b420b8231a022b05a74fd988
-  content_hash: sha256:79d5bce53012a68280dbc826061a493b7edc60243085fd4d61bf16948732b73f
+  content_hash: sha256:ad5cc2b98dccd13dec480b8d01c958f7d269616555ab2060fd400fab46cd0900
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: cloudflare-r2
@@ -1499,7 +1739,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/cloudflare-r2/SKILL.md: sha256:e591a9307ef7799ff1862aaacd36d73121c48e4b429ba322414f28b60b02aaa1
     .claude/skills/cloudflare-r2/SKILL.md: sha256:e591a9307ef7799ff1862aaacd36d73121c48e4b429ba322414f28b60b02aaa1
-  content_hash: sha256:72eeb269830459e672079281a17c136418ff890ff518309468d6c5e9c04d3952
+  content_hash: sha256:4fa784f368efc9f69c169a218c11d104265c302f783e571bf974a9950301aac3
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: cloudflare-workers
@@ -1517,7 +1761,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/cloudflare-workers/SKILL.md: sha256:40c1977c28028c6f8014cc7d6f7857a5e052998358f82d1d32e5080bc67b0507
     .claude/skills/cloudflare-workers/SKILL.md: sha256:40c1977c28028c6f8014cc7d6f7857a5e052998358f82d1d32e5080bc67b0507
-  content_hash: sha256:9586cf0a90bc1b6e04811dfd39cb625283cb61f58f5abae1fcd46e6a6eb7062c
+  content_hash: sha256:1ba493d41e639b45d9cec66bf4b5f0d99e9641d133fe5bd75edf7c27a4f67125
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: cloudflare-zero-trust
@@ -1535,7 +1783,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/cloudflare-zero-trust/SKILL.md: sha256:dbe1f763a8bf2226c7a643afe0dad1ca6cd24aa916d38b04938feb50195510c7
     .claude/skills/cloudflare-zero-trust/SKILL.md: sha256:dbe1f763a8bf2226c7a643afe0dad1ca6cd24aa916d38b04938feb50195510c7
-  content_hash: sha256:9e871cd1a95fff4371c673e2d56fe899d7ac5477efc9881fc131c5b2ec81e45b
+  content_hash: sha256:3a7a6495f7b8ef2b46f7d14f79d329dcc715f52e459610897a6f72c72dd7179b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: database-backups
@@ -1553,7 +1805,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/database-backups/SKILL.md: sha256:538c927bbdca120419e34a8dfd63d87f52dd373b63f1e11dc1dee9982159f591
     .claude/skills/database-backups/SKILL.md: sha256:538c927bbdca120419e34a8dfd63d87f52dd373b63f1e11dc1dee9982159f591
-  content_hash: sha256:93a2d24f4b5b591991dd516cd828b9b78d73e420e10ff914cdff19cabd100c55
+  content_hash: sha256:4c51ee16b8dae97e30d7ef3edd642118567ec3ea22a4979ebddc96d98edc8e60
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: mongodb
@@ -1571,7 +1827,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/mongodb/SKILL.md: sha256:81aa71477d9e0471fea81e3ee97f1bf8d896ede6be9d013eff168e1cfc778300
     .claude/skills/mongodb/SKILL.md: sha256:81aa71477d9e0471fea81e3ee97f1bf8d896ede6be9d013eff168e1cfc778300
-  content_hash: sha256:4c4dc4df0031c79d3639ac17b23862098a66871fed1abb2312b484914d0520ff
+  content_hash: sha256:ccb144706b1dac48d3aa1500d0778cef0bd6fe0e78259eb48fde5eb9ad5d31ee
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: mysql
@@ -1589,7 +1849,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/mysql/SKILL.md: sha256:0f6eeaed9eaf34388cc6a215d646b991d9f2cdc7ac836dd55a237f8c4464ee82
     .claude/skills/mysql/SKILL.md: sha256:0f6eeaed9eaf34388cc6a215d646b991d9f2cdc7ac836dd55a237f8c4464ee82
-  content_hash: sha256:e71dd373dee87b8a7bd50f015abc6a2fcc9ac32ec81076fce424c654c98d2a29
+  content_hash: sha256:9f52bf7195a92771221dd40d722cd318a8412e83cf4aeb4bd47955accefdf21d
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: postgresql
@@ -1607,7 +1871,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/postgresql/SKILL.md: sha256:d074a7acefa76b026d0b75aaeb690802f4526b850f8bad92c439ee853ac52f0c
     .claude/skills/postgresql/SKILL.md: sha256:d074a7acefa76b026d0b75aaeb690802f4526b850f8bad92c439ee853ac52f0c
-  content_hash: sha256:f38a12265301cb828ba6514eea04ead63992fcaa573231c52bf43ca715a170a0
+  content_hash: sha256:dee45f2437284c783a7c44de9b6c2d2adf0e8148e49c5037ac29e3685792c435
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: redis
@@ -1625,7 +1893,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/redis/SKILL.md: sha256:eca508ac6a39cc6011921aab0c9c92ea18c804750cfac2474a35e6b537b9b800
     .claude/skills/redis/SKILL.md: sha256:eca508ac6a39cc6011921aab0c9c92ea18c804750cfac2474a35e6b537b9b800
-  content_hash: sha256:c50413a1e883cacdaf83350b02e19c675382ee991f73dc94a7093833a9422a57
+  content_hash: sha256:852629ac6b0fc85d4cfdf812f69c34b2ac9c0a4709b14e68f8317d57ed83f341
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: vector-database-ops
@@ -1643,7 +1915,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/vector-database-ops/SKILL.md: sha256:c9e8f6f8a31ef3a184c4ee5c4bc4605cc0b8666529bf9569e9ac409c8e42b13e
     .claude/skills/vector-database-ops/SKILL.md: sha256:c9e8f6f8a31ef3a184c4ee5c4bc4605cc0b8666529bf9569e9ac409c8e42b13e
-  content_hash: sha256:cdc3e8ace1b31aa5006d19bce3f8bf1a6a8fdd8e35c33f69c167f2955c3e1cb8
+  content_hash: sha256:c0a16cc7831edc8edaeb73adaa8606c6a2325f1ee2f2a918c44918b23638fd1a
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: ai-inference-service-mesh
@@ -1661,7 +1937,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/ai-inference-service-mesh/SKILL.md: sha256:7c6f1840932e2306333737083d22e6615a0c052139dbc77126f3dc05bdee1ffe
     .claude/skills/ai-inference-service-mesh/SKILL.md: sha256:7c6f1840932e2306333737083d22e6615a0c052139dbc77126f3dc05bdee1ffe
-  content_hash: sha256:24bb67409927431abe3179557baa0a597d6d578a85dd0f3c66616c6af140f2cb
+  content_hash: sha256:8913ea520bab1fc17508880b6e130d98873507c3d70975a75e2c65fa8a7dd380
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: cdn-setup
@@ -1679,7 +1959,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/cdn-setup/SKILL.md: sha256:d94b72a47cc2d1ceb19cb1a299153f32e095ca1080fb483beca7ace7e593d093
     .claude/skills/cdn-setup/SKILL.md: sha256:d94b72a47cc2d1ceb19cb1a299153f32e095ca1080fb483beca7ace7e593d093
-  content_hash: sha256:c4c2b0105847b64778d6d1f952fec6990a91dfba0de8c2590f202b0fad241279
+  content_hash: sha256:95cf8380731973a4390efdf4b14b8410ac3bf0a92f80a92712cd5db0df93f044
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: dns-management
@@ -1697,7 +1981,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/dns-management/SKILL.md: sha256:5c8c601d26207206c6c4188c16949dc6704a097f4bffbcd972f1f4e182cccce3
     .claude/skills/dns-management/SKILL.md: sha256:5c8c601d26207206c6c4188c16949dc6704a097f4bffbcd972f1f4e182cccce3
-  content_hash: sha256:6e28b6fd8fbd2ef547294bd3a9adbff18d7a24b1c20c153bf09c128d3c267bb5
+  content_hash: sha256:79f03e25ca661d97064c58126ac4272fcd4ad50431ffc3466117dbb6bd8bf6be
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: llm-gateway
@@ -1715,7 +2003,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/llm-gateway/SKILL.md: sha256:a001adcde275841d3f1a4df08daff1595f6e479636ff17e82f4727cd59bf356e
     .claude/skills/llm-gateway/SKILL.md: sha256:a001adcde275841d3f1a4df08daff1595f6e479636ff17e82f4727cd59bf356e
-  content_hash: sha256:872dc90a2693cd44517a3b37c4de8abc462243aed79eb1c480c3d80e963601bf
+  content_hash: sha256:0e1e6f9b0cb3557b34840c56dc39747c93f4837a03f57cb98741dcab1bcb5c14
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: load-balancing
@@ -1733,7 +2025,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/load-balancing/SKILL.md: sha256:d71115181a13abb31b79527493fc0fab195c6e4727e716ac3e765c10bf1425fb
     .claude/skills/load-balancing/SKILL.md: sha256:d71115181a13abb31b79527493fc0fab195c6e4727e716ac3e765c10bf1425fb
-  content_hash: sha256:8d78624d9125c4aff43ac0192666f812cc160ffd3423fac47299c776ecb9d295
+  content_hash: sha256:2d79d14136ae03ae9f857201190dafd6f208996a14d24840d01f3f8bf7c97f07
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: reverse-proxy
@@ -1751,7 +2047,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/reverse-proxy/SKILL.md: sha256:30157eddaca577bd57328c79893511b28cd93a69be6084d5329e6b9fe2268141
     .claude/skills/reverse-proxy/SKILL.md: sha256:30157eddaca577bd57328c79893511b28cd93a69be6084d5329e6b9fe2268141
-  content_hash: sha256:0539e56223c87417c310319547b4657274756ea3e20613c9b163f936eaec7909
+  content_hash: sha256:1932542f58575c6f1e306090bae9024e6a00f0fdfa1c24df697633036abc6af2
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: service-mesh
@@ -1769,7 +2069,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/service-mesh/SKILL.md: sha256:3be906e09dfd0378788c99420a4d6a9c78e7552295c4815d45449c8806357efb
     .claude/skills/service-mesh/SKILL.md: sha256:3be906e09dfd0378788c99420a4d6a9c78e7552295c4815d45449c8806357efb
-  content_hash: sha256:272caa5548903a89846c0a7476728e1f45379f741cc47cf5afed8f25ad6eb5ef
+  content_hash: sha256:0730296e76cdd1e25cdf48897c3b2114022b493b214cda5a1139406d5d726a2f
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: convex-backend
@@ -1787,7 +2091,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/convex-backend/SKILL.md: sha256:88e496a813f683211b6496a02c5d2941b3609096bd157c76b41ba0c035b0f971
     .claude/skills/convex-backend/SKILL.md: sha256:88e496a813f683211b6496a02c5d2941b3609096bd157c76b41ba0c035b0f971
-  content_hash: sha256:fab001541694008cfc73fb51bc76315f5edf8a021de40daa2246d9b677cac981
+  content_hash: sha256:ec50e33f69c242ee062688e2439f6fd213fa1219ec892620b356018b63276f5e
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: firebase-app-platform
@@ -1805,7 +2113,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/firebase-app-platform/SKILL.md: sha256:0b3324833c803e1ce9b724205587008825bbb3132235cd77b930a725d55d3141
     .claude/skills/firebase-app-platform/SKILL.md: sha256:0b3324833c803e1ce9b724205587008825bbb3132235cd77b930a725d55d3141
-  content_hash: sha256:88b53c891525c06a6b08c2ef9ac9ae572233a0265599263e9d84bea259e459e5
+  content_hash: sha256:7426eb6d9ddd35efc7f40166ebf47b64152058330b0f91bb92437ff982e92bbd
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: vercel-deployments
@@ -1823,7 +2135,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/vercel-deployments/SKILL.md: sha256:dfce42f6b99abf0d3fcfd8e0ebaf11a8cef17640b001c2a703d279ca2b3b9d72
     .claude/skills/vercel-deployments/SKILL.md: sha256:dfce42f6b99abf0d3fcfd8e0ebaf11a8cef17640b001c2a703d279ca2b3b9d72
-  content_hash: sha256:3043553fddad93b0ae4dbfe126e346eca1edbe1fd3af2228f4a211f6c16f3890
+  content_hash: sha256:702868841f305e30b0c9a8d2a4918935350ec01cdf7094d7aafc02bbaa75c9f5
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: gpu-server-management
@@ -1841,7 +2157,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/gpu-server-management/SKILL.md: sha256:760971b3b4e34f5fc05452ba1bfa6df83e0871d51606d5b96c7452d142eb3348
     .claude/skills/gpu-server-management/SKILL.md: sha256:760971b3b4e34f5fc05452ba1bfa6df83e0871d51606d5b96c7452d142eb3348
-  content_hash: sha256:d6a679aac30abea0b7c62c5fe65af40b9abb1bb8bbbb92ce01f1b54ae7ca95a1
+  content_hash: sha256:fc2512f2081a76f8e433ec80512d1832cfbdeb4234ece7a6804f0b317e030e59
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: linux-administration
@@ -1859,7 +2179,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/linux-administration/SKILL.md: sha256:d4159b486144c40bd6e89742cef5a6ea00a4ec722c085c4bc52d1e9052bde153
     .claude/skills/linux-administration/SKILL.md: sha256:d4159b486144c40bd6e89742cef5a6ea00a4ec722c085c4bc52d1e9052bde153
-  content_hash: sha256:62de16cfe6a92233229f98d57aa765b26c9e08422054dd587116e9b105962020
+  content_hash: sha256:1ae08f8b3d8ca8dd64a836eebf9f64b8f64e578ba90073dd9c84138bc605ca66
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: performance-tuning
@@ -1877,7 +2201,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/performance-tuning/SKILL.md: sha256:309ec0bfdd9f5012c64027472a643ed62e8c62c1aa99dfbb4b4f03d19dbb2982
     .claude/skills/performance-tuning/SKILL.md: sha256:309ec0bfdd9f5012c64027472a643ed62e8c62c1aa99dfbb4b4f03d19dbb2982
-  content_hash: sha256:430e276835d3bcda46be7cb39b20c06bcc25802aa741a1768760e1c214445e9b
+  content_hash: sha256:a203c7a73428b1c5f82de8d692f9be70bb512bb56f34e187cc6ebf4da453b246
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: ssh-configuration
@@ -1895,7 +2223,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/ssh-configuration/SKILL.md: sha256:8b5e112803741a8993a8d51eb5bff74450c452ca1d80c555100824fdf9614c20
     .claude/skills/ssh-configuration/SKILL.md: sha256:8b5e112803741a8993a8d51eb5bff74450c452ca1d80c555100824fdf9614c20
-  content_hash: sha256:670cbbbabd40a7a5f06e3b804d47ad7ce8a4db76262a2bbb45565c3ca6ba6060
+  content_hash: sha256:b0d48a550045cf519dfba685d83a1a9a0b177e273fd2ac8bb354dccad6501ca4
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: systemd-services
@@ -1913,7 +2245,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/systemd-services/SKILL.md: sha256:1a543961b5c4296442da5b3578a3d25c3b1365fa6c778079b67ec2a09131bdf5
     .claude/skills/systemd-services/SKILL.md: sha256:1a543961b5c4296442da5b3578a3d25c3b1365fa6c778079b67ec2a09131bdf5
-  content_hash: sha256:71f0641fd06e3ef029fd99cc0fc959ec66312d8e8450e24a00252441e9515b74
+  content_hash: sha256:32e27d49ea905808c8694be5d79ea4a172896edfdbfad27c1510e76ef76e0523
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: user-management
@@ -1931,7 +2267,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/user-management/SKILL.md: sha256:88a97ad41bbf9927455a5c1429838af1c56d2077be29aa9bbdcddedc4f2b0d0a
     .claude/skills/user-management/SKILL.md: sha256:88a97ad41bbf9927455a5c1429838af1c56d2077be29aa9bbdcddedc4f2b0d0a
-  content_hash: sha256:87424edfe608d7cef5adde81f00a3c2c192a5dde3f946e4f852de2103ee24064
+  content_hash: sha256:df8b2f34d97e5df714dd2a62bdad1f93a5efcc336e665c0a1f428e940f4c6be3
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: windows-server
@@ -1949,7 +2289,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/windows-server/SKILL.md: sha256:df29d44f6a8670e19e2b1dfe5b679cc15a8c0c01c64338795eef7f77a7ab3d73
     .claude/skills/windows-server/SKILL.md: sha256:df29d44f6a8670e19e2b1dfe5b679cc15a8c0c01c64338795eef7f77a7ab3d73
-  content_hash: sha256:7f33ceadbdbc4509d5ffb0a3bdec9976cad3cbf6494f8dd99f96e6d8b8fb1b9e
+  content_hash: sha256:59f82f88a9f06bd53264e03a61a3d5853074ae3933955c9d6b121317ea1652a7
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: backup-recovery
@@ -1967,7 +2311,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/backup-recovery/SKILL.md: sha256:d13f55401c56ca91b970b034c6cf42429ea1502a012cb9061253048c1e545a25
     .claude/skills/backup-recovery/SKILL.md: sha256:d13f55401c56ca91b970b034c6cf42429ea1502a012cb9061253048c1e545a25
-  content_hash: sha256:ad633adf36b842eb610f1f1197a891f031a783a539898c67bec1d1f7d4250120
+  content_hash: sha256:717a30cac57ef45b54459e321943fd926da423f1cefb47b34dcd9fb9ea2b52dd
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: block-storage
@@ -1985,7 +2333,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/block-storage/SKILL.md: sha256:55c0a49f9f02909db6154eb99e02f9167d566378727311c53d4ab2379ec28ddd
     .claude/skills/block-storage/SKILL.md: sha256:55c0a49f9f02909db6154eb99e02f9167d566378727311c53d4ab2379ec28ddd
-  content_hash: sha256:1066e75e62c54098e71d3c7f32d437dce4db4a3feb762c8165d27da7847541fd
+  content_hash: sha256:22edd9485a3573ee75705b74bd53db9a7a8008c6337afc2f8124bd06c1a5521b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: nfs-storage
@@ -2003,7 +2355,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/nfs-storage/SKILL.md: sha256:205ec58366cb7b48763ac4cd71940c2cce5893d378ec5929f8ee415aa0695c69
     .claude/skills/nfs-storage/SKILL.md: sha256:205ec58366cb7b48763ac4cd71940c2cce5893d378ec5929f8ee415aa0695c69
-  content_hash: sha256:f6c334213569716510f6ad158a20de40e8a890d5a83eba634b05fe10bb996a9a
+  content_hash: sha256:f7d1f068dadcf4dd99cde643b3f9f83c4589305afba35bd19931906aa137bf57
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: object-storage
@@ -2021,7 +2377,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/object-storage/SKILL.md: sha256:650289d4c1f7e84736cb50a3e1bd5c92e526cdfc3d30badf54201f2346fd229a
     .claude/skills/object-storage/SKILL.md: sha256:650289d4c1f7e84736cb50a3e1bd5c92e526cdfc3d30badf54201f2346fd229a
-  content_hash: sha256:ff9a5380d497a9019b9bf9d1c307255c4248fc0252d5c7fadba66a8d54da98e2
+  content_hash: sha256:a27faa524e74218506d141529960d39cea9f90b41b378561a665e5d29c542e10
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: ai-agent-security
@@ -2039,7 +2399,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/ai-agent-security/SKILL.md: sha256:0f708310ec2687e2d3aedbb1cf20393012c4aa54c3233c8ad381da660d053bd5
     .claude/skills/ai-agent-security/SKILL.md: sha256:0f708310ec2687e2d3aedbb1cf20393012c4aa54c3233c8ad381da660d053bd5
-  content_hash: sha256:b83ddcc9fafbf8cd60051aa1c0c60530bf5add1491a0d24ff490ce5e1d4756b7
+  content_hash: sha256:5cb1a43d4e83c8942d989dbc92652666bc2c6fbec4113fa81bbd3fc586172dac
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: ai-coding-agent-guardrails
@@ -2057,7 +2421,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/ai-coding-agent-guardrails/SKILL.md: sha256:0842ee19de8b1430ed092985d60f4f1ef55da0660aed0dd14ce70e3837dd2538
     .claude/skills/ai-coding-agent-guardrails/SKILL.md: sha256:0842ee19de8b1430ed092985d60f4f1ef55da0660aed0dd14ce70e3837dd2538
-  content_hash: sha256:4fd39b176f03d8a9349c92220fadd24049f747978090878d4e9d156815ec40a2
+  content_hash: sha256:24a695f24b88a4eddb3583b29c24d95c5a9e5282a133bc42deb795f3de1997a7
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: ai-red-teaming
@@ -2075,7 +2443,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/ai-red-teaming/SKILL.md: sha256:316cf18398ccfef94b96bbba4861a4223b032d79dc87ed430a90b4a472336d6c
     .claude/skills/ai-red-teaming/SKILL.md: sha256:316cf18398ccfef94b96bbba4861a4223b032d79dc87ed430a90b4a472336d6c
-  content_hash: sha256:46d58b901cd9d4911c87ffe8df1840474c20a70b5374d781a3869a6d49c67f9a
+  content_hash: sha256:2ef048ff8a934bd1c97f00fdee920da1445cb082dd68683267efc1b09ff840df
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: ai-security-hardening
@@ -2093,7 +2465,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/ai-security-hardening/SKILL.md: sha256:80fc8ee63e0fdc1a6ba014f6f40141b3279c1d96853294789ff5e2bc525af3ea
     .claude/skills/ai-security-hardening/SKILL.md: sha256:80fc8ee63e0fdc1a6ba014f6f40141b3279c1d96853294789ff5e2bc525af3ea
-  content_hash: sha256:e6222a2b20b640c6428965a71d3a91bb561518b6db329adc6272d457f0136eea
+  content_hash: sha256:23d57978852d0778e7d673e51f0765990932bea795cb9f513673530a0f3195ed
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: llm-app-security
@@ -2111,7 +2487,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/llm-app-security/SKILL.md: sha256:5b48ec51106155aa51bbdcb96bf0d1ea2d5bf4539fbbb67fe5266f47f4592c56
     .claude/skills/llm-app-security/SKILL.md: sha256:5b48ec51106155aa51bbdcb96bf0d1ea2d5bf4539fbbb67fe5266f47f4592c56
-  content_hash: sha256:3baf267ba61642455909d7460d933ed85488eff397843581b4231332bb2f67ac
+  content_hash: sha256:68bc4398ac347dd8296690a4a5be651713dd142d9a0b70b54f9b79059faa427f
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: mcp-server-security
@@ -2129,7 +2509,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/mcp-server-security/SKILL.md: sha256:d15c53ac3bb0bc8acaf9fbdb35f79059b0ea50ad96e440ee075fce049be2061e
     .claude/skills/mcp-server-security/SKILL.md: sha256:d15c53ac3bb0bc8acaf9fbdb35f79059b0ea50ad96e440ee075fce049be2061e
-  content_hash: sha256:0541d987d719164d7f8b64a044ed2a26ba1b2c7af070db4e69ce3e42946d5828
+  content_hash: sha256:97c3c55a5b8636b517c9a594f0e881439803c1c713854cb521c49654f1b2bbc2
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: model-supply-chain-security
@@ -2147,7 +2531,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/model-supply-chain-security/SKILL.md: sha256:fea9ad297a353c58f906ad982f70bb7804eb943806abbbd6796fe35c060653dc
     .claude/skills/model-supply-chain-security/SKILL.md: sha256:fea9ad297a353c58f906ad982f70bb7804eb943806abbbd6796fe35c060653dc
-  content_hash: sha256:10881db9052f585a195a9add916306edf90fb69d81d66fa4fa318aff8734ce5f
+  content_hash: sha256:f38c3298894eaa40112a418cd17d9f968a4f6412de169b0d0aa48b88bcff6527
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: prompt-injection-defense
@@ -2165,7 +2553,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/prompt-injection-defense/SKILL.md: sha256:e1ebb4f6fb227b185027559bbbb6b6a9f42ffa9911d746042dc971e8be683e9f
     .claude/skills/prompt-injection-defense/SKILL.md: sha256:e1ebb4f6fb227b185027559bbbb6b6a9f42ffa9911d746042dc971e8be683e9f
-  content_hash: sha256:939eae92f6764d53e1e7ec3344037c9756ca7fb7f044b6e996ccea0a4b69b2eb
+  content_hash: sha256:4aba42c0678ed9651e9882579346ec2ef4b973c8edc1647412fbf892cec72aaa
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: cis-benchmarks
@@ -2183,7 +2575,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/cis-benchmarks/SKILL.md: sha256:2ef507840ff6eeb1bd8c2d15251ce2940969cf8d2e89511170ae16d7550709c3
     .claude/skills/cis-benchmarks/SKILL.md: sha256:2ef507840ff6eeb1bd8c2d15251ce2940969cf8d2e89511170ae16d7550709c3
-  content_hash: sha256:5e7d75bd3f3afe77d79656507b6ff50c8ad2469f7a8eb5d932be513cdb6ca8bc
+  content_hash: sha256:8d0a86144e8435a5c5545d395bb720be445be2cbb511a25877646084ddb1cb4b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: container-hardening
@@ -2205,7 +2601,11 @@ dependencies:
     .agents/skills/container-hardening/references/container-security.md: sha256:af5e277795ae64c6f6c30c1ba4eae31999042d923c746652df4429d669c8b0c9
     .claude/skills/container-hardening/SKILL.md: sha256:7321c458d21ad9536847ad6e0c3c7a642f94ebc337022ac3e724b65c061b6636
     .claude/skills/container-hardening/references/container-security.md: sha256:af5e277795ae64c6f6c30c1ba4eae31999042d923c746652df4429d669c8b0c9
-  content_hash: sha256:9873b125effd57b5e8ecb5b28755b3f61d1a1adee466e5988bd7e6d1ce1670e1
+  content_hash: sha256:179d468ca4f4c80c1c6cd6d3a9b90cf19624a69b0c7617d4242a197517c2a852
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: kubernetes-hardening
@@ -2223,7 +2623,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/kubernetes-hardening/SKILL.md: sha256:0685e74fc54326d393708e5242614b3cc40b7403905633e4ac986656d991ff4b
     .claude/skills/kubernetes-hardening/SKILL.md: sha256:0685e74fc54326d393708e5242614b3cc40b7403905633e4ac986656d991ff4b
-  content_hash: sha256:3f33ab4602a5271a63cc9fadef61f597cbbf7f767a1ded966da39eb7feb38e21
+  content_hash: sha256:d5ab7c7296ff1bd40953d6f63c0970c508463524ea382cdda2fae895ed7816f6
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: linux-hardening
@@ -2261,7 +2665,11 @@ dependencies:
     .claude/skills/linux-hardening/references/cis-checklist.md: sha256:a65a10bd7ac07ed6b9d7c5c6b72dee1248d8ab4ac31817c427c9ecd4eb0cea73
     .claude/skills/linux-hardening/scripts/audit-system.sh: sha256:d7e6b8bbd75b3aa95a0407e4720629cb45c5925fd675a6937c31b7bc3decd3a2
     .claude/skills/linux-hardening/scripts/harden-system.sh: sha256:39e73ce6cf0e6db94088432daf0a5e26171627f9054fc09269bbf32a4bc0e8b5
-  content_hash: sha256:128f43e504f9f22f5d110b71527e867c46c65313b4f589d8d959a7b4b6e92d18
+  content_hash: sha256:c0190b9a4fb7f905b532512f3d29d33b5ac5ecb7dc13186a7262d1ca69e45c98
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: openclaw-deployment-hardening
@@ -2279,7 +2687,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/openclaw-deployment-hardening/SKILL.md: sha256:2157ecf86e8e66f81530d171bb34dca8471a207d64f76f4fe604525185fa910f
     .claude/skills/openclaw-deployment-hardening/SKILL.md: sha256:2157ecf86e8e66f81530d171bb34dca8471a207d64f76f4fe604525185fa910f
-  content_hash: sha256:65d9d7180bd13b9d37aa1e6b288ad69f1e1d2217625c1d5f5706044e72a3b577
+  content_hash: sha256:60494dc2dbf3db5b40376f55d1b6dd2c452df3dd5b0a0fb63ff87fd720f20b9e
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: windows-hardening
@@ -2297,7 +2709,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/windows-hardening/SKILL.md: sha256:46d283f368da2e25067a7662770b6fdf9c682343ca340c9308c6dcde1d572400
     .claude/skills/windows-hardening/SKILL.md: sha256:46d283f368da2e25067a7662770b6fdf9c682343ca340c9308c6dcde1d572400
-  content_hash: sha256:441c7b99cefd228010f3ee010e28f2476e49283dbaec1779d19e074e98c0993c
+  content_hash: sha256:ef71b05f5040f39f4b73a784338e21a104c45680a2406e65fdf55944bde62974
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: firewall-config
@@ -2331,7 +2747,11 @@ dependencies:
     .claude/skills/firewall-config/references/iptables-guide.md: sha256:8103cc06e25f451e20949cbb66a84e9d6262f0c6e163093c5098fa8e939784f4
     .claude/skills/firewall-config/scripts/firewall-audit.sh: sha256:1a05c478173690c57c3043905c3c35227a71173f2691524859c78f61d85f9a76
     .claude/skills/firewall-config/scripts/setup-ufw.sh: sha256:2ece98bed47c4df6e2bcad3f7c1dbd7494fba2794ad6f66d5544a83d0251ff9f
-  content_hash: sha256:dc7b74274e613432b96fa80b9acea8f6293e150a1bec37ef638af61343f3ef1b
+  content_hash: sha256:23fec316a8b71869e16aeb13ecd8f42657f57b5dbc3a1b2c8711b05e38bb15f3
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: ssl-tls-management
@@ -2349,7 +2769,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/ssl-tls-management/SKILL.md: sha256:5ef7ac7d8cb5fd1037f8f9f15b5368161e189dce25a59047b7bd7c95280ec5d3
     .claude/skills/ssl-tls-management/SKILL.md: sha256:5ef7ac7d8cb5fd1037f8f9f15b5368161e189dce25a59047b7bd7c95280ec5d3
-  content_hash: sha256:311f3b8048701b9361da070eb230b455a971308d06bce75ceef0defcf1d37e2f
+  content_hash: sha256:f2baa86f544954bf9ed27f79eb021c6f59e9731888e020110185383d187d6f36
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: vpn-setup
@@ -2367,7 +2791,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/vpn-setup/SKILL.md: sha256:e4780a8e24540cda40b22d54a4191370268fc7c072418147242d3299b3ca6f18
     .claude/skills/vpn-setup/SKILL.md: sha256:e4780a8e24540cda40b22d54a4191370268fc7c072418147242d3299b3ca6f18
-  content_hash: sha256:b4e249e26c5bfdc9c7d3f70dd0301a0d0fc478227d2fc27c48f87a0281b4c97e
+  content_hash: sha256:3dca7d1a1835430c05deecbe2a31a693bd2807ae5f0c368285b0be20a2ebb31f
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: waf-setup
@@ -2389,7 +2817,11 @@ dependencies:
     .agents/skills/waf-setup/references/waf-rules.md: sha256:16bedcc5a5e5b161a590da770a47fe39000582d41be47ce00ced564fa3eef1ce
     .claude/skills/waf-setup/SKILL.md: sha256:6cbf22f76184323c7ee15a3535c957ab0e317c1c43375d0a9455df343e2a4334
     .claude/skills/waf-setup/references/waf-rules.md: sha256:16bedcc5a5e5b161a590da770a47fe39000582d41be47ce00ced564fa3eef1ce
-  content_hash: sha256:933862f729d20f87faa2ded359fd0b4eebadd83a3aa3a6aac396da719b8ba588
+  content_hash: sha256:f3be688a16c2b0173720ddc17e6c08d3dbf5dd064f2848141dad0f9750f6adf8
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: zero-trust
@@ -2407,7 +2839,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/zero-trust/SKILL.md: sha256:c3b1f0bd15c7d6b5da1acceb4ff49bbc726e790f88dcf955899cac71816d9e87
     .claude/skills/zero-trust/SKILL.md: sha256:c3b1f0bd15c7d6b5da1acceb4ff49bbc726e790f88dcf955899cac71816d9e87
-  content_hash: sha256:b73494ea11f99238efd293d9105a1a71fa43cb126919f1afd7f4eb299e64765e
+  content_hash: sha256:215435bb69045a99cf8bf6859bac18e0f4bf72a3213fedb629fdfa5e69008c62
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: incident-response
@@ -2441,7 +2877,11 @@ dependencies:
     .claude/skills/incident-response/references/incident-playbook.md: sha256:91c351dde7d7ceaa6b756ac78bce35916fdc7902730ff909e5bf3a24bb9314a6
     .claude/skills/incident-response/references/ioc-hunting.md: sha256:52e53d26527debc9e06a7ea5263baca04b01233c44e769d4b21be847861e2ca1
     .claude/skills/incident-response/scripts/collect-evidence.sh: sha256:93945f6ef61ed42d1aa6ba6d1f906123519e21163e6a1972b6cb69eb5633e98e
-  content_hash: sha256:447944f8a2560e3808ac0eb420c349cd8552ed3ffd35c1740704b168af4f5a83
+  content_hash: sha256:a6e0f310b9b48b237c2aba11beb9d4157bb38b784d31a8f15e4846575aedf8c2
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: penetration-testing
@@ -2459,7 +2899,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/penetration-testing/SKILL.md: sha256:ba7dd50cc897a3aba8c121bd7080e730569380d41b1b9020f852dfc5c6e494df
     .claude/skills/penetration-testing/SKILL.md: sha256:ba7dd50cc897a3aba8c121bd7080e730569380d41b1b9020f852dfc5c6e494df
-  content_hash: sha256:bb3f7808da4f36aa1b8adff743a6221d7121355c5a7737706cb8927d1811429c
+  content_hash: sha256:0a72170512073c51c93d91e4bb563d0812b2bb19208e374045d8e459fb22d64b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: security-automation
@@ -2477,7 +2921,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/security-automation/SKILL.md: sha256:f1e14fccf4474f35afef518482a4d299ef8de3ec50db6bd912e14b0c4fa8595f
     .claude/skills/security-automation/SKILL.md: sha256:f1e14fccf4474f35afef518482a4d299ef8de3ec50db6bd912e14b0c4fa8595f
-  content_hash: sha256:df6ae8d0d9b7f3402bb5efdabbe545c0407ed6364d8318b82386e56465f29eb5
+  content_hash: sha256:fc749ac3e184bdd9e8ab6a286a00c9a7840a5b71e7cf9e1f9a005688dc9920aa
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: threat-modeling
@@ -2499,7 +2947,11 @@ dependencies:
     .agents/skills/threat-modeling/references/threat-model-template.md: sha256:203a82a0388ddf6559cc904e07447266cf39d059c1b92e2dd171826c5c1fcfb0
     .claude/skills/threat-modeling/SKILL.md: sha256:fb9025084e74989f235d2a30c7805006f36c0a36d802b97a6ecd0bdadfb2705c
     .claude/skills/threat-modeling/references/threat-model-template.md: sha256:203a82a0388ddf6559cc904e07447266cf39d059c1b92e2dd171826c5c1fcfb0
-  content_hash: sha256:9d62488469f48de05e5f462b5a27996b2e43e6c4c6c31a9c741374d8aee6f55b
+  content_hash: sha256:12039eafc6356395b05170c08bf8e7e44ef6597900bbdc1606af1ed1f9e2ddd3
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: container-scanning
@@ -2517,7 +2969,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/container-scanning/SKILL.md: sha256:a6aaa0e710cc1466f8005370816ce22e7a4ca53b31df32a723d62871679eef58
     .claude/skills/container-scanning/SKILL.md: sha256:a6aaa0e710cc1466f8005370816ce22e7a4ca53b31df32a723d62871679eef58
-  content_hash: sha256:0eababea1abc86e4e4ec7d58f3aa3bd54ce84bcc571acde885bced811d00fdf3
+  content_hash: sha256:b9a3912be657ec8a1717ba205d5be49d5364c7dd39e6ea02dbb67559f8842d61
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: dast-scanning
@@ -2539,7 +2995,11 @@ dependencies:
     .agents/skills/dast-scanning/references/dast-tools.md: sha256:5a7f6e756ffd959a243ea1ad93875d82f8fe7257db6e8e8bae374811efa87e02
     .claude/skills/dast-scanning/SKILL.md: sha256:9c499ad3eb90616a24e9c75684c7216a0bfeade1487f7efc56beb6b1374453ad
     .claude/skills/dast-scanning/references/dast-tools.md: sha256:5a7f6e756ffd959a243ea1ad93875d82f8fe7257db6e8e8bae374811efa87e02
-  content_hash: sha256:967a8bf67ffa59a125f85930656f39ae525857428708b2f80fa5726cc4f526ba
+  content_hash: sha256:f5e289984f4bbb3f0dc0298abc92781f8186f95b12b3d9ab8605aaca4c2ceb0c
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: dependency-scanning
@@ -2557,7 +3017,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/dependency-scanning/SKILL.md: sha256:9305fcacfabe7b104dcfc66212f476562e63f66f2ddab60af317392aa4f9280e
     .claude/skills/dependency-scanning/SKILL.md: sha256:9305fcacfabe7b104dcfc66212f476562e63f66f2ddab60af317392aa4f9280e
-  content_hash: sha256:5495c085d281c1dc982ec9e7cd48582913746318a538b74285a75ac3af5f378a
+  content_hash: sha256:b6ac412c0fb4a6f19922e3c66aa780aab30d07ce28023aabe8f78dd8c0e801b3
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: sast-scanning
@@ -2579,7 +3043,11 @@ dependencies:
     .agents/skills/sast-scanning/references/sast-tools.md: sha256:360ab74411cbd06decbb6b0adfb81f1dc0f4291e167a7a26de3067b6a1653fcf
     .claude/skills/sast-scanning/SKILL.md: sha256:623ed8661f7ebe16f6b543f443da76532310ec0a258f6b405ff614f9a9033b69
     .claude/skills/sast-scanning/references/sast-tools.md: sha256:360ab74411cbd06decbb6b0adfb81f1dc0f4291e167a7a26de3067b6a1653fcf
-  content_hash: sha256:320c4dfa1677a02e3701b38f578a06d1b1e5065fa29c866a28814c3cd0d7e146
+  content_hash: sha256:30a124ed82b6e62529085b157f026f2a87cfce41fb56878e0248a5660ffaa6be
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: sbom-supply-chain
@@ -2597,7 +3065,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/sbom-supply-chain/SKILL.md: sha256:66b2296e8645c4ce00f96fe5388455abec2d610ee2b969c4cfefc999d34cd547
     .claude/skills/sbom-supply-chain/SKILL.md: sha256:66b2296e8645c4ce00f96fe5388455abec2d610ee2b969c4cfefc999d34cd547
-  content_hash: sha256:9bd1753a97011f185a9949abc8768194b09d2eb5099ec6ecb86550fe0a3f8a01
+  content_hash: sha256:f01e1b7767d64e6e3e739fd0bbea4c3a8f3ac951e6a3939dcc0454c83a69013a
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: supply-chain-attack-response
@@ -2615,7 +3087,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/supply-chain-attack-response/SKILL.md: sha256:3c6a80a76e334552c0127dd90235afffa3299a7d8bb29b260c2855965e37291f
     .claude/skills/supply-chain-attack-response/SKILL.md: sha256:3c6a80a76e334552c0127dd90235afffa3299a7d8bb29b260c2855965e37291f
-  content_hash: sha256:baa2e6333c3c3da8c8df5807491bbb1ec10f78cfb77be509a5129f7d32b14453
+  content_hash: sha256:62780c1a9a0f7d27cf67e570b8fa6d263cddd9326fe2e2b78b4cefb48507687a
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: vulnerability-scanning
@@ -2657,7 +3133,11 @@ dependencies:
     .claude/skills/vulnerability-scanning/references/scanner-comparison.md: sha256:d71aeb6f98939dcb6939af8767243d2702f8222de91ed8cd031ad7b84143c977
     .claude/skills/vulnerability-scanning/scripts/scan-images.sh: sha256:00516883ac791672e14bf081a395911d4f09e9c4c00fd570359ac0d22bb05b39
     .claude/skills/vulnerability-scanning/scripts/scan-repo.sh: sha256:6cdf81e14ddd7ac97b3adbd552e8009a01f6a5e0da04167f9d248145cd54ab43
-  content_hash: sha256:817c40da1b60c80550aa948f703fff4ff28861dac755227590fb5abff3a0bf5d
+  content_hash: sha256:11840674ac8d1d029879bc7957a886b39e0666ce51dc0464eef30010fbbc40c2
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: aws-secrets-manager
@@ -2679,7 +3159,11 @@ dependencies:
     .agents/skills/aws-secrets-manager/references/secrets-patterns.md: sha256:53d3f61687feab6d5c82f6cb66ee0da4e0eff247f19d5651547966d681669e2d
     .claude/skills/aws-secrets-manager/SKILL.md: sha256:189c68ec8f3593e36552fbb3357043b00be5abf3ecd1a3fcd032d5b6c29b89b1
     .claude/skills/aws-secrets-manager/references/secrets-patterns.md: sha256:53d3f61687feab6d5c82f6cb66ee0da4e0eff247f19d5651547966d681669e2d
-  content_hash: sha256:a5f1078c874a796935d6cc189ea3024e0399f1592301d0ce09d5d3aba52d7046
+  content_hash: sha256:1c09361b730ca49f8bbf7bccba8d718499eb3054569432958b2c6835f3d16450
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: azure-keyvault
@@ -2697,7 +3181,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/azure-keyvault/SKILL.md: sha256:e65341fb9f57a9c94bc6b1a93296c9427edf3d95af66223413e4f09e744ce9de
     .claude/skills/azure-keyvault/SKILL.md: sha256:e65341fb9f57a9c94bc6b1a93296c9427edf3d95af66223413e4f09e744ce9de
-  content_hash: sha256:890272d5dbc78dd656629e64a69241da5ff98afe1c6b5ade7cc94f7efbc5330e
+  content_hash: sha256:21fe1332e89ed18b0ff81dbfd01294c4a7b92304c2be7efd215bfcaf392a0bb2
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: gcp-secret-manager
@@ -2715,7 +3203,11 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/gcp-secret-manager/SKILL.md: sha256:26707bd9daf7b3522b35c9192915d40de5a1f2459265df760801a88f0fa159f0
     .claude/skills/gcp-secret-manager/SKILL.md: sha256:26707bd9daf7b3522b35c9192915d40de5a1f2459265df760801a88f0fa159f0
-  content_hash: sha256:cdff2c5dedf6f7161969c67eeb67b49cfa2559e0bbaecca1da0aa475a0b645fe
+  content_hash: sha256:c5fccdedf509ca0debde9d6063d2fc5cffad502420b039b6b320f2fc02ee1487
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: hashicorp-vault
@@ -2757,7 +3249,11 @@ dependencies:
     .claude/skills/hashicorp-vault/references/vault-policies.md: sha256:7f0bbc85c7ebe4385db0f12536d03539f0ab8f1e410d76fbf92cf00d0e641fe2
     .claude/skills/hashicorp-vault/scripts/vault-backup.sh: sha256:bff18bb69eafd9af89f8060ae417ca8d921e1a37ffe5bb0fc5b4f6e734f5a80a
     .claude/skills/hashicorp-vault/scripts/vault-init.sh: sha256:6d09c9d208abfdca7db4e2af89eae63ed51e09ffac4c46bda4bf92ddfb23afbe
-  content_hash: sha256:df476225b9c9b6ea2996cc83f875406954cf95a664c29ca24379e4b48db8c9c2
+  content_hash: sha256:0396d898d5d7891ab5acda58091e10d947f113fe03f18fab49a96354565fad88
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: bagelhole/devops-security-agent-skills
   materialization_repo_url: BagelHole/DevOps-Security-Agent-Skills
   name: sops-encryption
@@ -2775,12 +3271,16 @@ dependencies:
   deployed_file_hashes:
     .agents/skills/sops-encryption/SKILL.md: sha256:020635be00988ae658ccc6cc9221a64544f6a0fdc02a0977f0273c6d95ddacfe
     .claude/skills/sops-encryption/SKILL.md: sha256:020635be00988ae658ccc6cc9221a64544f6a0fdc02a0977f0273c6d95ddacfe
-  content_hash: sha256:2288650edd55eaa725956f4f35744487ddca49a31cb47a470a283d3963cf3aad
+  content_hash: sha256:0dad0ec3ad6502cd748cbde46a92b050dd395196058027b0b3e363d0a5513237
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:d4bc5c1bf6c112bf5ca498d450a62ef861ff2f53feb163f02f962bfaedbfa24b
 - repo_url: blader/humanizer
   name: humanizer
   host: github.com
-  resolved_commit: 0ef9fe5bc3572734fd3ae6c448fe00a30cd5dcf0
-  version: 3.1.0
+  resolved_commit: a32f24407364c74c812b43c15926d638bee1e072
+  version: 4.0.0
   package_type: marketplace_plugin
   deployed_files:
   - .agents/skills/humanizer
@@ -2842,13 +3342,13 @@ dependencies:
     .claude/skills/humanizer/SKILL.md: sha256:0612f1dfb1672b0ea9b97e139bf1f06cabe98d8b27424fe8ff01e1fb4cc99cad
     .claude/skills/humanizer/agents/openai.yaml: sha256:9d87ff83149a04f86a372948b8ee35fa249de20923867bbc2a49304290aad736
     .claude/skills/humanizer/scripts/validate-package.py: sha256:941bd99e52b2ba21449719bb7969607ac8117e3dc173d0c9dfe64fd274c65938
-  content_hash: sha256:825364399a7bb952dff6dd366e3d6b38093bab3574b5abdb5447dfde23bcb503
+  content_hash: sha256:5da2d652376c767c60acff2d17a66e240f8ad938aa05c28166feb37f8e0721d8
   declared_license: MIT
 - repo_url: cathrynlavery/diagram-design
   name: diagram-design
   host: github.com
-  resolved_commit: f24d98b05e2d7a5e68c2dedfe46e5b7173f50118
-  version: 2.6.141
+  resolved_commit: 8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6
+  version: 2.6.192
   package_type: marketplace_plugin
   deployed_files:
   - .agents/skills/diagram-design
@@ -4038,8 +4538,15 @@ dependencies:
     .github/prompts/import-excalidraw.prompt.md: sha256:f96092992e73b85a0f1d37bcf09781cf6de9be7d8cc7b02522227c1a2a8dfef9
     .github/prompts/import-mermaid.prompt.md: sha256:e4c3740da799e775808dac70d4b38085a921836a20a17d1206c6c1e69b9cd724
     .github/prompts/profile.prompt.md: sha256:cfa6572954396d0a3921a4dc8d377a65c619dd1276fff123b87da92c885a7113
-  content_hash: sha256:1756d644768953c980a048e18c7cf8cb92c958d7e0fee1e8feafbf950c6d0ee9
+  content_hash: sha256:2e6cb45540bd8c5b8f3f037b97b14a519cc11244a7f23cebe51abbd3e4a1236c
   declared_license: MIT
+  carried_licenses:
+  - path: .apm/skills/diagram-design/LICENSE
+    source: LICENSE
+    hash: sha256:bb7e12e91fecef43024111123ff784cec6c485585561d8b552557c0173b3ed29
+  - path: skills/diagram-design/LICENSE
+    source: LICENSE
+    hash: sha256:bb7e12e91fecef43024111123ff784cec6c485585561d8b552557c0173b3ed29
 - repo_url: emaynard/claude-family-history-research-skill
   name: family-history-planning
   host: github.com
@@ -4131,12 +4638,12 @@ dependencies:
     .claude/skills/claude-family-history-research-skill/references/research-log-guidance.md: sha256:c9ee6f95203e6babe90a618bd8a84c8d77680db0e1ae51b585b052e8b47e41b1
     .claude/skills/claude-family-history-research-skill/references/research-plan-guidance.md: sha256:59c6651a5c7c367a2a661e37af373d9a85f1b879369dbcb75e99cff24bc7edca
     .claude/skills/claude-family-history-research-skill/references/research-strategies.md: sha256:5a9a3784da184d40742eec8a543c27fab46fd3967f7e8fc043f8d62ef089e289
-  content_hash: sha256:be0abf53c7f1726c134cb1e5d7c92e2be48acb889b82489bb92d76aa73774faf
+  content_hash: sha256:28880077a73259f395e5a35dd2342158eca6201cfe2ea9bd41657a1709dbf1fd
 - repo_url: fluxcd/agent-skills
-  name: agent-skills
+  name: e6c2ba9d1e1b62a9
   host: github.com
-  resolved_commit: 25da0ed5bfdd1d8f779ef79c2c7e336781978d87
-  version: 25da0ed
+  resolved_commit: 7fccacaea6411e27a6fa7764403a4005184ece33
+  version: 7fccaca
   package_type: marketplace_plugin
   deployed_files:
   - .agents/skills/gitops-cluster-debug
@@ -4534,13 +5041,41 @@ dependencies:
     .claude/skills/gitops-repo-audit/scripts/discover.sh: sha256:8e6cd89dced83d615a064c223af5603684dee54b82e3e613215283ed0ce70741
     .claude/skills/gitops-repo-audit/scripts/validate.sh: sha256:788cc2cbf8e8f6b0307077cf854ab23acbe74b0c22f4213800723084c1e39610
     .github/agents/fluxcd.agent.md: sha256:99a786c13ff65a5149b69bbeb7a550ab159557bf0ef7006b18e1c09c4db7200f
-  content_hash: sha256:473494393fa558d53bae3496d36cbc7aed441e9d39b312e8b3b7dfec811a00e8
+  content_hash: sha256:2ca9a4ccfb741ae5e201c783b5b4e8c0f74952631180e60ec28040306c461986
+  carried_licenses:
+  - path: .apm/skills/gitops-cluster-debug/LICENSE
+    source: LICENSE
+    hash: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  - path: .apm/skills/gitops-knowledge/LICENSE
+    source: LICENSE
+    hash: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  - path: .apm/skills/gitops-repo-audit/LICENSE
+    source: LICENSE
+    hash: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  - path: internal/skills/commit-assisted-by/LICENSE
+    source: LICENSE
+    hash: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  - path: internal/skills/flux-controller-minor-releases/LICENSE
+    source: LICENSE
+    hash: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  - path: internal/skills/flux-controller-patch-releases/LICENSE
+    source: LICENSE
+    hash: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  - path: skills/gitops-cluster-debug/LICENSE
+    source: LICENSE
+    hash: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  - path: skills/gitops-knowledge/LICENSE
+    source: LICENSE
+    hash: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+  - path: skills/gitops-repo-audit/LICENSE
+    source: LICENSE
+    hash: sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
 - repo_url: lukasniessen/kubernetes-skill
   name: d28029de8c57c2c9
   host: github.com
   resolved_commit: 34f93c1e409156958cc7c410ab1aa88ab512f10f
   version: 34f93c1
-  package_type: hybrid
+  package_type: marketplace_plugin
   deployed_files:
   - .agents/skills/kubernetes-skill
   - .agents/skills/kubernetes-skill/.claude-plugin/marketplace.json
@@ -4849,11 +5384,11 @@ dependencies:
     .claude/skills/kubernetes-skill/references/stateful-patterns.md: sha256:8fbd99884f8a1bdfac9f1a7e92d343daad92f2e012b6bf4eced178c930e05041
     .claude/skills/kubernetes-skill/references/storage-and-state.md: sha256:5aeabb7ec434f3723a984eec5e910021897bb19e99bef8ebf96f0fe9dad87ba3
     .claude/skills/kubernetes-skill/references/validation-and-policy.md: sha256:8df0d2b4c230bc7d487def3215a9b3d3bf66502c419d796834eb6a4d45a78861
-  content_hash: sha256:0ea4f0dd1d7d93850f29e3246c9b94bad518660c6f72b8d83fcd46d291cdc1f3
+  content_hash: sha256:7abce9f0a0eac80d2d91bff4e7de6064114674be30a49e21f331bbee3edc6de8
 - repo_url: tt-a1i/archify
   name: archify
   host: github.com
-  resolved_commit: a4065941f12be7967436261d9934784e381d423c
+  resolved_commit: 3dccf81688933b5a019b2487c806ccf2c54e840b
   version: unknown
   virtual_path: archify
   is_virtual: true
@@ -5686,7 +6221,7 @@ dependencies:
     .claude/skills/archify/scripts/render-examples.mjs: sha256:c2c99c4153cf21f0526cf3f041c1d81716017be182d404173f8961fa494e8c8c
     .claude/skills/archify/scripts/update-contract.mjs: sha256:b6eb5e18ebea770c0a0c2cf2ba45d122d85abe61e94b9a5426602a9f84910b31
     .claude/skills/archify/skill-release.json: sha256:1ea25551e0359e547267d40e83812ffd1a7bdf7398826b65f2a2fcf1a11ba596
-  content_hash: sha256:3f3befc6e50091699fbd68db748a161b9d5052416d236998fc4eda9f5c0d8392
+  content_hash: sha256:08626df327b15d2f0c8d5e688fe9836774b5a8e7269eeed3dc1acc0fffb0d135
 deployments:
 - kind: project-relative
   target: claude
