@@ -1,39 +1,30 @@
 # Native plugin manifest for the "ai" project (general-purpose, shared across machines).
 #
-# Unlike apm.yml, entries here are installed via each tool's NATIVE plugin/marketplace
-# mechanism (claude plugin ..., copilot plugin ...) instead of being flattened into
-# ~/.claude/skills, ~/.copilot/skills, etc. by APM. Only genuine plugin-shaped
-# dependencies (repo paths containing /plugins/<name> with nothing nested underneath)
-# belong here. Plain skills/instructions stay in apm.yml.
+# Plugins live in apm.yml. Only the ones APM (0.39.4) cannot deliver stay here,
+# installed with each tool's own `plugin install` command. Move an entry to
+# apm.yml once APM can handle it.
 #
 # Marketplaces referenced below live in marketplaces.yml (repo root), the single
 # shared registry - see that file to add/update a marketplace's repo or ref.
 #
 # See install-agent-plugins.ps1 for the installer that reads this file.
 name: ai
-description: General-purpose plugins shared across machines
+description: General-purpose plugins APM cannot deliver yet
 
 plugins:
   # - name: superpowers
   #   marketplace: superpowers-marketplace
   # - name: ecc
   #   marketplace: ecc
-  - name: andrej-karpathy-skills
-    marketplace: karpathy-skills
+  # APM treats this as an Agent Plugin, which it delivers to Copilot only.
+  # apm.yml covers Copilot; Claude Code needs the native install.
   - name: agent-skills
     marketplace: addy-agent-skills
-  # Azure skills are delivered by apm.yml instead; the native plugin adds
-  # telemetry hooks outside APM's executable approval gate.
-  - name: duende-skills
-    marketplace: duende-skills
+    targets: [claude]
+  # APM rejects the object-form `commands` in its plugin.json and fails the
+  # whole install.
   - name: fullstack-dev-skills
     marketplace: fullstack-dev-skills
-  # needs api key in profile
-  # sops?
-  - name: context7
-    marketplace: context7-marketplace
-  - name: understand-anything
-    marketplace: understand-anything
 
   # github/awesome-copilot/plugins/*
   # - name: awesome-copilot
@@ -51,25 +42,3 @@ plugins:
   # dotnet/modernize-dotnet/plugins/*
   # - name: modernize-dotnet
   #   marketplace: dotnet-modernize
-
-  # dotnet/skills/plugins/*
-  - name: dotnet
-    marketplace: dotnet-agent-skills
-  - name: dotnet-data
-    marketplace: dotnet-agent-skills
-  - name: dotnet-diag
-    marketplace: dotnet-agent-skills
-  - name: dotnet-msbuild
-    marketplace: dotnet-agent-skills
-  - name: dotnet-nuget
-    marketplace: dotnet-agent-skills
-  - name: dotnet-upgrade
-    marketplace: dotnet-agent-skills
-  - name: dotnet-ai
-    marketplace: dotnet-agent-skills
-  - name: dotnet-template-engine
-    marketplace: dotnet-agent-skills
-  - name: dotnet-test
-    marketplace: dotnet-agent-skills
-  - name: dotnet-aspnetcore
-    marketplace: dotnet-agent-skills
