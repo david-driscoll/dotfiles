@@ -290,7 +290,23 @@ just inside this checkout.
 `mise.toml` at the repo root is **repo-local** — mise only reads it when
 your current directory is inside this checkout. It holds what is
 genuinely repo-specific: the `update-agents` task (operates on this repo's
-own `ai/`/`agents/` apm projects) and the postinstall hooks.
+own `ai/`/`agents/` APM projects) and the postinstall hooks. It updates only
+those two projects; machine-global APM dependencies are intentionally separate.
+The task requests confirmation for each update and sets `APM_NO_SCRIPTS=1` so
+dependency lifecycle scripts are not executed.
+Both APM projects target Copilot, Claude, OpenCode, Gemini, and Antigravity.
+APM may skip targets that do not support user-scope installation.
+
+Global mise tasks work from any directory: `mise run apm:init`,
+`apm:install`, `apm:update`, and `apm:compile` operate on the current
+project; add `-global` to operate on the APM user home (`$APM_HOME` or
+`~/.apm`). Global initialization refuses to replace an existing manifest.
+Install and update can change or remove APM-managed outputs, including skills;
+preview with `mise run apm:install --dry-run` or
+`mise run apm:update --dry-run` before applying. Compile supports `--dry-run`.
+Native plugins may be parked by the APM executable gate, and not every target
+supports global deployment. The tasks use a C# file-based app and require the
+configured .NET SDK.
 
 ### Platform config layering
 

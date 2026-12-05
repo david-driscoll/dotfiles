@@ -116,3 +116,51 @@ Write-Output "[bootstrap] Applying persona '$($env:PERSONA)'..."
 & mise run persona:apply
 exit $LASTEXITCODE
 '''
+
+[tasks."apm:init"]
+description = "Initialize an APM project in the current directory"
+dir = "{{cwd}}"
+raw = true
+run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- init'
+
+[tasks."apm:init-global"]
+description = "Initialize the APM user home if it has no manifest"
+dir = "{{cwd}}"
+raw = true
+run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- init --global'
+
+[tasks."apm:install"]
+description = "Install the current APM project's dependencies"
+dir = "{{cwd}}"
+raw = true
+run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- install'
+
+[tasks."apm:install-global"]
+description = "Install dependencies from the APM user manifest"
+dir = "{{cwd}}"
+raw = true
+run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- install --global'
+
+[tasks."apm:update"]
+description = "Update the current APM project's dependencies"
+dir = "{{cwd}}"
+raw = true
+run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- update'
+
+[tasks."apm:update-global"]
+description = "Update dependencies from the APM user manifest"
+dir = "{{cwd}}"
+raw = true
+run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- update --global'
+
+[tasks."apm:compile"]
+description = "Compile context for the current APM project"
+dir = "{{cwd}}"
+raw = true
+run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- compile'
+
+[tasks."apm:compile-global"]
+description = "Compile context from the APM user manifest"
+dir = "{{cwd}}"
+raw = true
+run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- compile --global'

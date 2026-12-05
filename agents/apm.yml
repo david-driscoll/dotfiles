@@ -5,6 +5,11 @@ author: David Driscoll
 targets:
   - copilot
   - claude
+  - opencode
+  - gemini
+  - antigravity
+# Keep text primitives available while executable dependencies remain parked.
+executables: {}
 dependencies:
   # cskiro/claudex/plugins/otel-monitoring-setup moved to agents.yml - installed
   # natively via setup/install-agent-plugins.ps1 instead of being flattened by APM.
