@@ -64,4 +64,7 @@ age.txt
 .agents/skills/hk-debug
 .agents/skills/hk-configure
 .agents/skills/fnox
+.agents/skills/helmfile
+.agents/skills/usage
+ai/.apm-native-stage-duende/
 setup/inventory/__pycache__
