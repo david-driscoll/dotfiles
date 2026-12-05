@@ -386,6 +386,7 @@ provenance = "cosign"
 version = "5.0.4"
 backend = "pipx:b2"
 specifiers = ["5.0.4"]
+uv = { path = "locks/mise.macos/pipx-b2/5.0.4", digest = "sha256:5f63db4f40833abb274dc35f77ad88b9749c33e45216eeb24d6103209f3f182a" }
 
 [[tools."pipx:jupyterlab"]]
 version = "4.6.6"
