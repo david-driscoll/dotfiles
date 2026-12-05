@@ -22,8 +22,8 @@ plugins:
     marketplace: karpathy-skills
   - name: agent-skills
     marketplace: addy-agent-skills
-  - name: azure
-    marketplace: azure-skills
+  # Azure skills are delivered by apm.yml instead; the native plugin adds
+  # telemetry hooks outside APM's executable approval gate.
   - name: duende-skills
     marketplace: duende-skills
   - name: fullstack-dev-skills

@@ -5,6 +5,11 @@ author: David Driscoll
 targets:
   - copilot
   - claude
+  - opencode
+  - gemini
+  - antigravity
+# Keep text primitives available while executable dependencies remain parked.
+executables: {}
 dependencies:
   apm:
     - github/awesome-copilot/skills/acquire-codebase-knowledge
@@ -19,7 +24,9 @@ dependencies:
     - DuendeSoftware/duende-skills
     - microsoft/azure-skills
     - microsoft/postgres-skills
-    - microsoft/skills
+    # Pinned before upstream commit c5b4c009 introduced a broken Foundry skill
+    # symlink (.github/plugins/microsoft-foundry/skills/foundry-governance).
+    - microsoft/skills#c3fbed17a1bedd6b5ed30ddf655766a674214872
     - microsoft/upgrade-agent-plugins/plugins/upgrade-agent
     - addyosmani/agent-skills
     - mattpocock/skills

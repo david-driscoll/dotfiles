@@ -73,10 +73,10 @@ if ([version]"$($Matches[1]).$($Matches[2])" -lt [version]"2.54") {
 
 [tasks.update-agents]
 description = "Update agents to the latest version"
+env = { APM_NO_SCRIPTS = "1" }
 run = [
-    "cd {{config_root}}/ai && apm install --trust-transitive-mcp --force",
-    "cd {{config_root}}/agents && apm install --trust-transitive-mcp --force",
-    "apm install --global --trust-transitive-mcp --force",
+    "cd {{config_root}}/ai && apm update",
+    "cd {{config_root}}/agents && apm update",
 ]
 
 [tools]
