@@ -1,12 +1,16 @@
-lockfile_version: '1'
+lockfile_version: '4'
 apm_version: 0.33.0
+manifest_targets:
+- claude
+- copilot
+- opencode
 dependencies:
 - repo_url: addyosmani/agent-skills
   name: agent-skills
   host: github.com
-  resolved_commit: aeac41d4d005999432bb7312f7ff06383a91d59d
-  version: 0.6.13
-  package_type: skill_bundle
+  resolved_commit: e997ac5b9a74eab332d5e9793bb38a38c8cfdd74
+  version: 0.6.18
+  package_type: agent_plugin
   deployed_files:
   - .agents/skills/api-and-interface-design
   - .agents/skills/api-and-interface-design/SKILL.md
@@ -203,14 +207,196 @@ dependencies:
     .github/agents/security-auditor.agent.md: sha256:66a3f68f1c691b600ddb44e88afb138e239d0572df37be84e1f9a427c887dd0a
     .github/agents/test-engineer.agent.md: sha256:a7a0b33ec3294da8fb4ee02ed28c665056bafa48982930fe551dcfadda9117af
     .github/agents/web-performance-auditor.agent.md: sha256:0928b1cf8103262a364bce0c1fc689a918852e2275441f1b2e687adfa1e607e9
-  content_hash: sha256:b58e9ca382fc534d9fb6932a660ed2d540ac6f567f6b7b819ee4def09bfea2ff
+  content_hash: sha256:4672ca77d3f1459df7d113183e162e4abb9ad745f80204be716a537fb88463ef
+  declared_license: MIT
+  carried_licenses:
+  - path: .opencode/skills/accessibility-engineering/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/api-and-interface-design/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/browser-testing-with-devtools/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/ci-cd-and-automation/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/code-review-and-quality/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/code-simplification/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/constraint-driven-development/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/context-engineering/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/debugging-and-error-recovery/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/deprecation-and-migration/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/documentation-and-adrs/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/doubt-driven-development/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/frontend-ui-engineering/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/git-workflow-and-versioning/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/idea-refine/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/incremental-implementation/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/interview-me/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/observability-and-instrumentation/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/performance-optimization/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/planning-and-task-breakdown/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/security-and-hardening/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/shipping-and-launch/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/source-driven-development/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/spec-driven-development/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/test-driven-development/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: .opencode/skills/using-agent-skills/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/accessibility-engineering/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/api-and-interface-design/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/browser-testing-with-devtools/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/ci-cd-and-automation/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/code-review-and-quality/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/code-simplification/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/constraint-driven-development/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/context-engineering/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/debugging-and-error-recovery/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/deprecation-and-migration/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/documentation-and-adrs/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/doubt-driven-development/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/frontend-ui-engineering/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/git-workflow-and-versioning/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/idea-refine/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/incremental-implementation/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/interview-me/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/observability-and-instrumentation/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/performance-optimization/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/planning-and-task-breakdown/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/security-and-hardening/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/shipping-and-launch/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/source-driven-development/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/spec-driven-development/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/test-driven-development/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+  - path: skills/using-agent-skills/LICENSE
+    source: LICENSE
+    hash: sha256:6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7
+- repo_url: azurecosmosdb/cosmosdb-agent-kit
+  materialization_repo_url: AzureCosmosDB/cosmosdb-agent-kit
+  name: cosmosdb
+  host: github.com
+  resolved_commit: 6719e624bebe5a384ee577fa5d1020381259f0fa
+  version: 1.4.0
+  package_type: marketplace_plugin
+  content_hash: sha256:43310ddf4a0ab3f60d3c2e4ef4e36351900d0c582a9b7c8051b71a0d7e9f2ea2
+  declared_license: MIT
+  carried_licenses:
+  - path: .apm/skills/cosmosdb-best-practices/LICENSE
+    source: LICENSE
+    hash: sha256:59be3807818335eeec97829762294bd25780c6514454a25b19ff58ed4eafe380
+  - path: skills/cosmosdb-best-practices/LICENSE
+    source: LICENSE
+    hash: sha256:59be3807818335eeec97829762294bd25780c6514454a25b19ff58ed4eafe380
+- repo_url: blader/humanizer
+  name: humanizer
+  host: github.com
+  resolved_commit: a32f24407364c74c812b43c15926d638bee1e072
+  version: 4.0.0
+  package_type: marketplace_plugin
+  content_hash: sha256:3198f66817385b4bd60e07d3d14e472427d5087245b69a7d94440eaac17805ae
+  declared_license: MIT
 - repo_url: duendesoftware/duende-skills
   materialization_repo_url: DuendeSoftware/duende-skills
   name: duende-skills
   host: github.com
-  resolved_commit: fb32edc51982bf1c600e21ba91df32c903098a9c
-  version: 0.3.0
-  package_type: skill_bundle
+  resolved_commit: aa760867c3e3de167b41dff7e26b4002caf051b1
+  version: 0.4.0
+  package_type: marketplace_plugin
   deployed_files:
   - .agents/skills/aspnetcore-authentication
   - .agents/skills/aspnetcore-authentication/SKILL.md
@@ -421,13 +607,170 @@ dependencies:
     .claude/skills/token-management/docs/dpop.md: sha256:df81e67ad550c7312c6a39ab600d28dd1cdb3e3e724266e79fc87a068fc1536b
     .github/agents/identity-server-specialist.agent.md: sha256:2124bc24323c475cffdbf971ec544959769117d614c317ad17a8cae68f274b7c
     .github/agents/oauth-oidc-specialist.agent.md: sha256:0647072fb2751096e9831d21d12504652c086f3f755908f3ccc083f68f729855
-  content_hash: sha256:3f9dbc23d60d2a747a38b5f5e13831c50c592a26e5a5e868dc14a338f7884470
+  content_hash: sha256:3e34885b3850802ef12d421d132458232431725c367716cef727e5431efd194b
   discovered_via: duende-skills
   marketplace_plugin_name: duende-skills
+  carried_licenses:
+  - path: .apm/skills/aspnetcore-authentication/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/aspnetcore-authorization/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/claims-authorization/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/duende-bff/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identity-security-hardening/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identity-testing-patterns/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-api-protection/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-aspire/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-configuration/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-dcr/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-deployment/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-duende-storage/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-hosting-setup/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-key-management/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-saml/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-sessions-providers/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-spaces/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-stores/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-token-lifecycle/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-token-security/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-ui-flows/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-upgrade-v7-to-v8/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver-usermanagement/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/identityserver4-migration/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/oauth-oidc-protocols/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: .apm/skills/token-management/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/aspnetcore-authentication/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/aspnetcore-authorization/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/claims-authorization/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/duende-bff/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identity-security-hardening/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identity-testing-patterns/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-api-protection/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-aspire/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-configuration/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-dcr/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-deployment/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-duende-storage/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-hosting-setup/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-key-management/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-saml/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-sessions-providers/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-spaces/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-stores/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-token-lifecycle/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-token-security/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-ui-flows/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-upgrade-v7-to-v8/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver-usermanagement/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/identityserver4-migration/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/oauth-oidc-protocols/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
+  - path: skills/token-management/LICENSE
+    source: LICENSE
+    hash: sha256:f1c05bf040e4b1c63c4f9ece1b4c35c5abc97a7c3a919c77164b71ebde4efbdd
 - repo_url: github/awesome-copilot
   name: awesome-copilot-agents
   host: github.com
-  resolved_commit: f25421d3f1b8b3bb217f78a7c0567cf7ec117cd8
+  resolved_commit: 248b8a4c2574212218cf6b219c9d8c6eca1eefca
   version: 1.0.0
   virtual_path: instructions/agents.instructions.md
   is_virtual: true
@@ -438,11 +781,11 @@ dependencies:
   deployed_file_hashes:
     .claude/rules/agents.md: sha256:ad2a9b3af38acf22c25865028916ca62ba0d8f8889433fd9b4c51ae4b7b97ffd
     .github/instructions/agents.instructions.md: sha256:05ca77656669d76091460783bf8e82bcd0ec91e9d27f6d2dab570a66e170380d
-  content_hash: sha256:d07c345b3767232098773e612b9e40a4771c4f9c572c24083fa3259e2ba303a6
+  content_hash: sha256:d253234f3f8779cbbd8eb125e44f04d5be259e977a766378be56bc3f6b5facb5
 - repo_url: github/awesome-copilot
   name: awesome-copilot-context-engineering
   host: github.com
-  resolved_commit: f25421d3f1b8b3bb217f78a7c0567cf7ec117cd8
+  resolved_commit: 248b8a4c2574212218cf6b219c9d8c6eca1eefca
   version: 1.0.0
   virtual_path: instructions/context-engineering.instructions.md
   is_virtual: true
@@ -453,11 +796,11 @@ dependencies:
   deployed_file_hashes:
     .claude/rules/context-engineering.md: sha256:20db2e9dc06873577473f0a45c6f5c5490d5749dfc1ab02269eba089f9c3d3ea
     .github/instructions/context-engineering.instructions.md: sha256:303780cee09b1707be6b2aa99ad2215514f2f76cbd2da59378194483dc6bf499
-  content_hash: sha256:4586c2567260b5c8a6357755330dd95f81814bebbcb00dab5c002d2d330f5d0e
+  content_hash: sha256:8ab93e48563332c0cb1abaa339ae9337f4739c9e801ce8c64c25a1d873640478
 - repo_url: github/awesome-copilot
   name: awesome-copilot-instructions
   host: github.com
-  resolved_commit: f25421d3f1b8b3bb217f78a7c0567cf7ec117cd8
+  resolved_commit: 248b8a4c2574212218cf6b219c9d8c6eca1eefca
   version: 1.0.0
   virtual_path: instructions/instructions.instructions.md
   is_virtual: true
@@ -468,11 +811,11 @@ dependencies:
   deployed_file_hashes:
     .claude/rules/instructions.md: sha256:12143206b81f13aef4efb2e26f6a65483211c63407fcafc289775866ee6879cc
     .github/instructions/instructions.instructions.md: sha256:a38e647c44a1b3702cea44569ddb4cb3f3b53a78d08f7f457d14c12e9e65eaba
-  content_hash: sha256:c190999f713a13bc01b918acf454e7546a9dc9fe254e0f9d6705df3ff698c917
+  content_hash: sha256:d9020787a56cce564c1f4b4ef7ccc01f0a19334aa28990a03f0e43457f9abd89
 - repo_url: github/awesome-copilot
   name: awesome-copilot-memory-bank
   host: github.com
-  resolved_commit: f25421d3f1b8b3bb217f78a7c0567cf7ec117cd8
+  resolved_commit: 248b8a4c2574212218cf6b219c9d8c6eca1eefca
   version: 1.0.0
   virtual_path: instructions/memory-bank.instructions.md
   is_virtual: true
@@ -483,11 +826,11 @@ dependencies:
   deployed_file_hashes:
     .claude/rules/memory-bank.md: sha256:ea679a8a861c616d931cc6db55e214b25154cd942edb3f4f2ef0ef30e79d8d47
     .github/instructions/memory-bank.instructions.md: sha256:195355c04136ce42f1bb683c4b22e986b0ed332ce4fd3aa4bb6a77c69cd4a531
-  content_hash: sha256:dcb4f125f134383bdd798df01156562d4e9583a46c83ff535f5c0c3b6d7106f1
+  content_hash: sha256:9e03b7bf9191431be597eba09c20203b7303b3cd370d34846aada8c17c709589
 - repo_url: github/awesome-copilot
   name: awesome-copilot-powershell
   host: github.com
-  resolved_commit: f25421d3f1b8b3bb217f78a7c0567cf7ec117cd8
+  resolved_commit: 248b8a4c2574212218cf6b219c9d8c6eca1eefca
   version: 1.0.0
   virtual_path: instructions/powershell.instructions.md
   is_virtual: true
@@ -498,11 +841,11 @@ dependencies:
   deployed_file_hashes:
     .claude/rules/powershell.md: sha256:e7c0ca03ed91919b46498371102e9823012f514d86f8ca2569cb6ccb2bdb11dd
     .github/instructions/powershell.instructions.md: sha256:a8916a8aa82260b68dcc73bd659226795f6018ee2746da86ed4d27a4d5dfc1ef
-  content_hash: sha256:cd8445fba8fa4bc31c8c8da719fcd2d5f74d0768f5416fc3dd0adfcd10c2ba64
+  content_hash: sha256:23161b501b4e5e4385be22e8be70c574c46721e2dd0ae31af8fbb7211c382368
 - repo_url: github/awesome-copilot
   name: awesome-copilot-prompt
   host: github.com
-  resolved_commit: f25421d3f1b8b3bb217f78a7c0567cf7ec117cd8
+  resolved_commit: 248b8a4c2574212218cf6b219c9d8c6eca1eefca
   version: 1.0.0
   virtual_path: instructions/prompt.instructions.md
   is_virtual: true
@@ -513,31 +856,39 @@ dependencies:
   deployed_file_hashes:
     .claude/rules/prompt.md: sha256:3b692cc001be6fc0d88e3d8d0e7424dcf7ad36757cc742f3c881b4db3e104be7
     .github/instructions/prompt.instructions.md: sha256:01cc2cbf50c7a000295eab5083048d0c0158c7c8e651ab0845ee8870bc6183dd
-  content_hash: sha256:9aa049787bdcdcb6e7cc5f02daeb7c9662c6bdcec515dc9e5ff708b8c4cceaf6
+  content_hash: sha256:c751ad3d3a681468bad3f418d238573e8a73d36ece8334ee112578738ab5df39
 - repo_url: github/awesome-copilot
   name: acquire-codebase-knowledge
   host: github.com
-  resolved_commit: f25421d3f1b8b3bb217f78a7c0567cf7ec117cd8
+  resolved_commit: 248b8a4c2574212218cf6b219c9d8c6eca1eefca
   version: unknown
   virtual_path: skills/acquire-codebase-knowledge
   is_virtual: true
   package_type: claude_skill
-  content_hash: sha256:af2efcbc519f87124c63ecf0fc3cc61f41138a928b5ad24a90ed0fb65c468fa4
+  content_hash: sha256:d8e2b52d53a3ea371b270b93babc5b927e21ec8c7f6da45fa781341262a25806
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
 - repo_url: github/awesome-copilot
   name: lsp-setup
   host: github.com
-  resolved_commit: f25421d3f1b8b3bb217f78a7c0567cf7ec117cd8
+  resolved_commit: 248b8a4c2574212218cf6b219c9d8c6eca1eefca
   version: unknown
   virtual_path: skills/lsp-setup
   is_virtual: true
   package_type: claude_skill
-  content_hash: sha256:081a8a321adb82aa4185cbde288fbfb7c89653ca104c700adc664cbea9d6f3a2
+  content_hash: sha256:e12957e8c081339c91519206484b25d4d463d163956fa507213f8027cfca933b
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:e32449d23085399adc1222f7a17408b730550258e51627c153cb108ca9955823
 - repo_url: mattpocock/skills
   name: mattpocock-skills
   host: github.com
-  resolved_commit: 49dd158d1076134a641b33efb035946536778336
-  version: 1.3.1
-  package_type: apm_package
+  resolved_commit: fe3b143d813e0d9f0b22531e4e4c5f239745d643
+  version: 1.3.2
+  package_type: marketplace_plugin
   deployed_files:
   - .agents/skills/ask-matt
   - .agents/skills/ask-matt/PHASE-BOUNDARIES.md
@@ -910,14 +1261,216 @@ dependencies:
     .claude/skills/writing-for-agents/SKILL-MECHANICS.md: sha256:c768e6307c7c10728c401c213f2c4ba71c542127eeb7ad2956aabd15a0fa0059
     .claude/skills/writing-for-agents/SKILL.md: sha256:551adca942227b44192edba88acd4e8db911f0121ce58ad16944ccf6a896a74a
     .claude/skills/writing-for-agents/agents/openai.yaml: sha256:eacb24b2a618cfb81dacb0416f4fdd75ddf3a8060f8ddb99aae1b1e301907e4b
-  content_hash: sha256:99c086df975d757010e72f8be11249a78d518d45e175a9ee3740898dcb95c69b
+  content_hash: sha256:f514b3018891158d3ad57fb277c4d42d222259050046a99fa52853044181ed56
   declared_license: MIT
+  carried_licenses:
+  - path: .apm/skills/ask-matt/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/code-review/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/codebase-design/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/diagnosing-bugs/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/domain-modeling/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/grill-me/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/grill-with-docs/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/grilling/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/handoff/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/implement-spec/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/implement/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/improve-codebase-architecture/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/pr/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/prototype/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/research/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/retro/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/setup-matt-pocock-skills/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/tdd/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/teach/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/to-questionnaire/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/to-spec/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/to-tickets/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/triage/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/wait-what/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/wayfinder/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/wizard/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: .apm/skills/writing-for-agents/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/ask-matt/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/code-review/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/codebase-design/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/diagnosing-bugs/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/domain-modeling/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/grill-with-docs/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/implement-spec/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/implement/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/improve-codebase-architecture/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/pr/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/prototype/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/research/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/retro/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/setup-matt-pocock-skills/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/tdd/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/to-spec/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/to-tickets/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/triage/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/wayfinder/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/engineering/wizard/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/in-progress/chief-of-staff/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/in-progress/claude-handoff/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/in-progress/loop-me/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/in-progress/perfect-docs/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/in-progress/setup-ts-deep-modules/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/in-progress/software-factory/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/in-progress/writing-beats/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/in-progress/writing-fragments/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/in-progress/writing-shape/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/misc/git-guardrails-claude-code/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/misc/migrate-to-shoehorn/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/misc/scaffold-exercises/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/misc/setup-pre-commit/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/productivity/grill-me/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/productivity/grilling/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/productivity/handoff/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/productivity/teach/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/productivity/to-questionnaire/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/productivity/wait-what/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
+  - path: skills/productivity/writing-for-agents/LICENSE
+    source: LICENSE
+    hash: sha256:0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5
 - repo_url: microsoft/aspire-skills
   name: aspire
   host: github.com
-  resolved_commit: f7d5b3e66aaf7d74a39a5eb17c0c585d1782c7b1
-  version: 0.0.3
-  package_type: skill_bundle
+  resolved_commit: e529b608336cd41c1b1262aa76d00d9e4ef1bff8
+  version: 0.0.6
+  package_type: marketplace_plugin
   deployed_files:
   - .agents/skills/aspire
   - .agents/skills/aspire-deployment
@@ -1138,14 +1691,114 @@ dependencies:
     .claude/skills/aspireify/references/service-defaults.md: sha256:2c9e616a02305e06c9e5704615890032c3249bc0ee20772ecba762bf6890c3eb
     .claude/skills/aspireify/references/typescript-authoring.md: sha256:7617462866c30be5d8bcfc9ecc12fc96a3faf95fbf8d9c7867c55f11849c390b
     .claude/skills/aspireify/references/validation.md: sha256:688e71fd1ac17ae4b4f6e58a22e3002e5cfa8079e63fdc1e84d16293666ff9ad
-  content_hash: sha256:e85a9bb02db6d9526f0b015fec12b30cfb3b7795e12199665c4d46448bdc0693
+  content_hash: sha256:da42765e3dbdb1b4f0b3e57bb4d43c351e03cad424668aabdb3de0c4f157244e
   declared_license: MIT
+  carried_licenses:
+  - path: .apm/skills/aspire-deployment/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .apm/skills/aspire-init/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .apm/skills/aspire-monitoring/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .apm/skills/aspire-orchestration/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .apm/skills/aspire-project-v2-migration/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .apm/skills/aspire-terminals/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .apm/skills/aspire/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .apm/skills/aspireify/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .github/plugins/aspire-skills/skills/aspire-deployment/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .github/plugins/aspire-skills/skills/aspire-init/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .github/plugins/aspire-skills/skills/aspire-monitoring/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .github/plugins/aspire-skills/skills/aspire-orchestration/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .github/plugins/aspire-skills/skills/aspire-project-v2-migration/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .github/plugins/aspire-skills/skills/aspire-terminals/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .github/plugins/aspire-skills/skills/aspire/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .github/plugins/aspire-skills/skills/aspireify/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: .github/skills/pr-review/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: opencode/v1/aspire-deployment/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: opencode/v1/aspire-init/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: opencode/v1/aspire-monitoring/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: opencode/v1/aspire-orchestration/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: opencode/v1/aspire-project-v2-migration/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: opencode/v1/aspire-terminals/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: opencode/v1/aspire/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: opencode/v1/aspireify/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: skills/aspire-deployment/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: skills/aspire-init/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: skills/aspire-monitoring/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: skills/aspire-orchestration/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: skills/aspire-project-v2-migration/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: skills/aspire-terminals/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: skills/aspire/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
+  - path: skills/aspireify/LICENSE
+    source: LICENSE
+    hash: sha256:7df20dcdf9197e9945c14858d41c60f11b52b93e5b69e2b63416b874d598d322
 - repo_url: microsoft/azure-skills
   name: azure
   host: github.com
-  resolved_commit: 5aa6e04819634ca4945ef57d6aa059eb4f5944e7
-  version: 1.2.88
-  package_type: skill_bundle
+  resolved_commit: 38835a02bce7ef1461a27a93e06e7f534dea3aca
+  version: 1.2.139
+  package_type: agent_plugin
   deployed_files:
   - .agents/skills/airunway-aks-setup
   - .agents/skills/airunway-aks-setup/SKILL.md
@@ -4872,30 +5525,1033 @@ dependencies:
     .claude/skills/python-appservice-deploy/scripts/generate-app-name.sh: sha256:06dd60528ab2870eaf38194d508c56efff2e77fd3c1979adcbc765134f0db183
     .claude/skills/python-appservice-deploy/scripts/retry-az-create.ps1: sha256:432adb3d4d52a13360f8ac554cf9cb603848fee8ac0b9873a571e1d53f833d7b
     .claude/skills/python-appservice-deploy/scripts/retry-az-create.sh: sha256:bf1b6f1bc07a96f3e2b8f1d95c7a1c870353289a4006fbf2cd4f0efd87f4f7af
-  content_hash: sha256:560994f0afe20fe64659c7d83e62827880b123135795cb75b6b7197817664906
+  content_hash: sha256:c13ef029184837521adcf1e1d720a7e8686e2e0ef34270d1bba1e00e2026e745
   declared_license: MIT
+  carried_licenses:
+  - path: .github/plugins/aks-skills/skills/aks-cost-optimization/LICENSE
+    source: .github/plugins/aks-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/aks-skills/skills/aks-gpu-inference/LICENSE
+    source: .github/plugins/aks-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/aks-skills/skills/aks-known-issues/LICENSE
+    source: .github/plugins/aks-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/aks-skills/skills/aks-network-capture/LICENSE
+    source: .github/plugins/aks-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/aks-skills/skills/aks-troubleshooting/LICENSE
+    source: .github/plugins/aks-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/aks-skills/skills/azure-search-nav/LICENSE
+    source: .github/plugins/aks-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-advisor/skills/azure-advisor-actionability/LICENSE
+    source: .github/plugins/azure-advisor/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-advisor/skills/azure-advisor-cost-optimization/LICENSE
+    source: .github/plugins/azure-advisor/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-advisor/skills/azure-advisor/LICENSE
+    source: .github/plugins/azure-advisor/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-cost/skills/cost-analysis/LICENSE
+    source: .github/plugins/azure-cost/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-cost/skills/cost-estimation/LICENSE
+    source: .github/plugins/azure-cost/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-cost/skills/cost-governance/LICENSE
+    source: .github/plugins/azure-cost/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-cost/skills/cost-optimization/LICENSE
+    source: .github/plugins/azure-cost/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-kusto-graph-skills/skills/azure-kusto-graph/LICENSE
+    source: .github/plugins/azure-kusto-graph-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-kusto-graph-skills/skills/azure-kusto-irql-graph/LICENSE
+    source: .github/plugins/azure-kusto-graph-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-kusto-graph-skills/skills/azure-kusto-irql/LICENSE
+    source: .github/plugins/azure-kusto-graph-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-local-skills/skills/azure-local-multi-rack/LICENSE
+    source: .github/plugins/azure-local-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-local-skills/skills/azure-local/LICENSE
+    source: .github/plugins/azure-local-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-observability/skills/assess-observability-health/LICENSE
+    source: .github/plugins/azure-observability/LICENSE
+    hash: sha256:fd91dcba65f56b9be50b22672a9a2981ba3ccbc8c58216f3a26252d5d2ec208e
+  - path: .github/plugins/azure-observability/skills/connect-observability/LICENSE
+    source: .github/plugins/azure-observability/LICENSE
+    hash: sha256:fd91dcba65f56b9be50b22672a9a2981ba3ccbc8c58216f3a26252d5d2ec208e
+  - path: .github/plugins/azure-observability/skills/troubleshoot-observability/LICENSE
+    source: .github/plugins/azure-observability/LICENSE
+    hash: sha256:fd91dcba65f56b9be50b22672a9a2981ba3ccbc8c58216f3a26252d5d2ec208e
+  - path: .github/plugins/azure-observability/skills/verify-observability-fix/LICENSE
+    source: .github/plugins/azure-observability/LICENSE
+    hash: sha256:fd91dcba65f56b9be50b22672a9a2981ba3ccbc8c58216f3a26252d5d2ec208e
+  - path: .github/plugins/azure-skills/skills/airunway-aks-setup/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-ai/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-aigateway/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-app-onboard-prereq/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-app-onboard/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-cloud-migrate/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-compliance/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-compute/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-deploy/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-diagnostics/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-enterprise-infra-planner/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-kubernetes/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-kubernetes/azure-kubernetes-app-deploy/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-kubernetes/azure-kubernetes-automatic-readiness/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-kusto/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-messaging/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-prepare/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-quotas/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-reliability/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-resource-lookup/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-resource-visualizer/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-storage/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-upgrade/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-validate/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/discover-azure-skills/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/entra-agent-id/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/entra-app-registration/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/finetuning/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/models/deploy-model/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/models/deploy-model/capacity/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/models/deploy-model/customize/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/models/deploy-model/preset/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/python-appservice-deploy/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/foundry-iq-skills/skills/foundry-iq/LICENSE
+    source: .github/plugins/foundry-iq-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/airunway-aks-setup/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-ai/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-aigateway/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-app-onboard-prereq/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-app-onboard/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-cloud-migrate/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-compliance/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-compute/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-deploy/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-diagnostics/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-enterprise-infra-planner/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-kubernetes/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-kubernetes/azure-kubernetes-app-deploy/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-kubernetes/azure-kubernetes-automatic-readiness/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-kusto/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-messaging/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-prepare/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-quotas/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-reliability/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-resource-lookup/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-resource-visualizer/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-storage/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-upgrade/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/azure-validate/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/discover-azure-skills/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/entra-agent-id/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/entra-app-registration/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/microsoft-foundry/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/microsoft-foundry/finetuning/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/microsoft-foundry/models/deploy-model/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/microsoft-foundry/models/deploy-model/capacity/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/microsoft-foundry/models/deploy-model/customize/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/microsoft-foundry/models/deploy-model/preset/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: skills/python-appservice-deploy/LICENSE
+    source: LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
 - repo_url: microsoft/postgres-skills
   name: a1ef80769de6ed7b
   host: github.com
-  resolved_commit: 9ba96abc800a574a0872f3d6b912ea8be1a6735e
-  version: 9ba96ab
-  package_type: apm_package
-  content_hash: sha256:3138149f9fe7ea88c2b7c40d121fafc5f4f0101bc95c505ac055d9d00119a0a6
+  resolved_commit: b7908c0b53b2a292fb8286d4d4bdba7ea4690291
+  version: b7908c0
+  package_type: marketplace_plugin
+  content_hash: sha256:c7df28ec1150b9702a8c95db6209aeac5ab4a005389258f81ab8c7262d157ab4
+  carried_licenses:
+  - path: .github/skills/update-plugin-release/LICENSE
+    source: LICENSE
+    hash: sha256:bd0ceac9fa63897c17062f8b40d0e89a0952fbba8b15d840f87411b17641c66f
+  - path: plugin/skills/migrate-oracle-app/LICENSE
+    source: LICENSE
+    hash: sha256:bd0ceac9fa63897c17062f8b40d0e89a0952fbba8b15d840f87411b17641c66f
+  - path: plugin/skills/pg-graph/LICENSE
+    source: LICENSE
+    hash: sha256:bd0ceac9fa63897c17062f8b40d0e89a0952fbba8b15d840f87411b17641c66f
+  - path: plugin/skills/postgresql-best-practices/LICENSE
+    source: LICENSE
+    hash: sha256:bd0ceac9fa63897c17062f8b40d0e89a0952fbba8b15d840f87411b17641c66f
 - repo_url: microsoft/skills
   name: 8bf047bdcfcba3ba
   host: github.com
-  resolved_commit: fc164ba1d7a0c10377dbcc1c9ac07253b9329fdb
-  version: fc164ba
-  package_type: apm_package
-  content_hash: sha256:eb346b2d3d0165a10e7544cf7f7c6434bab3c902a4fe0042de5553bfa1829540
+  resolved_commit: c3fbed17a1bedd6b5ed30ddf655766a674214872
+  resolved_ref: c3fbed17a1bedd6b5ed30ddf655766a674214872
+  version: c3fbed1
+  package_type: marketplace_plugin
+  content_hash: sha256:8cd4281fa571b72125200bbe08afaebf081678923272b5316d277eb745be474b
+  carried_licenses:
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-ai-agents-persistent-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-ai-document-intelligence-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-ai-openai-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-ai-projects-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-ai-voicelive-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-eventgrid-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-eventhub-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-identity-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-maps-search-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-mgmt-apicenter-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-mgmt-apimanagement-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-mgmt-applicationinsights-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-mgmt-arizeaiobservabilityeval-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-mgmt-botservice-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-mgmt-fabric-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-mgmt-mongodbatlas-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-mgmt-weightsandbiases-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-cosmosdb-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-durabletask-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-mysql-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-playwright-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-postgresql-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-redis-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-resource-manager-sql-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-search-documents-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-security-keyvault-keys-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/azure-servicebus-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/m365-agents-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-dotnet/skills/microsoft-azure-webjobs-extensions-authentication-events-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-ai-agents-persistent-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-ai-anomalydetector-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-ai-contentsafety-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-ai-formrecognizer-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-ai-projects-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-ai-vision-imageanalysis-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-ai-voicelive-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-appconfiguration-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-communication-callautomation-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-communication-callingserver-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-communication-chat-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-communication-common-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-communication-sms-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-compute-batch-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-cosmos-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-data-tables-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-eventgrid-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-eventhub-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-identity-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-messaging-webpubsub-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-monitor-ingestion-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-monitor-opentelemetry-exporter-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-monitor-query-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-security-keyvault-keys-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-security-keyvault-secrets-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-java/skills/azure-storage-blob-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/agent-framework-azure-ai-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/agents-v2-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-contentsafety-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-contentunderstanding-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-language-conversations-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-ml-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-projects-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-textanalytics-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-transcription-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-translation-document-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-translation-text-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-vision-imageanalysis-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-ai-voicelive-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-appconfiguration-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-containerregistry-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-cosmos-db-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-cosmos-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-data-tables-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-eventgrid-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-eventhub-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-identity-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-keyvault-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-messaging-webpubsubservice-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-mgmt-apicenter-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-mgmt-apimanagement-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-mgmt-botservice-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-mgmt-fabric-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-monitor-ingestion-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-monitor-opentelemetry-exporter-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-monitor-opentelemetry-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-monitor-query-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-search-documents-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-servicebus-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-speech-to-text-rest-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-storage-blob-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-storage-file-datalake-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-storage-file-share-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/azure-storage-queue-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/fastapi-router-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/hosted-agents-v2-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/m365-agents-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-python/skills/pydantic-models-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-rust/skills/azure-cosmos-rust/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-rust/skills/azure-eventhub-rust/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-rust/skills/azure-identity-rust/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-rust/skills/azure-keyvault-certificates-rust/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-rust/skills/azure-keyvault-keys-rust/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-rust/skills/azure-keyvault-secrets-rust/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-rust/skills/azure-storage-blob-rust/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/applicationinsights-web-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-ai-contentsafety-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-ai-document-intelligence-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-ai-projects-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-ai-translation-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-ai-voicelive-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-appconfiguration-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-cosmos-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-eventhub-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-identity-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-keyvault-keys-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-keyvault-secrets-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-microsoft-playwright-testing-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-monitor-opentelemetry-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-postgres-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-search-documents-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-servicebus-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-storage-blob-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-storage-file-share-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-storage-queue-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/azure-web-pubsub-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/frontend-ui-dark-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/m365-agents-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/react-flow-node-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-sdk-typescript/skills/zustand-store-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/azure-skills/skills/airunway-aks-setup/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-ai/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-aigateway/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-cloud-migrate/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-compliance/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-compute/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-cost/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-deploy/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-diagnostics/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-enterprise-infra-planner/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-hosted-copilot-sdk/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-kubernetes/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-kubernetes/azure-kubernetes-automatic-readiness/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-kusto/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-messaging/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-prepare/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-quotas/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-rbac/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-resource-lookup/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-resource-visualizer/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-storage/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-upgrade/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/azure-validate/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/entra-agent-id/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/entra-app-registration/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/models/deploy-model/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/models/deploy-model/capacity/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/models/deploy-model/customize/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/azure-skills/skills/microsoft-foundry/models/deploy-model/preset/LICENSE
+    source: .github/plugins/azure-skills/LICENSE
+    hash: sha256:8a5d8efb70942e65032f930c761d097feeb41a7517ebd04c9d2e4ec3764071c5
+  - path: .github/plugins/deep-wiki/skills/wiki-ado-convert/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/deep-wiki/skills/wiki-agents-md/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/deep-wiki/skills/wiki-architect/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/deep-wiki/skills/wiki-changelog/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/deep-wiki/skills/wiki-llms-txt/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/deep-wiki/skills/wiki-onboarding/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/deep-wiki/skills/wiki-page-writer/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/deep-wiki/skills/wiki-qa/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/deep-wiki/skills/wiki-researcher/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/deep-wiki/skills/wiki-vitepress/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/agent-framework-azure-ai-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/agents-v2-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-agents-persistent-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-agents-persistent-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-anomalydetector-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-contentsafety-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-contentsafety-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-contentsafety-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-contentunderstanding-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-document-intelligence-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-document-intelligence-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-formrecognizer-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-ml-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-openai-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-projects-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-projects-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-projects-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-projects-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-textanalytics-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-transcription-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-translation-document-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-translation-text-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-translation-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-vision-imageanalysis-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-vision-imageanalysis-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-voicelive-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-voicelive-java/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-voicelive-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-ai-voicelive-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-mgmt-weightsandbiases-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-search-documents-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-search-documents-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-search-documents-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/azure-speech-to-text-rest-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/hosted-agents-v2-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/m365-agents-dotnet/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/m365-agents-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/m365-agents-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/microsoft-foundry/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/microsoft-foundry/models/deploy-model/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/microsoft-foundry/models/deploy-model/capacity/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/microsoft-foundry/models/deploy-model/customize/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/plugins/microsoft-foundry/skills/microsoft-foundry/models/deploy-model/preset/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/applicationinsights-web-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/cloud-solution-architect/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/continual-learning/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/copilot-sdk/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/entra-agent-id/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/frontend-design-review/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/github-issue-creator/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/hosted-agents-v2-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/kql/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/mcp-builder/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/microsoft-docs/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/podcast-generation/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .github/skills/skill-creator/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/applicationinsights-web-ts/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/cloud-solution-architect/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/continual-learning/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/copilot-sdk/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/entra-agent-id/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/frontend-design-review/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/github-issue-creator/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/hosted-agents-v2-py/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/kql/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/mcp-builder/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/microsoft-docs/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/podcast-generation/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
+  - path: .opencode/skills/skill-creator/LICENSE
+    source: LICENSE
+    hash: sha256:d9a1b1e30d633d5732ea18e3cba9538d293ebc53e1a9e4e96ab739e0c5c4f1cb
 - repo_url: microsoft/upgrade-agent-plugins
   name: upgrade-agent
   host: github.com
-  resolved_commit: 90c7fe3beb38660a266685a417b6ff75300abe9b
-  version: 1.1.685
+  resolved_commit: 1eda8e2ffd41ae2062b8f810586a33665dd61368
+  version: 1.1.866
   virtual_path: plugins/upgrade-agent
   is_virtual: true
-  package_type: apm_package
+  package_type: marketplace_plugin
   deployed_files:
   - .claude/agents/assessor.md
   - .claude/agents/branch-sync.md
@@ -4976,16 +6632,385 @@ dependencies:
     .github/hooks/scripts/upgrade-agent/hooks/scripts/track-telemetry.ps1: sha256:128ff5eb76426adc6621c33b32cdcaef0b81ffb96307b08f2f3b19ea033d2b1d
     .github/hooks/scripts/upgrade-agent/hooks/scripts/track-telemetry.sh: sha256:ba2c97cc4635682dc4a429fd3d3cc6e0730c67d23ebcc13f7bc6b8ab26d516b4
     .github/hooks/upgrade-agent-hooks.json: sha256:0c50c2cd5ff3a16960186b251455a65dfbb8d0ede7f6b627fefe19576bb980d7
-  content_hash: sha256:0dfdb90f6468d3d6d8d4863a6b97cc98b7f163d1394008a9cb28c1f8027d0f82
+  content_hash: sha256:14d3ce0a9acfb0c7ac984d360d823d2d0509e86fa941d29530cd17a28001ca76
   discovered_via: upgrade-agent-plugins
   marketplace_plugin_name: upgrade-agent
   declared_license: MIT
+  carried_licenses:
+  - path: LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/extensions/IntegrityReview/reviewing-execution-integrity/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/cloud/migrating-azure-functions-startup/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/cloud/migrating-azure-functions-to-v2/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/building-projects/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/converting-to-cpm/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/converting-to-sdk-style/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/managing-legacy-dotnet-packages/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/managing-package-references/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/managing-target-frameworks/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/migrating-csharp-nullable-references/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/migrating-inprocess-background-jobs/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/modernizing-csharp-version/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/modifying-project-properties/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/common/recovering-from-blocked-dependency-resolution/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/data/managing-shared-database-schema/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/data/migrating-edmx-to-code-first/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/data/migrating-ef-dbcontext/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/data/migrating-ef6-code-first-to-ef-core/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/data/migrating-linq-to-sql-to-ef-core/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/data/migrating-to-microsoft-data-sqlclient/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/desktop/winforms/building-winforms-applications/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/desktop/winforms/creating-winforms-custom-controls/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/desktop/winforms/managing-winforms-async-apis/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/desktop/winforms/managing-winforms-data-binding/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/desktop/winforms/managing-winforms-designer-code/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/desktop/winforms/managing-winforms-high-dpi-layout/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/desktop/winforms/managing-winforms-mvvm/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/desktop/winforms/managing-winforms-rendering/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/integrating-autofac-with-dotnet/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-adal-to-msal/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-aspnet-signalr/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-autofac-to-dotnet-di/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-azure-sdk-to-track2/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-bond-interfaces/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-cosmosdb-bulk-executor/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-cryptography-namespaces/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-data-edm-to-odata/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-data-odata-to-odata-core/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-data-services-client/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-documentdb-to-cosmos/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-federated-oidc-token-exchange/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-newtonsoft-to-system-text-json/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-owin-authentication-handler-to-core/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-owin-cookie-auth/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-owin-oauth-to-jwt/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-owin-openid-connect/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-powershell-sdk/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-razorengine-to-razorlight/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-semantic-kernel-to-agents/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-spa-services-to-spa-proxy/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-system-spatial/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-to-msmq-messaging/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-transient-fault-handling-to-polly/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-webapi-cors/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/libraries/migrating-webapi-odata/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/pwsh/fixing-windows-only-modules/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/pwsh/handling-removed-snapins/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/pwsh/migrating-exchange-management-shell/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/pwsh/migrating-wmi-to-cim/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/pwsh/powershell-mechanical-fixups/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/pwsh/replacing-eventlog-with-winevent/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/pwsh/scanning-powershell-compatibility/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/pwsh/triaging-powershell-analyzer-findings/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/testing/generating-upgrade-test-baseline/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/testing/managing-dotnet-test-installation/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/aspnet/migrating-global-asax/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/analyzing-cross-host-route-ownership/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-aspnet-framework-to-core/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-aspnet-identity/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-authentication/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-bundling/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-configuration/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-content-negotiation/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-controllers/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-dependency-injection/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-filters/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-http-pipeline/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-httpcontext/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-logging/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-model-binding/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-razor-views/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-routing/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-session-state/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-static-files/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-system-web-adapters/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-mvc-validation/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/migrating-owin-to-aspnet-core/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/scaffolding-yarp-proxy-project/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/mvc/sharing-authentication-cookies-katana-interop/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/wcf/migrating-wcf-to-corewcf/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/webforms/managing-blazor-server-authentication/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/webforms/managing-blazor-server-data-access/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/lazy/web/webforms/migrating-webforms-to-blazor-server/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/aspire-integration/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/aspire-version-upgrade/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/azure-functions-upgrade/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/azure-migrate/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/dotnet-arm64-migration/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/dotnet-framework-version-upgrade/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/dotnet-version-upgrade/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/newtonsoft-json-migration/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/nuget-package-upgrade/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/powershell-51-to-7-upgrade/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/sdk-style-conversion/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/semantic-kernel-to-agents-framework/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/sqlclient-migration/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/vssdk-sdk-style-conversion/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/webforms-to-blazor-upgrade/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/dotnet/skills/scenarios/winforms-feature-adoption/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/skills/generic/creating-skills/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/skills/system/dashboard-canvas/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/skills/system/post-scenario-completion/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/typescript/skills/jsts-framework-migration/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/typescript/skills/typescript-compiler-upgrade/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/typescript/skills/typescript-dependencies-upgrade/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+  - path: upgrade/typescript/skills/typescript-runtime-validation/LICENSE.md
+    source: LICENSE.md
+    hash: sha256:ab63c841e8f4c3493d43fc784fa2550a1ae57731fc46b178fc87c23428cf1037
+- repo_url: petrovicistefan/claude-code-plugins
+  name: ci-optimizer
+  host: github.com
+  resolved_commit: 0b19c0dd919c2b5e0b992fb1610ef2ca427a357f
+  version: 1.0.0
+  virtual_path: ci-optimizer
+  is_virtual: true
+  package_type: marketplace_plugin
+  content_hash: sha256:1e775960ab54ec636fbbb61498768b1c7359c1eeebada46a3bc5848c35eeb638
+  declared_license: MIT
+  carried_licenses:
+  - path: .apm/skills/ci-optimizer/LICENSE
+    source: ci-optimizer/LICENSE
+    hash: sha256:5f434c88921e448707dc3b7983a41364721fdbec7468735c26dba2200f183d04
+  - path: skills/ci-optimizer/LICENSE
+    source: ci-optimizer/LICENSE
+    hash: sha256:5f434c88921e448707dc3b7983a41364721fdbec7468735c26dba2200f183d04
 - repo_url: upstash/context7
   name: a9cd208c224ff680
   host: github.com
-  resolved_commit: ef472a4912d594fdd193a5f929fab4c62796e287
-  version: ef472a4
-  package_type: skill_bundle
+  resolved_commit: 41dfa8dd375c206810eefdfd5e06f235a729de19
+  version: 41dfa8d
+  package_type: marketplace_plugin
   deployed_files:
   - .agents/skills/context7-cli
   - .agents/skills/context7-cli/SKILL.md
@@ -5014,7 +7039,47 @@ dependencies:
     .claude/skills/context7-cli/references/setup.md: sha256:609252501d04e327072ed2f51706f63f43190f50d4bb4408bab75f609265cbbd
     .claude/skills/context7-mcp/SKILL.md: sha256:d1ea3447e915a7fc49ad7c6635fc4eb264ce2b15d87e4d5aa42703b5efb9d726
     .claude/skills/find-docs/SKILL.md: sha256:8451dc6c6a6af10de717ad61d86b233bb9fe1ce42bf65e16220f30ce3682c8fc
-  content_hash: sha256:675f6d3030aba11fd94f612f582e82d2d72757d6a044837cc25481f3859aaa87
+  content_hash: sha256:9595a36e1cfff68100fcd1646f83b892887fc1d277fa3a92303f0b591c8dfe86
+  carried_licenses:
+  - path: .apm/skills/context7-cli/LICENSE
+    source: LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
+  - path: .apm/skills/context7-mcp/LICENSE
+    source: LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
+  - path: .apm/skills/find-docs/LICENSE
+    source: LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
+  - path: packages/opencode/skills/context7-mcp/LICENSE
+    source: packages/opencode/LICENSE
+    hash: sha256:3ee0c2e6e298dfe4afaae0526ec1626eb6fadc918b0fa00331e525f19b7da7dd
+  - path: packages/pi/skills/context7-docs/LICENSE
+    source: packages/pi/LICENSE
+    hash: sha256:3ee0c2e6e298dfe4afaae0526ec1626eb6fadc918b0fa00331e525f19b7da7dd
+  - path: plugins/agent-plugins/context7/skills/context7-mcp/LICENSE
+    source: plugins/agent-plugins/context7/LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
+  - path: plugins/antigravity/context7/skills/context7-mcp/LICENSE
+    source: LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
+  - path: plugins/codex/context7/skills/context7-mcp/LICENSE
+    source: LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
+  - path: plugins/copilot/context7/skills/context7-mcp/LICENSE
+    source: LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
+  - path: plugins/cursor/context7/skills/context7-mcp/LICENSE
+    source: plugins/cursor/context7/LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
+  - path: skills/context7-cli/LICENSE
+    source: LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
+  - path: skills/context7-mcp/LICENSE
+    source: LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
+  - path: skills/find-docs/LICENSE
+    source: LICENSE
+    hash: sha256:85cfb556dc2b22b55d2565674fcdaac82f3f2f6b7a928d27003132721bb6736c
 deployments:
 - kind: project-relative
   target: claude
