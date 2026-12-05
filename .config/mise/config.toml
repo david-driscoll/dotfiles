@@ -61,6 +61,9 @@ builtin = "history-watch"
 [bootstrap.services.mise-tool-update]
 builtin = "tool-update"
 
+[hooks]
+postinstall = [{ task = "apm:sync-global" }]
+
 [dotfiles]
 "~/.zshrc" = {}
 "~/.zprofile" = {}
@@ -117,50 +120,53 @@ Write-Output "[bootstrap] Applying persona '$($env:PERSONA)'..."
 exit $LASTEXITCODE
 '''
 
-[tasks."apm:init"]
-description = "Initialize an APM project in the current directory"
-dir = "{{cwd}}"
-raw = true
-run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- init'
-
-[tasks."apm:init-global"]
-description = "Initialize the APM user home if it has no manifest"
-dir = "{{cwd}}"
-raw = true
-run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- init --global'
-
 [tasks."apm:install"]
 description = "Install the current APM project's dependencies"
 dir = "{{cwd}}"
 raw = true
-run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- install'
+env = { APM_NO_SCRIPTS = "1" }
+run = "apm install"
 
 [tasks."apm:install-global"]
 description = "Install dependencies from the APM user manifest"
 dir = "{{cwd}}"
 raw = true
-run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- install --global'
+env = { APM_NO_SCRIPTS = "1" }
+run = "apm install --global"
 
 [tasks."apm:update"]
 description = "Update the current APM project's dependencies"
 dir = "{{cwd}}"
 raw = true
-run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- update'
+env = { APM_NO_SCRIPTS = "1" }
+run = "apm update"
 
 [tasks."apm:update-global"]
 description = "Update dependencies from the APM user manifest"
 dir = "{{cwd}}"
 raw = true
-run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- update --global'
+env = { APM_NO_SCRIPTS = "1" }
+run = "apm update --global"
 
 [tasks."apm:compile"]
 description = "Compile context for the current APM project"
 dir = "{{cwd}}"
 raw = true
-run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- compile'
+env = { APM_NO_SCRIPTS = "1" }
+run = "apm compile"
 
 [tasks."apm:compile-global"]
 description = "Compile context from the APM user manifest"
 dir = "{{cwd}}"
 raw = true
-run = 'dotnet run --file "{{config_root}}/.config/mise/scripts/apm-runner.cs" -- compile --global'
+env = { APM_NO_SCRIPTS = "1" }
+run = "apm compile --global"
+
+[tasks."apm:sync-global"]
+description = "Update, install, and compile the global APM configuration"
+env = { APM_NO_SCRIPTS = "1", MISE_AUTO_INSTALL = "false" }
+run = [
+    "apm update --global --yes",
+    "apm install --global",
+    "apm compile --global",
+]
