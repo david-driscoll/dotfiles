@@ -16,7 +16,7 @@ coder = "2.39.5" # aqua:coder/coder
 # Moved here from Homebrew formulae (mac inventory, 2026-11) so both Macs get
 # the same pinned versions. Remove the brew copies once these are installed:
 #   brew uninstall go-task openbao minio/stable/mc rclone restic direnv eza krew
-task = "3.54.0" # aqua:go-task/task
+task = "3.55.0" # aqua:go-task/task
 openbao = "2.7.3" # aqua:openbao/openbao -> installs `bao`
 mc = "RELEASE.2025-08-13T08-35-41Z" # aqua:minio/mc
 rclone = "1.76.0" # aqua:rclone/rclone
