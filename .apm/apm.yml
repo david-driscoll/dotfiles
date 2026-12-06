@@ -1,0 +1,17 @@
+name: .apm
+version: 1.0.0
+description: APM project for .apm
+author: David Driscoll
+targets:
+  - claude
+  - copilot
+  - opencode
+  - gemini
+  - antigravity
+dependencies:
+  apm:
+    - ~/dotfiles/ai/
+    - ~/dotfiles/agents/
+  mcp: []
+includes: auto
+scripts: {}

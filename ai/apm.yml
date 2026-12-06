@@ -25,17 +25,73 @@ dependencies:
     # Delivered through APM, not natively: the native plugin adds telemetry
     # hooks outside APM's executable approval gate.
     - microsoft/azure-skills
-    - microsoft/postgres-skills
-    # Pinned before upstream commit c5b4c009 introduced a broken Foundry skill
-    # symlink (.github/plugins/microsoft-foundry/skills/foundry-governance).
-    - microsoft/skills#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    # Skill-by-skill entries (here and below) are for packages Claude can't load
+    # as native plugins at user scope; APM deploys the folders as plain skills.
+    - microsoft/postgres-skills/plugin/skills/migrate-oracle-app
+    - microsoft/postgres-skills/plugin/skills/pg-graph
+    - microsoft/postgres-skills/plugin/skills/postgresql-best-practices
+    # microsoft/skills, by chosen set (no Python or Java SDK sets). Pinned before
+    # upstream commit c5b4c009 introduced a broken Foundry skill symlink
+    # (.github/plugins/microsoft-foundry/skills/foundry-governance); keep every
+    # entry below on the same commit.
+    - microsoft/skills/.github/plugins/azure-sdk-dotnet#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/azure-sdk-typescript#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/azure-sdk-rust#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/deep-wiki#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    # Foundry set: listed by skill, leaving out names the .NET and TypeScript
+    # sets already provide. Its MCP servers are not added.
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/agent-framework-azure-ai-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/agents-v2-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-agents-persistent-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-anomalydetector-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-contentsafety-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-contentsafety-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-contentunderstanding-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-formrecognizer-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-ml-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-projects-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-projects-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-textanalytics-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-transcription-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-translation-document-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-translation-text-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-vision-imageanalysis-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-vision-imageanalysis-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-voicelive-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-voicelive-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-search-documents-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-speech-to-text-rest-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/hosted-agents-v2-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/plugins/microsoft-foundry/skills/m365-agents-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    # General set (.github/skills).
+    - microsoft/skills/.github/skills/cloud-solution-architect#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/skills/continual-learning#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/skills/copilot-sdk#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/skills/frontend-design-review#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/skills/github-issue-creator#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/skills/kql#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/skills/mcp-builder#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/skills/microsoft-docs#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/skills/podcast-generation#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    - microsoft/skills/.github/skills/skill-creator#c3fbed17a1bedd6b5ed30ddf655766a674214872
+    # Claude Code already has these two from its azure@azure-skills plugin.
+    - git: microsoft/skills
+      path: .github/plugins/microsoft-foundry/skills/microsoft-foundry
+      ref: c3fbed17a1bedd6b5ed30ddf655766a674214872
+      targets: [copilot, opencode, gemini, antigravity]
+    - git: microsoft/skills
+      path: .github/skills/entra-agent-id
+      ref: c3fbed17a1bedd6b5ed30ddf655766a674214872
+      targets: [copilot, opencode, gemini, antigravity]
     - microsoft/upgrade-agent-plugins/plugins/upgrade-agent
     - addyosmani/agent-skills
     - mattpocock/skills
-    - upstash/context7
+    - upstash/context7/skills/context7-cli
+    - upstash/context7/skills/context7-mcp
+    - upstash/context7/skills/find-docs
     - blader/humanizer
     - petrovicistefan/claude-code-plugins/ci-optimizer
-    - AzureCosmosDB/cosmosdb-agent-kit
+    - AzureCosmosDB/cosmosdb-agent-kit/skills/cosmosdb-best-practices
     # Plugins formerly in agents.yml. Claude Code loads these whole (native
     # plugins); ones that ship MCP servers stay parked until `apm approve`.
     # Declared by git path because a dependency manifest like this one may not
@@ -44,8 +100,6 @@ dependencies:
     - git: Egonex-AI/Understand-Anything
       path: understand-anything-plugin
     # context7 needs an API key in the profile (sops?).
-    # The alias keeps this out of apm_modules/upstash/context7 (the root package
-    # above); nested there, the second install fails with a hash mismatch.
     - git: upstash/context7
       path: plugins/claude/context7
       alias: context7-plugin
@@ -55,8 +109,30 @@ dependencies:
       path: plugins/dotnet-data
     - git: dotnet/skills
       path: plugins/dotnet-diag
-    - git: dotnet/skills
-      path: plugins/dotnet-msbuild
+    - dotnet/skills/plugins/dotnet-msbuild/skills/binlog-failure-analysis
+    - dotnet/skills/plugins/dotnet-msbuild/skills/binlog-generation
+    - dotnet/skills/plugins/dotnet-msbuild/skills/build-parallelism
+    - dotnet/skills/plugins/dotnet-msbuild/skills/build-perf-baseline
+    - dotnet/skills/plugins/dotnet-msbuild/skills/build-perf-diagnostics
+    - dotnet/skills/plugins/dotnet-msbuild/skills/check-bin-obj-clash
+    - dotnet/skills/plugins/dotnet-msbuild/skills/copy-to-output-directory
+    - dotnet/skills/plugins/dotnet-msbuild/skills/directory-build-organization
+    - dotnet/skills/plugins/dotnet-msbuild/skills/eliminate-redundant-restores
+    - dotnet/skills/plugins/dotnet-msbuild/skills/eval-performance
+    - dotnet/skills/plugins/dotnet-msbuild/skills/extension-points
+    - dotnet/skills/plugins/dotnet-msbuild/skills/find-repeated-work-within-one-build
+    - dotnet/skills/plugins/dotnet-msbuild/skills/including-generated-files
+    - dotnet/skills/plugins/dotnet-msbuild/skills/incremental-build
+    - dotnet/skills/plugins/dotnet-msbuild/skills/item-management
+    - dotnet/skills/plugins/dotnet-msbuild/skills/msbuild-antipatterns
+    - dotnet/skills/plugins/dotnet-msbuild/skills/msbuild-modernization
+    - dotnet/skills/plugins/dotnet-msbuild/skills/property-patterns
+    - dotnet/skills/plugins/dotnet-msbuild/skills/resolve-project-references
+    - dotnet/skills/plugins/dotnet-msbuild/skills/target-authoring
+    - dotnet/skills/plugins/dotnet-msbuild/skills/troubleshoot-binlog-mcp
+    - dotnet/skills/plugins/dotnet-msbuild/agents/build-perf.agent.md
+    - dotnet/skills/plugins/dotnet-msbuild/agents/msbuild-code-review.agent.md
+    - dotnet/skills/plugins/dotnet-msbuild/agents/msbuild.agent.md
     - git: dotnet/skills
       path: plugins/dotnet-nuget
     - git: dotnet/skills
@@ -74,8 +150,6 @@ dependencies:
       args:
         - mcp
       command: mise
-      env:
-        MISE_EXPERIMENTAL: "1"
       registry: false
       transport: stdio
     - name: aspire

@@ -300,15 +300,58 @@ APM may skip targets that do not support user-scope installation.
 Global mise tasks work from any directory: `mise run apm:install`, `apm:update`,
 and `apm:compile` operate on the current project; add `-global` to operate on
 the APM user home (`$APM_HOME` or `~/.apm`). The global mise postinstall hook
-runs `apm:sync-global` after tool installs or upgrades: it updates dependencies
-without prompting, installs them, then compiles global context. It also runs
-when `mise install` finds all tools already installed.
+runs `apm:sync-global` after tool installs or upgrades: it installs the global
+dependencies, then compiles global context. It also runs when `mise install`
+finds all tools already installed.
+
+The sync applies manifest edits (added, removed or re-pinned entries) but keeps
+each dependency at the commit in that machine's `~/.apm/apm.lock.yaml`, so two
+machines can hold different versions of an unpinned dependency. To pull newer
+upstream versions, run `mise run apm:update-global`, then
+`mise run apm:sync-global`.
 
 APM install and update can change or remove managed outputs, including skills.
 Preview individual operations with `mise run apm:install-global --dry-run` or
 `mise run apm:update-global --dry-run`. Set `MISE_NO_HOOKS=1` to skip automatic
 synchronization for a particular mise invocation. Native plugins may be parked
 by the APM executable gate, and not every target supports global deployment.
+
+#### Agent config across machines
+
+Add shared skills, plugins, and MCP servers to `ai/apm.yml` or
+`agents/apm.yml`. The user manifest (`.apm/apm.yml`) pulls in both and is copied
+to `~/.apm/apm.yml`, because `apm compile -g` rejects a symlink. Native MCP
+config files and `~/.apm/apm.lock.yaml` stay machine-local. On a machine that
+already has its own `~/.apm/apm.yml`, check it for entries you want to keep, then
+replace it once with `mise dot apply --force '~/.apm/apm.yml'`.
+
+APM never overwrites state it can't prove it wrote, and then rolls the sync back:
+
+- `MCP server '<name>' conflicts with the existing <runtime> connection`: delete
+  that one entry from the named config file, then rerun `mise install`.
+- `package-owned loose files were kept`: move the listed files (relative to
+  `$HOME`) aside, then rerun `mise install`.
+
+Claude Code can't load some packages as native plugins at user scope. List those
+skill by skill (`owner/repo/path/to/skill`) so APM deploys plain skills. A skill
+at a repo's root can't be listed that way; add its name to the
+`apm:link-claude-skills` task instead.
+
+`microsoft/skills` is listed by set in `ai/apm.yml`: .NET, TypeScript, Rust and
+deep-wiki as whole plugins; Foundry and the general set skill by skill. Python
+and Java SDK sets are left out, though the Foundry entries include some Python
+and Java skills. Keep every entry on the same pinned commit, and list a skill
+that appears in two sets only once.
+
+If a machine still has direct installs of plugins APM now delivers, remove them
+with `claude plugin uninstall <plugin>@<marketplace>` so Claude doesn't load two
+copies. The native plugins in `ai/agents.yml` and `agents/agents.yml` (including
+`gitops-skills`) aren't installed by `mise install`; use
+`install-agent-plugins.ps1`.
+
+Claude Code registers a new APM plugin marketplace on its first start and loads
+the plugins' skills from the next one (for example
+`/mattpocock-skills:grill-me`).
 
 ### Platform config layering
 
