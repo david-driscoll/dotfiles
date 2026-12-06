@@ -29,6 +29,7 @@ $paths = [ordered]@{
     '~/.config/fnox/providers.local.toml' = Join-Path $fnoxConfigDir 'providers.local.toml'
     '~/.config/fnox/backend.local.toml'   = Join-Path $fnoxConfigDir 'backend.local.toml'
     '~/.apm/apm.yml'                      = Join-Path $homeDir '.apm/apm.yml'
+    '~/.config/apm/persona.apm.yml'       = Join-Path $homeDir '.config/apm/persona.apm.yml'
     '~/.config/mise/conf.d/persona/mise.local.toml' = Join-Path $miseConfigDir 'conf.d/persona/mise.local.toml'
     '~/.config/mise/miserc.local.toml'    = Join-Path $miseConfigDir 'miserc.local.toml'
 }
