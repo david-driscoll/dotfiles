@@ -1,5 +1,0 @@
-name: persona
-version: 1.0.0
-description: APM packages for the selected persona (none selected)
-dependencies:
-  apm: []

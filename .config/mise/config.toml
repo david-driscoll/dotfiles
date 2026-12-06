@@ -72,11 +72,9 @@ postinstall = [{ task = "apm:sync-global" }]
 "~/.inputrc" = {}
 "~/.config/starship.toml" = { source = "~/dotfiles/starship.toml" }
 "~/.config/powershell" = { source = "~/dotfiles/powershell" }
-# A copy, not a symlink: `apm compile -g` rejects a symlinked manifest.
-"~/.apm/apm.yml" = { mode = "copy" }
-# Folder of the selected persona's APM packages; the user manifest depends on it.
-# `persona:apply` repoints this at personas/<name>.apm, `persona:reset` back here.
-"~/.config/apm/persona" = { source = "~/dotfiles/personas/_default.apm", mode = "symlink" }
+# A copy, not a symlink: `apm compile -g` rejects a symlinked manifest. This is the
+# empty default; `persona:apply` replaces it with personas/<name>.apm.yml.
+"~/.apm/apm.yml" = { source = "~/dotfiles/.apm/apm.yml", mode = "copy" }
 "~/.apm/config.json" = {}
 "~/.apm/marketplaces.json" = {}
 # "~/.apm/marketplaces.json" = { mode = "track" }

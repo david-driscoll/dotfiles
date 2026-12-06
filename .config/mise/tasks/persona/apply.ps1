@@ -524,10 +524,10 @@ if ($backend -ne 'local' -and -not $sopsReference) {
 }
 Initialize-FnoxPersonaStore -Path $fnoxPersonaSource -Name $personaName -LegacyStore $legacyPersonaSource
 
-# The persona's APM package folder (personas/<name>.apm), linked at ~/.config/apm/persona.
-$apmPersonaSource = Join-Path $dotfilesDir "personas/$personaName.apm"
-$apmPersonaTarget = Join-Path $homeDir '.config/apm/persona'
-Initialize-PersonaApmPackage -Directory $apmPersonaSource -Name $personaName
+# The persona's APM user manifest (personas/<name>.apm.yml), copied to ~/.apm/apm.yml.
+$apmPersonaSource = Join-Path $dotfilesDir "personas/$personaName.apm.yml"
+$apmPersonaTarget = Join-Path $homeDir '.apm/apm.yml'
+Initialize-PersonaApmManifest -Path $apmPersonaSource -Name $personaName
 
 $fnoxDefaultProvider = if ($persona.PSObject.Properties['fnox'] -and $persona.fnox -and $persona.fnox.PSObject.Properties['default_provider'] -and -not [string]::IsNullOrWhiteSpace([string]$persona.fnox.default_provider)) {
     [string]$persona.fnox.default_provider
@@ -718,8 +718,9 @@ $misePersonaLines.Add('[dotfiles]')
 $misePersonaLines.Add("$(ConvertTo-TomlString -Value "$fnoxTargetRoot/config.local.toml") = { source = $(ConvertTo-TomlString -Value $fnoxPersonaSource), mode = `"symlink`" }")
 $misePersonaLines.Add("$(ConvertTo-TomlString -Value "$fnoxTargetRoot/config.global.toml") = { source = $(ConvertTo-TomlString -Value $fnoxGlobalSource), mode = `"symlink`" }")
 $misePersonaLines.Add("$(ConvertTo-TomlString -Value "$fnoxTargetRoot/backend.local.toml") = { source = $(ConvertTo-TomlString -Value $fnoxBackendSource), mode = `"symlink`" }")
-$apmTargetRoot = if ($isSyntheticHome) { $apmPersonaTarget.Replace('\', '/') } else { '~/.config/apm/persona' }
-$misePersonaLines.Add("$(ConvertTo-TomlString -Value $apmTargetRoot) = { source = $(ConvertTo-TomlString -Value $apmPersonaSource), mode = `"symlink`" }")
+# A copy, not a symlink: `apm compile -g` rejects a symlinked manifest.
+$apmTargetRoot = if ($isSyntheticHome) { $apmPersonaTarget.Replace('\', '/') } else { '~/.apm/apm.yml' }
+$misePersonaLines.Add("$(ConvertTo-TomlString -Value $apmTargetRoot) = { source = $(ConvertTo-TomlString -Value $apmPersonaSource), mode = `"copy`" }")
 
 if ($platform -eq 'macos' -and $sshAuthSockLiteral) {
     $misePersonaLines.Add('')
@@ -770,10 +771,11 @@ Set-Content -LiteralPath $misercPath -Value (($misercOut -join "`n") + "`n") -En
 
 # Back up regular files before mise adopts them; existing links are repointed.
 $apmItem = Get-Item -LiteralPath $apmPersonaTarget -Force -ErrorAction SilentlyContinue
-if ($apmItem -and -not $apmItem.LinkType) {
+if ($apmItem -and -not $apmItem.PSIsContainer -and (Test-Path -LiteralPath $apmPersonaTarget) -and
+    -not (Test-ApmManifestTracked -Path $apmPersonaTarget -DotfilesDir $dotfilesDir)) {
     $apmBackup = "$apmPersonaTarget.persona-backup-$([Guid]::NewGuid().ToString('N'))"
-    Move-Item -LiteralPath $apmPersonaTarget -Destination $apmBackup
-    Write-Output "[persona:apply] Preserved previous APM persona folder at $apmBackup"
+    Copy-Item -LiteralPath $apmPersonaTarget -Destination $apmBackup
+    Write-Output "[persona:apply] Preserved previous file at $apmBackup"
 }
 foreach ($path in @($fnoxPersonaTarget, (Join-Path $fnoxConfigDir 'config.global.toml'), (Join-Path $fnoxConfigDir 'backend.local.toml'))) {
     $item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
@@ -786,9 +788,10 @@ foreach ($path in @($fnoxPersonaTarget, (Join-Path $fnoxConfigDir 'config.global
 }
 if (-not $IsWindows) {
     & mise dot apply --yes --force "$fnoxTargetRoot/config.local.toml" "$fnoxTargetRoot/config.global.toml" "$fnoxTargetRoot/backend.local.toml" $apmTargetRoot
-    if ($LASTEXITCODE -ne 0) { throw 'mise failed to apply the persona links.' }
-    if ((Get-Item -LiteralPath $apmPersonaTarget -Force).LinkType -ne 'SymbolicLink') {
-        throw "mise did not create a symbolic link at $apmPersonaTarget."
+    if ($LASTEXITCODE -ne 0) { throw 'mise failed to apply the persona links and APM manifest.' }
+    $apmApplied = Get-Item -LiteralPath $apmPersonaTarget -Force
+    if ($apmApplied.LinkType -or (Get-FileHash -LiteralPath $apmPersonaTarget).Hash -ne (Get-FileHash -LiteralPath $apmPersonaSource).Hash) {
+        throw "mise did not copy $apmPersonaSource to $apmPersonaTarget."
     }
     foreach ($path in @($fnoxPersonaTarget, (Join-Path $fnoxConfigDir 'config.global.toml'), (Join-Path $fnoxConfigDir 'backend.local.toml'))) {
         if ((Get-Item -LiteralPath $path -Force).LinkType -ne 'SymbolicLink') {

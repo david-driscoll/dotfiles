@@ -1,0 +1,21 @@
+name: neo
+version: 1.0.0
+description: APM user manifest for the neo persona
+author: David Driscoll
+# Copied to ~/.apm/apm.yml by `PERSONA=neo mise run persona:apply` (a copy, because
+# `apm compile -g` rejects a symlinked manifest). After editing, copy it again with
+# `mise dot apply --force '~/.apm/apm.yml'`.
+# Pin skills to a commit (owner/repo/path#<sha>) and Renovate keeps them current.
+targets:
+  - claude
+  - copilot
+  - opencode
+  - gemini
+  - antigravity
+dependencies:
+  apm:
+    - ~/dotfiles/ai/
+    - ~/dotfiles/agents/
+  mcp: []
+includes: auto
+scripts: {}

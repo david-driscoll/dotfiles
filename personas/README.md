@@ -76,7 +76,7 @@ Omitting `PERSONA` runs a clean base bootstrap (ideal for ephemeral Codespaces /
 - `~/.config/fnox/config.local.toml` — mise-managed symlink to curated `personas/<name>.fnox.toml`; directly imported by the machine-owned root alongside `config.global.toml`
 - `~/.config/fnox/providers.local.toml` — generated persona provider input to the machine-owned root
 - `~/.config/fnox/backend.local.toml` — mise-managed symlink to `.config/fnox/backends/<backend>.toml`
-- `~/.config/apm/persona` — mise-managed symlink to `personas/<name>.apm`, a folder whose `apm.yml` lists APM packages only this persona installs. The user manifest (`.apm/apm.yml`) depends on it; without a persona it links the empty `personas/_default.apm`. APM rejects a symlinked `apm.yml`, so the link is to the folder. `persona:apply` creates an empty `personas/<name>.apm/apm.yml` when none exists, and `mise run apm:sync-global` installs what it lists.
+- `~/.apm/apm.yml` — a copy (not a symlink: `apm compile -g` rejects one) of `personas/<name>.apm.yml`, the persona's APM user manifest listing the APM packages it installs (`neo` lists the `ai/` and `agents/` projects). A machine with no persona keeps the empty default, `.apm/apm.yml`. `persona:apply` creates an empty `personas/<name>.apm.yml` when none exists and backs up a `~/.apm/apm.yml` the repo doesn't track; `mise run apm:sync-global` installs what the manifest lists, and `persona:reset` restores the default.
 - `~/.config/mise/conf.d/persona/mise.local.toml` (gitignored) — the three `[dotfiles]` symlink declarations, static `DOTFILES_ACTIVE_PERSONA`, `PERSONA_BACKEND`, OS-appropriate `SSH_AUTH_SOCK` (for `1password`/`bitwarden` only), `PERSONA_WSL_SSH_RELAY = "1"` (on WSL with `1password`/`bitwarden` only), and macOS `[bootstrap.macos.launchd.agents.persona-ssh-agent]`
 - `~/.config/mise/miserc.local.toml` (gitignored) — selects `backend-<backend>` while preserving workspace environments such as `coder`
 
@@ -164,7 +164,7 @@ PERSONA=commander-lock mise run persona:apply
    # edit personas/trinity.yaml
    sops encrypt -i personas/trinity.yaml
    ```
-4. Optional: add `personas/<name>.apm/apm.yml` (copy `personas/neo.apm/apm.yml`) for APM packages only this persona installs. `persona:apply` creates an empty one if you skip this.
+4. Optional: add `personas/<name>.apm.yml` (copy `personas/neo.apm.yml`) to choose the APM packages this persona installs. `persona:apply` creates one with no dependencies if you skip this.
 5. Verify only the intended recipients are listed:
    ```sh
    yq '.sops.age[].recipient' personas/trinity.yaml

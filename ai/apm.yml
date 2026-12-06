@@ -30,40 +30,13 @@ dependencies:
     - microsoft/postgres-skills/plugin/skills/migrate-oracle-app
     - microsoft/postgres-skills/plugin/skills/pg-graph
     - microsoft/postgres-skills/plugin/skills/postgresql-best-practices
-    # microsoft/skills, by chosen set (no Python or Java SDK sets). Pinned before
-    # upstream commit c5b4c009 introduced a broken Foundry skill symlink
-    # (.github/plugins/microsoft-foundry/skills/foundry-governance); keep every
-    # entry below on the same commit. Renovate holds this pin (renovate.json):
-    # at upstream's head the Foundry folders below no longer exist.
+    # microsoft/skills, by chosen set (.NET, TypeScript, Rust, deep-wiki and the
+    # general skills; no Python, Java or Foundry sets). Keep every entry below on
+    # the same commit: Renovate bumps them together (renovate.json).
     - microsoft/skills/.github/plugins/azure-sdk-dotnet#c3fbed17a1bedd6b5ed30ddf655766a674214872
     - microsoft/skills/.github/plugins/azure-sdk-typescript#c3fbed17a1bedd6b5ed30ddf655766a674214872
     - microsoft/skills/.github/plugins/azure-sdk-rust#c3fbed17a1bedd6b5ed30ddf655766a674214872
     - microsoft/skills/.github/plugins/deep-wiki#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    # Foundry set: listed by skill, leaving out names the .NET and TypeScript
-    # sets already provide. Its MCP servers are not added.
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/agent-framework-azure-ai-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/agents-v2-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-agents-persistent-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-anomalydetector-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-contentsafety-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-contentsafety-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-contentunderstanding-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-formrecognizer-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-ml-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-projects-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-projects-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-textanalytics-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-transcription-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-translation-document-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-translation-text-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-vision-imageanalysis-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-vision-imageanalysis-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-voicelive-java#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-ai-voicelive-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-search-documents-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/azure-speech-to-text-rest-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/hosted-agents-v2-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
-    - microsoft/skills/.github/plugins/microsoft-foundry/skills/m365-agents-py#c3fbed17a1bedd6b5ed30ddf655766a674214872
     # General set (.github/skills).
     - microsoft/skills/.github/skills/cloud-solution-architect#c3fbed17a1bedd6b5ed30ddf655766a674214872
     - microsoft/skills/.github/skills/continual-learning#c3fbed17a1bedd6b5ed30ddf655766a674214872

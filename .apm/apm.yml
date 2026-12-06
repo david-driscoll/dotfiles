@@ -1,7 +1,9 @@
 name: .apm
 version: 1.0.0
-description: APM project for .apm
+description: Default APM user manifest for a machine with no persona (empty)
 author: David Driscoll
+# `mise run persona:apply` replaces ~/.apm/apm.yml with personas/<name>.apm.yml;
+# `persona:reset` restores this empty manifest.
 targets:
   - claude
   - copilot
@@ -9,12 +11,7 @@ targets:
   - gemini
   - antigravity
 dependencies:
-  apm:
-    - ~/dotfiles/ai/
-    - ~/dotfiles/agents/
-    # The selected persona's own packages (a link `persona:apply` points at
-    # personas/<name>.apm; personas/_default.apm, which is empty, when none is).
-    - ~/.config/apm/persona/
+  apm: []
   mcp: []
 includes: auto
 scripts: {}
