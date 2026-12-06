@@ -25,7 +25,7 @@ SOPS_AGE_KEY_CMD = "fnox get SOPS_AGE_KEY"
 [tools]
 fnox = "v1.51.0"
 go = "1.27.4"
-hk = "2.14.0"
+hk = "2.15.0"
 gitleaks = "8.30.1"
 shellcheck = "0.11.0"
 shfmt = "3.15.0"
