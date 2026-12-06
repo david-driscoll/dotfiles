@@ -300,15 +300,77 @@ APM may skip targets that do not support user-scope installation.
 Global mise tasks work from any directory: `mise run apm:install`, `apm:update`,
 and `apm:compile` operate on the current project; add `-global` to operate on
 the APM user home (`$APM_HOME` or `~/.apm`). The global mise postinstall hook
-runs `apm:sync-global` after tool installs or upgrades: it updates dependencies
-without prompting, installs them, then compiles global context. It also runs
-when `mise install` finds all tools already installed.
+runs `apm:sync-global` after tool installs or upgrades: it installs the global
+dependencies, then compiles global context. It also runs when `mise install`
+finds all tools already installed.
+
+The sync applies manifest edits (added, removed or re-pinned entries) but keeps
+each dependency at the commit in that machine's `~/.apm/apm.lock.yaml`, so two
+machines can hold different versions of an unpinned dependency. To pull newer
+upstream versions, run `mise run apm:update-global`, then
+`mise run apm:sync-global`.
 
 APM install and update can change or remove managed outputs, including skills.
 Preview individual operations with `mise run apm:install-global --dry-run` or
 `mise run apm:update-global --dry-run`. Set `MISE_NO_HOOKS=1` to skip automatic
 synchronization for a particular mise invocation. Native plugins may be parked
 by the APM executable gate, and not every target supports global deployment.
+
+#### Agent config across machines
+
+Add shared skills, plugins, and MCP servers to `ai/apm.yml` or
+`agents/apm.yml`. Which of them a machine installs is its persona's choice:
+`~/.apm/apm.yml` is a copy of the persona's manifest, `personas/<name>.apm.yaml`
+(for `neo`, which lists both projects), and `.apm/apm.yml`, the default for a
+machine with no persona, is empty. The persona manifest is SOPS-encrypted to the
+same recipients as `personas/<name>.yaml`, so what a persona installs stays out
+of this public repo. `PERSONA=<name> mise run persona:apply` decrypts it with the
+persona's age key, stages it at `~/.config/apm/persona.apm.yml` (owner-readable)
+and has mise copy it to `~/.apm/apm.yml`; `persona:reset` restores the empty
+default and removes the staged file. It's a copy because `apm compile -g`
+rejects a symlink. To change what a persona installs, run `sops
+personas/<name>.apm.yaml`, then `persona:apply` again (it backs up a
+`~/.apm/apm.yml` it didn't generate first). A persona with no `.apm.yaml` can
+use a plaintext `personas/<name>.apm.yml` instead. Renovate can't read the
+encrypted manifest, so commit-pinned skills belong in `ai/apm.yml` or
+`agents/apm.yml`.
+Native MCP config files and `~/.apm/apm.lock.yaml` stay machine-local. Keep the
+persona manifest flat: MCP servers declared by a package the manifest reaches
+through another package are parked until approved.
+
+APM never overwrites state it can't prove it wrote, and then rolls the sync back:
+
+- `MCP server '<name>' conflicts with the existing <runtime> connection`: delete
+  that one entry from the named config file, then rerun `mise install`.
+- `package-owned loose files were kept`: move the listed files (relative to
+  `$HOME`) aside, then rerun `mise install`.
+
+Claude Code can't load some packages as native plugins at user scope. List those
+skill by skill (`owner/repo/path/to/skill`) so APM deploys plain skills. A skill
+at a repo's root can't be listed that way; add its name to the
+`apm:link-claude-skills` task instead (that task is skipped on Windows).
+
+`microsoft/skills` is listed by set in `ai/apm.yml`: .NET, TypeScript, Rust and
+deep-wiki as whole plugins, the general skills one by one. The Python, Java and
+Foundry sets are left out (upstream moved the Foundry skills, so they'd no
+longer resolve at its head). Keep every entry on the same pinned commit, and
+list a skill that appears in two sets only once.
+
+Renovate updates any manifest entry pinned to a commit (`owner/repo/path#<sha>`,
+or `git:` with `ref: <sha>`) to the latest commit on `main`, in one pull request
+per repository that never automerges. Check that every entry still resolves at
+the new commit before merging, because Renovate can't. Unpinned entries follow
+the lockfile and `mise run apm:update-global` instead.
+
+If a machine still has direct installs of plugins APM now delivers, remove them
+with `claude plugin uninstall <plugin>@<marketplace>` so Claude doesn't load two
+copies. The native plugins in `ai/agents.yml` and `agents/agents.yml` (including
+`gitops-skills`) aren't installed by `mise install`; use
+`install-agent-plugins.ps1`.
+
+Claude Code registers a new APM plugin marketplace on its first start and loads
+the plugins' skills from the next one (for example
+`/mattpocock-skills:grill-me`).
 
 ### Platform config layering
 

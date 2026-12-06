@@ -4,6 +4,9 @@
 # Reserved Matrix persona names:
 #   neo, commander-lock, trinity, morpheus, agent-smith, the-oracle
 #
+# personas/<name>.apm.yaml (the persona's APM user manifest) follows the same
+# recipients as personas/<name>.yaml and is fully encrypted.
+#
 # `persona`, `secret_backend` and `secret_key` stay in plaintext so
 # persona:apply can tell which secret manager holds the age key (and where)
 # before it can decrypt anything. Everything else is encrypted. They are still
@@ -15,8 +18,19 @@ creation_rules:
       - age:
           - age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
 
+  - path_regex: (^|[/\\])personas[/\\]neo\.apm\.yaml$
+    key_groups:
+      - age:
+          - age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
+
   - path_regex: (^|[/\\])personas[/\\]commander-lock\.yaml$
     unencrypted_regex: ^(persona|secret_backend|secret_key)$
+    key_groups:
+      - age:
+          - age1wl6h5q9g4vdw69zf02su7780kj6jpvdsuty20wds2nnq73qjds6qkh4aew
+          - age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
+
+  - path_regex: (^|[/\\])personas[/\\]commander-lock\.apm\.yaml$
     key_groups:
       - age:
           - age1wl6h5q9g4vdw69zf02su7780kj6jpvdsuty20wds2nnq73qjds6qkh4aew

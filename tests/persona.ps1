@@ -313,6 +313,17 @@ try {
         Assert-Condition -Condition ($fnoxCfg -match '\[audit\]' -and $fnoxCfg -match 'enabled\s*=\s*true') -Message '.config/fnox/config.toml preserves [audit]'
         Assert-Condition -Condition ($fnoxCfg -match 'idle_timeout\s*=\s*"8h"' -and $fnoxCfg -match 'cache_ttl\s*=\s*"30m"' -and $fnoxCfg -match 'max_cache_ttl\s*=\s*"4h"') -Message '.config/fnox/config.toml preserves daemon TTLs'
         Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $repoRoot '.config/fnox/README.md')) -Message '.config/fnox/README.md is preserved'
+        $defaultApmDeps = & yq '.dependencies.apm | length' (Join-Path $repoRoot '.apm/apm.yml')
+        Assert-Condition -Condition ($LASTEXITCODE -eq 0 -and $defaultApmDeps -eq '0') -Message '.apm/apm.yml (the default APM user manifest) lists no dependencies'
+        $neoApmEncrypted = Join-Path $repoRoot 'personas/neo.apm.yaml'
+        Assert-Condition -Condition (Test-Path -LiteralPath $neoApmEncrypted -PathType Leaf) -Message 'personas/neo.apm.yaml exists'
+        $neoApmText = Get-Content -LiteralPath $neoApmEncrypted -Raw
+        Assert-Condition -Condition ($neoApmText -match 'ENC\[AES256_GCM' -and $neoApmText -notmatch '~/dotfiles') -Message 'personas/neo.apm.yaml is encrypted (no package path in plaintext)'
+        $neoApmRecips = @(& yq '.sops.age[].recipient' $neoApmEncrypted)
+        Assert-Condition -Condition ($neoApmRecips.Count -eq 1 -and $neoApmRecips[0] -eq $adminPublicKeyConst) -Message 'Committed personas/neo.apm.yaml authorizes ONLY the neo admin age key'
+        Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'personas/neo.apm.yml'))) -Message 'No plaintext personas/neo.apm.yml is committed'
+        $sopsYamlText = Get-Content -LiteralPath (Join-Path $repoRoot '.sops.yaml') -Raw
+        Assert-Condition -Condition ($sopsYamlText -match 'neo\\\.apm\\\.yaml' -and $sopsYamlText -match 'commander-lock\\\.apm\\\.yaml') -Message '.sops.yaml has per-persona rules for the encrypted APM manifests'
 
         $macosCfg = Get-Content -LiteralPath (Join-Path $repoRoot '.config/mise/config.macos.toml') -Raw
         Assert-Condition -Condition ($macosCfg -notmatch '(?m)^\s*SSH_AUTH_SOCK\s*=' -and $macosCfg -notmatch '1Password/ssh/agent\.toml' -and $macosCfg -notmatch 'config\.macos\.toml') -Message '.config/mise/config.macos.toml has no hardcoded 1Password / SSH_AUTH_SOCK / fnox overrides'
@@ -390,6 +401,8 @@ function fnox { [CmdletBinding()] param([Parameter(ValueFromRemainingArguments =
         $fnoxCheck = & fnox --no-daemon -c (Join-Path $testFnoxConfig 'config.toml') config-files 2>&1
         Assert-Condition -Condition ($LASTEXITCODE -eq 0) -Message "fnox config-files succeeds cleanly after base bootstrap ($($fnoxCheck -join '; '))"
 
+        $baseApmManifest = Get-Item -LiteralPath (Join-Path $testHome '.apm/apm.yml') -Force
+        Assert-Condition -Condition (-not $baseApmManifest.LinkType -and (Get-FileHash -LiteralPath $baseApmManifest.FullName).Hash -eq (Get-FileHash -LiteralPath (Join-Path $testDotfiles '.apm/apm.yml')).Hash) -Message '~/.apm/apm.yml is a copy of the empty default manifest without PERSONA'
         Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testHome '.gitconfig.machine'))) -Message 'No ~/.gitconfig.machine generated without PERSONA'
         Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml'))) -Message 'No persona local fragment generated without PERSONA'
         Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testMiseConfig 'conf.d/backends/mise.backend-1password.toml')) -Message '~/.config/mise/conf.d/backends deployed by base bootstrap'
@@ -412,6 +425,10 @@ function fnox { [CmdletBinding()] param([Parameter(ValueFromRemainingArguments =
 creation_rules:
   - path_regex: (^|[/\\])personas[/\\]neo\.yaml$
     unencrypted_regex: ^(persona|secret_backend|secret_key)$
+    key_groups:
+      - age:
+          - $($ephemeralAdmin.PublicKey)
+  - path_regex: (^|[/\\])personas[/\\]neo\.apm\.yaml$
     key_groups:
       - age:
           - $($ephemeralAdmin.PublicKey)
@@ -597,6 +614,21 @@ fnox:
     # -------------------------------------------------------------------------
     # Test 3: Strict one-way recipient policy
     # -------------------------------------------------------------------------
+    $apmMarkerPackage = 'owner/private-skills/skills/hidden-skill'
+    $neoApmFixturePath = Join-Path $testDotfiles 'personas/neo.apm.yaml'
+    @"
+name: neo
+version: 1.0.0
+targets:
+  - claude
+dependencies:
+  apm:
+    - $apmMarkerPackage
+  mcp: []
+"@ | Set-Content -LiteralPath $neoApmFixturePath -Encoding utf8NoBOM
+    $apmEncOut = & sops --config $testSopsConfig encrypt -i $neoApmFixturePath 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "sops encrypt failed for neo.apm.yaml: $($apmEncOut -join "`n")" }
+
     Invoke-TestSection -Name '3. Strict one-way age recipient policy' -Body {
         Clear-PersonaEnvVars
         # Admin (neo) decrypts neo.yaml
@@ -640,6 +672,22 @@ fnox:
             Assert-Condition -Condition ($tamperRes.ExitCode -ne 0 -and $tamperRes.Output -match 'Recipient policy violation') -Message 'persona:apply rejects tampered neo.yaml containing an extra recipient'
         } finally {
             Set-Content -LiteralPath $tamperedNeo -Value $origNeoBytes -Encoding utf8NoBOM
+            Clear-PersonaEnvVars
+        }
+
+        $tamperedApm = Join-Path $testDotfiles 'personas/neo.apm.yaml'
+        $origApmBytes = Get-Content -LiteralPath $tamperedApm -Raw
+        try {
+            $tmpApmPlain = Join-Path $testRoot 'tampered-neo.apm.yaml'
+            "name: neo`nversion: 1.0.0`ndependencies:`n  apm: []`n" | Set-Content -LiteralPath $tmpApmPlain -Encoding utf8NoBOM
+            & sops encrypt --age "$($ephemeralAdmin.PublicKey),$($ephemeralLock.PublicKey)" $tmpApmPlain > $tamperedApm
+            $env:PERSONA = 'neo'
+            $env:SOPS_AGE_KEY = $ephemeralAdmin.SecretKey
+            $env:PERSONA_SKIP_KEYCHAIN = '1'
+            $tamperApmRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
+            Assert-Condition -Condition ($tamperApmRes.ExitCode -ne 0 -and $tamperApmRes.Output -match '(?s)Recipient policy violation in.*neo\.apm\.yaml') -Message "persona:apply rejects a neo.apm.yaml with an extra recipient ($($tamperApmRes.Output.Trim()))"
+        } finally {
+            Set-Content -LiteralPath $tamperedApm -Value $origApmBytes -Encoding utf8NoBOM
             Clear-PersonaEnvVars
         }
     }
@@ -702,6 +750,16 @@ fnox:
         foreach ($linkName in @('config.local.toml', 'config.global.toml', 'backend.local.toml')) {
             Assert-Condition -Condition ((Get-Item -LiteralPath (Join-Path $testFnoxConfig $linkName)).LinkType -eq 'SymbolicLink') -Message "mise created a real $linkName symlink"
         }
+        $apmPersonaManifest = Get-Item -LiteralPath (Join-Path $testHome '.apm/apm.yml') -Force
+        $apmStagedFile = Get-Item -LiteralPath (Join-Path $testHome '.config/apm/persona.apm.yml') -Force
+        $apmManifestText = Get-Content -LiteralPath $apmPersonaManifest.FullName -Raw
+        Assert-Condition -Condition (-not $apmPersonaManifest.LinkType -and $apmManifestText.StartsWith('# Generated by mise persona:apply (neo)') -and $apmManifestText.Contains($apmMarkerPackage)) -Message 'persona:apply decrypts personas/neo.apm.yaml into ~/.apm/apm.yml (a copy: apm compile -g rejects a symlink)'
+        Assert-Condition -Condition ((Get-FileHash -LiteralPath $apmPersonaManifest.FullName).Hash -eq (Get-FileHash -LiteralPath $apmStagedFile.FullName).Hash) -Message '~/.apm/apm.yml is a copy of the staged ~/.config/apm/persona.apm.yml'
+        Assert-Condition -Condition (-not (Get-Content -LiteralPath (Join-Path $testDotfiles 'personas/neo.apm.yaml') -Raw).Contains($apmMarkerPackage)) -Message 'The committed personas/neo.apm.yaml never holds the package list in plaintext'
+        if (-not $IsWindows) {
+            Assert-Condition -Condition ($apmStagedFile.UnixMode -eq '-rw-------') -Message 'The staged decrypted APM manifest is readable only by its owner'
+        }
+        Assert-Condition -Condition ($misePersona -match '\.apm/apm\.yml"\s*=\s*\{ source = ".*\.config/apm/persona\.apm\.yml", mode = "copy"') -Message 'The persona fragment declares the APM manifest copy from the staged file'
         $neoStore = Join-Path $testDotfiles 'personas/neo.fnox.toml'
         $neoProfile = & yq -p=toml -o=json '.secrets' (Join-Path $testFnoxConfig 'config.toml') | ConvertFrom-Json
         Assert-Condition -Condition ($neoProfile.SOPS_AGE_KEY.provider -eq 'op' -and $neoProfile.SOPS_AGE_KEY.value -eq 'age.key/credential' -and
@@ -1000,6 +1058,11 @@ case "`$*" in *age/the-oracle*) cat '$oracleKeyFile' ;; *) echo 'entry not found
         foreach ($profilePath in $profileHashes.Keys) {
             Assert-Condition -Condition ((Get-FileHash -LiteralPath $profilePath).Hash -eq $profileHashes[$profilePath]) -Message "persona:reset preserved saved profile $([IO.Path]::GetFileName($profilePath))"
         }
+
+        $resetApmManifest = Get-Item -LiteralPath (Join-Path $testHome '.apm/apm.yml') -Force
+        Assert-Condition -Condition (-not $resetApmManifest.LinkType -and (Get-FileHash -LiteralPath $resetApmManifest.FullName).Hash -eq (Get-FileHash -LiteralPath (Join-Path $testDotfiles '.apm/apm.yml')).Hash) -Message 'persona:reset restores ~/.apm/apm.yml to the empty default manifest'
+        Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testHome '.config/apm/persona.apm.yml'))) -Message 'persona:reset removed the staged decrypted APM manifest'
+        Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testDotfiles 'personas/neo.apm.yaml') -PathType Leaf) -Message 'persona:reset preserved the encrypted personas/neo.apm.yaml'
 
         $fnoxAfterReset = & fnox --no-daemon -c (Join-Path $testFnoxConfig 'config.toml') config-files 2>&1
         Assert-Condition -Condition ($LASTEXITCODE -eq 0) -Message 'fnox config-files succeeds cleanly after persona:reset'
