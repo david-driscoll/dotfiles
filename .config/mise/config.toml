@@ -72,6 +72,9 @@ postinstall = [{ task = "apm:sync-global" }]
 "~/.inputrc" = {}
 "~/.config/starship.toml" = { source = "~/dotfiles/starship.toml" }
 "~/.config/powershell" = { source = "~/dotfiles/powershell" }
+# A copy, not a symlink: `apm compile -g` rejects a symlinked manifest. This is the
+# empty default; `persona:apply` replaces it with personas/<name>.apm.yml.
+"~/.apm/apm.yml" = { source = "~/dotfiles/.apm/apm.yml", mode = "copy" }
 "~/.apm/config.json" = {}
 "~/.apm/marketplaces.json" = {}
 # "~/.apm/marketplaces.json" = { mode = "track" }
@@ -163,10 +166,33 @@ env = { APM_NO_SCRIPTS = "1" }
 run = "apm compile --global"
 
 [tasks."apm:sync-global"]
-description = "Update, install, and compile the global APM configuration"
+description = "Install and compile the global APM configuration at its locked versions"
 env = { APM_NO_SCRIPTS = "1", MISE_AUTO_INSTALL = "false" }
 run = [
-    "apm update --global --yes",
     "apm install --global",
     "apm compile --global",
+    { task = "apm:link-claude-skills" },
 ]
+
+[tasks."apm:link-claude-skills"]
+description = "Link skills APM can't deploy to Claude Code from ~/.agents/skills"
+shell = "pwsh -NoProfile -Command"
+# An empty run_windows skips the task on Windows (so apm:sync-global's
+# dependency on it is a no-op there).
+run_windows = []
+run = '''
+$ErrorActionPreference = 'Stop'
+$linkType = 'SymbolicLink'
+foreach ($name in @('kubernetes-skill')) {
+    $source = Join-Path $HOME ".agents/skills/$name"
+    $target = Join-Path $HOME ".claude/skills/$name"
+    if (-not (Test-Path -LiteralPath $source)) {
+        Write-Warning "[apm:link-claude-skills] $source is missing; nothing to link"
+        continue
+    }
+    if (Test-Path -LiteralPath $target) { continue }
+    New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+    New-Item -ItemType $linkType -Path $target -Target $source | Out-Null
+    Write-Output "[apm:link-claude-skills] linked $name"
+}
+'''

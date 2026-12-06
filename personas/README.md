@@ -76,6 +76,7 @@ Omitting `PERSONA` runs a clean base bootstrap (ideal for ephemeral Codespaces /
 - `~/.config/fnox/config.local.toml` — mise-managed symlink to curated `personas/<name>.fnox.toml`; directly imported by the machine-owned root alongside `config.global.toml`
 - `~/.config/fnox/providers.local.toml` — generated persona provider input to the machine-owned root
 - `~/.config/fnox/backend.local.toml` — mise-managed symlink to `.config/fnox/backends/<backend>.toml`
+- `~/.config/apm/persona.apm.yml` (mode 600) and `~/.apm/apm.yml` — the persona's APM user manifest, decrypted from `personas/<name>.apm.yaml` (SOPS + age, same recipients and one-way policy as `personas/<name>.yaml`; `persona:apply` checks them before decrypting) and staged, then copied by mise (not symlinked: `apm compile -g` rejects a symlink). It lists the APM packages the persona installs (`neo` lists the `ai/` and `agents/` projects). With no `.apm.yaml`, a plaintext `personas/<name>.apm.yml` is used, else a manifest with no dependencies. A machine with no persona keeps the empty default, `.apm/apm.yml`. `persona:reset` restores the default and deletes the staged file; `mise run apm:sync-global` installs what the manifest lists.
 - `~/.config/mise/conf.d/persona/mise.local.toml` (gitignored) — the three `[dotfiles]` symlink declarations, static `DOTFILES_ACTIVE_PERSONA`, `PERSONA_BACKEND`, OS-appropriate `SSH_AUTH_SOCK` (for `1password`/`bitwarden` only), `PERSONA_WSL_SSH_RELAY = "1"` (on WSL with `1password`/`bitwarden` only), and macOS `[bootstrap.macos.launchd.agents.persona-ssh-agent]`
 - `~/.config/mise/miserc.local.toml` (gitignored) — selects `backend-<backend>` while preserving workspace environments such as `coder`
 
@@ -163,7 +164,8 @@ PERSONA=commander-lock mise run persona:apply
    # edit personas/trinity.yaml
    sops encrypt -i personas/trinity.yaml
    ```
-4. Verify only the intended recipients are listed:
+4. Optional: choose the APM packages this persona installs. Add a `.sops.yaml` rule for `personas/<name>.apm.yaml` with the same recipients as the persona file, write an APM user manifest (see `.apm/apm.yml`) and encrypt it in place with `sops encrypt -i personas/<name>.apm.yaml`. Without one, `persona:apply` installs no APM packages.
+5. Verify only the intended recipients are listed:
    ```sh
    yq '.sops.age[].recipient' personas/trinity.yaml
    ```
