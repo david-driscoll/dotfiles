@@ -319,14 +319,21 @@ by the APM executable gate, and not every target supports global deployment.
 #### Agent config across machines
 
 Add shared skills, plugins, and MCP servers to `ai/apm.yml` or
-`agents/apm.yml`. Which of them a machine installs is its persona's choice: the
-user manifest `~/.apm/apm.yml` is a copy of `personas/<name>.apm.yml` (for
-`neo`, `personas/neo.apm.yml`, which lists both projects), and `.apm/apm.yml`,
-the default for a machine with no persona, is empty. `PERSONA=<name> mise run
-persona:apply` copies the persona's manifest into place and `persona:reset`
-restores the empty one. It's a copy because `apm compile -g` rejects a symlink,
-so after editing a manifest run `mise dot apply --force '~/.apm/apm.yml'` to copy
-it again (`persona:apply` backs up a `~/.apm/apm.yml` it doesn't recognise first).
+`agents/apm.yml`. Which of them a machine installs is its persona's choice:
+`~/.apm/apm.yml` is a copy of the persona's manifest, `personas/<name>.apm.yaml`
+(for `neo`, which lists both projects), and `.apm/apm.yml`, the default for a
+machine with no persona, is empty. The persona manifest is SOPS-encrypted to the
+same recipients as `personas/<name>.yaml`, so what a persona installs stays out
+of this public repo. `PERSONA=<name> mise run persona:apply` decrypts it with the
+persona's age key, stages it at `~/.config/apm/persona.apm.yml` (owner-readable)
+and has mise copy it to `~/.apm/apm.yml`; `persona:reset` restores the empty
+default and removes the staged file. It's a copy because `apm compile -g`
+rejects a symlink. To change what a persona installs, run `sops
+personas/<name>.apm.yaml`, then `persona:apply` again (it backs up a
+`~/.apm/apm.yml` it didn't generate first). A persona with no `.apm.yaml` can
+use a plaintext `personas/<name>.apm.yml` instead. Renovate can't read the
+encrypted manifest, so commit-pinned skills belong in `ai/apm.yml` or
+`agents/apm.yml`.
 Native MCP config files and `~/.apm/apm.lock.yaml` stay machine-local. Keep the
 persona manifest flat: MCP servers declared by a package the manifest reaches
 through another package are parked until approved.

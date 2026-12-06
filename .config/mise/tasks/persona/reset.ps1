@@ -121,12 +121,13 @@ if (-not $isSyntheticHome -and $fnoxConfigDir -eq (Join-Path $homeDir '.config/f
     $fnoxTargetRoot = '~/.config/fnox'
 }
 # ~/.apm/apm.yml goes back to the empty default manifest (.apm/apm.yml).
+$apmStaged = Join-Path $homeDir '.config/apm/persona.apm.yml'
 $apmTarget = Join-Path $homeDir '.apm/apm.yml'
 $apmTargetRoot = if ($isSyntheticHome) { $apmTarget.Replace('\', '/') } else { '~/.apm/apm.yml' }
 $dotfilesDir = if ($env:PERSONA_DOTFILES_DIR) { $env:PERSONA_DOTFILES_DIR } else { Join-Path $homeDir 'dotfiles' }
 $apmItem = Get-Item -LiteralPath $apmTarget -Force -ErrorAction SilentlyContinue
 if ($apmItem -and -not $apmItem.PSIsContainer -and (Test-Path -LiteralPath $apmTarget) -and
-    -not (Test-ApmManifestTracked -Path $apmTarget -DotfilesDir $dotfilesDir)) {
+    -not (Test-ApmManifestRestorable -Path $apmTarget -DotfilesDir $dotfilesDir)) {
     $apmBackup = "$apmTarget.persona-backup-$([Guid]::NewGuid().ToString('N'))"
     Copy-Item -LiteralPath $apmTarget -Destination $apmBackup
     Write-Output "[persona:reset] Preserved previous file at $apmBackup"
@@ -140,6 +141,10 @@ if ($IsWindows) {
     & mise dot apply --yes --force "$fnoxTargetRoot/config.global.toml" "$fnoxTargetRoot/backend.local.toml" $apmTargetRoot
     if ($LASTEXITCODE -ne 0) { throw 'mise failed to restore the base fnox configuration and APM manifest.' }
     Write-Output "[persona:reset] Restored base fnox configuration at $fnoxGlobalTarget and the default APM manifest at $apmTarget"
+    if (Test-Path -LiteralPath $apmStaged) {
+        Remove-Item -LiteralPath $apmStaged -Force
+        Write-Output "[persona:reset] Removed $apmStaged"
+    }
 }
 
 # On real macOS, unload the persona SSH agent LaunchAgent
