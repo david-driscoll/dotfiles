@@ -234,6 +234,7 @@ try {
         }
     }
     New-Item -ItemType Directory -Path (Join-Path $testDotfiles 'personas') -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'personas/_default.apm') -Destination (Join-Path $testDotfiles 'personas/_default.apm') -Recurse -Force
 
     # Rewrite ~/dotfiles paths in copied git/gitconfig and gitconfig.local.tera so git resolves fully inside $testRoot.
     $testDotfilesPosix = $testDotfiles.Replace('\', '/')
@@ -313,6 +314,14 @@ try {
         Assert-Condition -Condition ($fnoxCfg -match '\[audit\]' -and $fnoxCfg -match 'enabled\s*=\s*true') -Message '.config/fnox/config.toml preserves [audit]'
         Assert-Condition -Condition ($fnoxCfg -match 'idle_timeout\s*=\s*"8h"' -and $fnoxCfg -match 'cache_ttl\s*=\s*"30m"' -and $fnoxCfg -match 'max_cache_ttl\s*=\s*"4h"') -Message '.config/fnox/config.toml preserves daemon TTLs'
         Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $repoRoot '.config/fnox/README.md')) -Message '.config/fnox/README.md is preserved'
+        $userApmManifest = Get-Content -LiteralPath (Join-Path $repoRoot '.apm/apm.yml') -Raw
+        Assert-Condition -Condition ($userApmManifest -match '(?m)^\s*-\s+~/\.config/apm/persona/\s*$') -Message '.apm/apm.yml depends on the persona APM package folder'
+        foreach ($apmPackage in @('_default.apm', 'neo.apm')) {
+            $apmPackageManifest = Join-Path $repoRoot "personas/$apmPackage/apm.yml"
+            Assert-Condition -Condition (Test-Path -LiteralPath $apmPackageManifest -PathType Leaf) -Message "personas/$apmPackage/apm.yml exists"
+            $apmPackageName = & yq -r '.name' $apmPackageManifest
+            Assert-Condition -Condition ($LASTEXITCODE -eq 0 -and $apmPackageName -eq 'persona') -Message "personas/$apmPackage/apm.yml is a valid APM package named persona"
+        }
 
         $macosCfg = Get-Content -LiteralPath (Join-Path $repoRoot '.config/mise/config.macos.toml') -Raw
         Assert-Condition -Condition ($macosCfg -notmatch '(?m)^\s*SSH_AUTH_SOCK\s*=' -and $macosCfg -notmatch '1Password/ssh/agent\.toml' -and $macosCfg -notmatch 'config\.macos\.toml') -Message '.config/mise/config.macos.toml has no hardcoded 1Password / SSH_AUTH_SOCK / fnox overrides'
@@ -390,6 +399,8 @@ function fnox { [CmdletBinding()] param([Parameter(ValueFromRemainingArguments =
         $fnoxCheck = & fnox --no-daemon -c (Join-Path $testFnoxConfig 'config.toml') config-files 2>&1
         Assert-Condition -Condition ($LASTEXITCODE -eq 0) -Message "fnox config-files succeeds cleanly after base bootstrap ($($fnoxCheck -join '; '))"
 
+        $baseApmLink = Get-Item -LiteralPath (Join-Path $testHome '.config/apm/persona') -Force
+        Assert-Condition -Condition ($baseApmLink.LinkType -eq 'SymbolicLink' -and (Split-Path -Leaf $baseApmLink.ResolvedTarget) -eq '_default.apm') -Message '~/.config/apm/persona links the empty default APM package without PERSONA'
         Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testHome '.gitconfig.machine'))) -Message 'No ~/.gitconfig.machine generated without PERSONA'
         Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml'))) -Message 'No persona local fragment generated without PERSONA'
         Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testMiseConfig 'conf.d/backends/mise.backend-1password.toml')) -Message '~/.config/mise/conf.d/backends deployed by base bootstrap'
@@ -702,6 +713,10 @@ fnox:
         foreach ($linkName in @('config.local.toml', 'config.global.toml', 'backend.local.toml')) {
             Assert-Condition -Condition ((Get-Item -LiteralPath (Join-Path $testFnoxConfig $linkName)).LinkType -eq 'SymbolicLink') -Message "mise created a real $linkName symlink"
         }
+        $apmPersonaLink = Get-Item -LiteralPath (Join-Path $testHome '.config/apm/persona') -Force
+        Assert-Condition -Condition ($apmPersonaLink.LinkType -eq 'SymbolicLink' -and (Split-Path -Leaf $apmPersonaLink.ResolvedTarget) -eq 'neo.apm') -Message 'persona:apply links ~/.config/apm/persona to personas/neo.apm'
+        Assert-Condition -Condition ((Test-Path -LiteralPath (Join-Path $testDotfiles 'personas/neo.apm/apm.yml') -PathType Leaf) -and (Test-Path -LiteralPath (Join-Path $testHome '.config/apm/persona/apm.yml') -PathType Leaf)) -Message 'The linked APM persona folder holds an apm.yml'
+        Assert-Condition -Condition ($misePersona -match 'config/apm/persona"\s*=\s*\{ source = ".*personas/neo\.apm", mode = "symlink"') -Message 'The persona fragment declares the APM persona folder link'
         $neoStore = Join-Path $testDotfiles 'personas/neo.fnox.toml'
         $neoProfile = & yq -p=toml -o=json '.secrets' (Join-Path $testFnoxConfig 'config.toml') | ConvertFrom-Json
         Assert-Condition -Condition ($neoProfile.SOPS_AGE_KEY.provider -eq 'op' -and $neoProfile.SOPS_AGE_KEY.value -eq 'age.key/credential' -and
@@ -1000,6 +1015,10 @@ case "`$*" in *age/the-oracle*) cat '$oracleKeyFile' ;; *) echo 'entry not found
         foreach ($profilePath in $profileHashes.Keys) {
             Assert-Condition -Condition ((Get-FileHash -LiteralPath $profilePath).Hash -eq $profileHashes[$profilePath]) -Message "persona:reset preserved saved profile $([IO.Path]::GetFileName($profilePath))"
         }
+
+        $resetApmLink = Get-Item -LiteralPath (Join-Path $testHome '.config/apm/persona') -Force
+        Assert-Condition -Condition ($resetApmLink.LinkType -eq 'SymbolicLink' -and (Split-Path -Leaf $resetApmLink.ResolvedTarget) -eq '_default.apm') -Message 'persona:reset links ~/.config/apm/persona back to the empty default APM package'
+        Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testDotfiles 'personas/neo.apm/apm.yml') -PathType Leaf) -Message 'persona:reset preserved personas/neo.apm/apm.yml'
 
         $fnoxAfterReset = & fnox --no-daemon -c (Join-Path $testFnoxConfig 'config.toml') config-files 2>&1
         Assert-Condition -Condition ($LASTEXITCODE -eq 0) -Message 'fnox config-files succeeds cleanly after persona:reset'

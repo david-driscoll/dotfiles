@@ -120,14 +120,24 @@ $fnoxTargetRoot = if ($isSyntheticHome) { $fnoxConfigDir.Replace('\', '/') } els
 if (-not $isSyntheticHome -and $fnoxConfigDir -eq (Join-Path $homeDir '.config/fnox')) {
     $fnoxTargetRoot = '~/.config/fnox'
 }
+# The APM persona folder link goes back to the base (empty) package.
+$apmPersonaTarget = Join-Path $homeDir '.config/apm/persona'
+$apmTargetRoot = if ($isSyntheticHome) { $apmPersonaTarget.Replace('\', '/') } else { '~/.config/apm/persona' }
+$apmItem = Get-Item -LiteralPath $apmPersonaTarget -Force -ErrorAction SilentlyContinue
+if ($apmItem -and -not $apmItem.LinkType) {
+    $apmBackup = "$apmPersonaTarget.persona-backup-$([Guid]::NewGuid().ToString('N'))"
+    Move-Item -LiteralPath $apmPersonaTarget -Destination $apmBackup
+    Write-Output "[persona:reset] Preserved previous APM persona folder at $apmBackup"
+}
 if ($IsWindows) {
     $targetArgs = @('config.global.toml', 'backend.local.toml') |
         ForEach-Object { "'$("$fnoxTargetRoot/$_".Replace("'", "''"))'" }
+    $targetArgs += "'$($apmTargetRoot.Replace("'", "''"))'"
     Write-Output "[persona:reset] In an administrator PowerShell window run: mise dot apply --yes --force $($targetArgs -join ' ')"
 } else {
-    & mise dot apply --yes --force "$fnoxTargetRoot/config.global.toml" "$fnoxTargetRoot/backend.local.toml"
-    if ($LASTEXITCODE -ne 0) { throw 'mise failed to restore the base fnox configuration.' }
-    Write-Output "[persona:reset] Restored base fnox configuration at $fnoxGlobalTarget"
+    & mise dot apply --yes --force "$fnoxTargetRoot/config.global.toml" "$fnoxTargetRoot/backend.local.toml" $apmTargetRoot
+    if ($LASTEXITCODE -ne 0) { throw 'mise failed to restore the base fnox and APM configuration.' }
+    Write-Output "[persona:reset] Restored base fnox configuration at $fnoxGlobalTarget and the APM persona folder at $apmPersonaTarget"
 }
 
 # On real macOS, unload the persona SSH agent LaunchAgent

@@ -323,7 +323,14 @@ Add shared skills, plugins, and MCP servers to `ai/apm.yml` or
 to `~/.apm/apm.yml`, because `apm compile -g` rejects a symlink. Native MCP
 config files and `~/.apm/apm.lock.yaml` stay machine-local. On a machine that
 already has its own `~/.apm/apm.yml`, check it for entries you want to keep, then
-replace it once with `mise dot apply --force '~/.apm/apm.yml'`.
+replace it once with `mise dot apply --force '~/.apm/apm.yml' '~/.config/apm/persona'`.
+
+Packages only one persona needs go in `personas/<name>.apm/apm.yml` (for example
+`personas/neo.apm/apm.yml`). The user manifest depends on `~/.config/apm/persona`,
+a symlink to the empty `personas/_default.apm` until `PERSONA=<name> mise run
+persona:apply` points it at the persona's folder; `persona:reset` points it back.
+The link is to the folder because APM rejects a symlinked `apm.yml`. Run
+`mise run apm:sync-global` afterwards to install or remove those packages.
 
 APM never overwrites state it can't prove it wrote, and then rolls the sync back:
 
@@ -342,6 +349,14 @@ deep-wiki as whole plugins; Foundry and the general set skill by skill. Python
 and Java SDK sets are left out, though the Foundry entries include some Python
 and Java skills. Keep every entry on the same pinned commit, and list a skill
 that appears in two sets only once.
+
+Renovate updates any manifest entry pinned to a commit (`owner/repo/path#<sha>`,
+or `git:` with `ref: <sha>`) to the latest commit on `main`, in one pull request
+per repository that never automerges. It holds `microsoft/skills` for now:
+upstream moved the Foundry skills, so the 23 Foundry entries stop resolving at
+its head. Re-map them, re-pin every entry to one commit, then delete the
+`microsoft/skills` rule in `renovate.json`. Unpinned entries follow the lockfile
+and `mise run apm:update-global` instead.
 
 If a machine still has direct installs of plugins APM now delivers, remove them
 with `claude plugin uninstall <plugin>@<marketplace>` so Claude doesn't load two

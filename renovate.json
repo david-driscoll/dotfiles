@@ -50,6 +50,21 @@
         "hk"
       ],
       "groupName": "hk"
+    },
+    {
+      "description": "Skills and plugins pinned to a commit in an APM manifest (ai/apm.yml, agents/apm.yml). Bumps need a reviewed PR, because a new upstream commit can move or rename the folders a pin points at. Git digests carry no release timestamp, so the 24-hour minimumReleaseAge would otherwise hold them forever.",
+      "matchDatasources": [
+        "git-refs"
+      ],
+      "automerge": false,
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Hold microsoft/skills at its pinned commit. Upstream moved the Foundry skills out of .github/plugins/microsoft-foundry/skills (23 pinned entries in ai/apm.yml no longer resolve at the current head, so `apm install` fails). Re-map those entries, re-pin them to one commit, then delete this rule.",
+      "matchDepNames": [
+        "microsoft/skills"
+      ],
+      "enabled": false
     }
   ],
   "customManagers": [
@@ -78,6 +93,20 @@
       "matchStrings": [
         "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n[^\\n]*\\bTAG=\"(?<currentValue>[^\"]+)\"\\s*\\n[^\\n]*\\bSHA256=\"(?<currentDigest>[a-f0-9]{64})\""
       ]
+    },
+    {
+      "description": "Skills pinned to a commit in APM manifests: `owner/repo[/path]#<sha>` and the object form `git: owner/repo` + `ref: <sha>`. Tracks the latest commit on main (git-refs) and rewrites the sha. Every entry for one repo moves together, so a repo's entries stay on one commit.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)apm\\.yml$/"
+      ],
+      "matchStrings": [
+        "-\\s+(?<depName>[\\w.-]+/[\\w.-]+)(?:/[^\\s#]*)?#(?<currentDigest>[a-f0-9]{40})\\b",
+        "git:\\s*(?<depName>[\\w.-]+/[\\w.-]+)\\s*\\n(?:\\s+path:[^\\n]*\\n)?\\s+ref:\\s*(?<currentDigest>[a-f0-9]{40})\\b"
+      ],
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://github.com/{{{depName}}}",
+      "currentValueTemplate": "main"
     }
   ]
 }
