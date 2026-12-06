@@ -455,6 +455,7 @@ function Test-ApmManifestTracked {
         replacing a copy of any of them loses nothing and needs no backup.
     #>
     [CmdletBinding()]
+    [OutputType([bool])]
     param(
         [Parameter(Mandatory)][string]$Path,
         [Parameter(Mandatory)][string]$DotfilesDir
