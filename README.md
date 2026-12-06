@@ -348,7 +348,7 @@ APM never overwrites state it can't prove it wrote, and then rolls the sync back
 Claude Code can't load some packages as native plugins at user scope. List those
 skill by skill (`owner/repo/path/to/skill`) so APM deploys plain skills. A skill
 at a repo's root can't be listed that way; add its name to the
-`apm:link-claude-skills` task instead.
+`apm:link-claude-skills` task instead (that task is skipped on Windows).
 
 `microsoft/skills` is listed by set in `ai/apm.yml`: .NET, TypeScript, Rust and
 deep-wiki as whole plugins, the general skills one by one. The Python, Java and
