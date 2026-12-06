@@ -1,0 +1,9 @@
+name: persona
+version: 1.0.0
+description: APM packages for the neo persona
+# Only machines that apply the neo persona (`PERSONA=neo`) install these. The
+# user manifest (.apm/apm.yml) depends on this folder through
+# ~/.config/apm/persona, which `mise run persona:apply` links here.
+# Pin skills to a commit (owner/repo/path#<sha>) and Renovate keeps them current.
+dependencies:
+  apm: []

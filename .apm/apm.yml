@@ -12,6 +12,9 @@ dependencies:
   apm:
     - ~/dotfiles/ai/
     - ~/dotfiles/agents/
+    # The selected persona's own packages (a link `persona:apply` points at
+    # personas/<name>.apm; personas/_default.apm, which is empty, when none is).
+    - ~/.config/apm/persona/
   mcp: []
 includes: auto
 scripts: {}

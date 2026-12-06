@@ -33,7 +33,8 @@ dependencies:
     # microsoft/skills, by chosen set (no Python or Java SDK sets). Pinned before
     # upstream commit c5b4c009 introduced a broken Foundry skill symlink
     # (.github/plugins/microsoft-foundry/skills/foundry-governance); keep every
-    # entry below on the same commit.
+    # entry below on the same commit. Renovate holds this pin (renovate.json):
+    # at upstream's head the Foundry folders below no longer exist.
     - microsoft/skills/.github/plugins/azure-sdk-dotnet#c3fbed17a1bedd6b5ed30ddf655766a674214872
     - microsoft/skills/.github/plugins/azure-sdk-typescript#c3fbed17a1bedd6b5ed30ddf655766a674214872
     - microsoft/skills/.github/plugins/azure-sdk-rust#c3fbed17a1bedd6b5ed30ddf655766a674214872

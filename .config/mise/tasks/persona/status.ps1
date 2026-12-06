@@ -28,6 +28,7 @@ $paths = [ordered]@{
     '~/.config/fnox/config.local.toml'    = Join-Path $fnoxConfigDir 'config.local.toml'
     '~/.config/fnox/providers.local.toml' = Join-Path $fnoxConfigDir 'providers.local.toml'
     '~/.config/fnox/backend.local.toml'   = Join-Path $fnoxConfigDir 'backend.local.toml'
+    '~/.config/apm/persona'               = Join-Path $homeDir '.config/apm/persona'
     '~/.config/mise/conf.d/persona/mise.local.toml' = Join-Path $miseConfigDir 'conf.d/persona/mise.local.toml'
     '~/.config/mise/miserc.local.toml'    = Join-Path $miseConfigDir 'miserc.local.toml'
 }
@@ -38,6 +39,10 @@ foreach ($entry in $paths.GetEnumerator()) {
     }
     if ($state -eq 'present' -and $entry.Key -in @('~/.config/fnox/config.local.toml', '~/.config/fnox/config.global.toml', '~/.config/fnox/backend.local.toml')) {
         $state = if ((Get-Item -LiteralPath $entry.Value -Force).LinkType -eq 'SymbolicLink') { 'symlink' } else { 'present (not a symlink)' }
+    }
+    if ($state -eq 'present' -and $entry.Key -eq '~/.config/apm/persona') {
+        $apmLink = Get-Item -LiteralPath $entry.Value -Force
+        $state = if ($apmLink.LinkType -eq 'SymbolicLink') { "symlink -> $($apmLink.ResolvedTarget)" } else { 'present (not a symlink)' }
     }
     Write-Output ("{0,-38} {1}" -f $entry.Key, $state)
 }

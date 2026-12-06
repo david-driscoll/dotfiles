@@ -411,6 +411,34 @@ function Get-KeychainProviderToml {
 # Generated files
 # ---------------------------------------------------------------------------
 
+function Initialize-PersonaApmPackage {
+    <#
+    .SYNOPSIS
+        Ensure personas/<name>.apm/apm.yml exists so the persona's APM package folder can be linked.
+    .DESCRIPTION
+        The folder holds APM dependencies only this persona installs. The user manifest depends on
+        ~/.config/apm/persona, which persona:apply points at this folder. An existing manifest is
+        left untouched; a missing one is created empty.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$Directory,
+        [Parameter(Mandatory)][string]$Name
+    )
+    New-Item -ItemType Directory -Path $Directory -Force | Out-Null
+    $manifest = Join-Path $Directory 'apm.yml'
+    if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
+        $lines = @(
+            'name: persona'
+            'version: 1.0.0'
+            "description: APM packages for the $Name persona"
+            'dependencies:'
+            '  apm: []'
+        )
+        Set-Content -LiteralPath $manifest -Value (($lines -join "`n") + "`n") -Encoding utf8NoBOM
+    }
+}
+
 function Initialize-FnoxPersonaStore {
     param(
         [Parameter(Mandatory)][string]$Path,
