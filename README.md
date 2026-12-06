@@ -319,18 +319,17 @@ by the APM executable gate, and not every target supports global deployment.
 #### Agent config across machines
 
 Add shared skills, plugins, and MCP servers to `ai/apm.yml` or
-`agents/apm.yml`. The user manifest (`.apm/apm.yml`) pulls in both and is copied
-to `~/.apm/apm.yml`, because `apm compile -g` rejects a symlink. Native MCP
-config files and `~/.apm/apm.lock.yaml` stay machine-local. On a machine that
-already has its own `~/.apm/apm.yml`, check it for entries you want to keep, then
-replace it once with `mise dot apply --force '~/.apm/apm.yml' '~/.config/apm/persona'`.
-
-Packages only one persona needs go in `personas/<name>.apm/apm.yml` (for example
-`personas/neo.apm/apm.yml`). The user manifest depends on `~/.config/apm/persona`,
-a symlink to the empty `personas/_default.apm` until `PERSONA=<name> mise run
-persona:apply` points it at the persona's folder; `persona:reset` points it back.
-The link is to the folder because APM rejects a symlinked `apm.yml`. Run
-`mise run apm:sync-global` afterwards to install or remove those packages.
+`agents/apm.yml`. Which of them a machine installs is its persona's choice: the
+user manifest `~/.apm/apm.yml` is a copy of `personas/<name>.apm.yml` (for
+`neo`, `personas/neo.apm.yml`, which lists both projects), and `.apm/apm.yml`,
+the default for a machine with no persona, is empty. `PERSONA=<name> mise run
+persona:apply` copies the persona's manifest into place and `persona:reset`
+restores the empty one. It's a copy because `apm compile -g` rejects a symlink,
+so after editing a manifest run `mise dot apply --force '~/.apm/apm.yml'` to copy
+it again (`persona:apply` backs up a `~/.apm/apm.yml` it doesn't recognise first).
+Native MCP config files and `~/.apm/apm.lock.yaml` stay machine-local. Keep the
+persona manifest flat: MCP servers declared by a package the manifest reaches
+through another package are parked until approved.
 
 APM never overwrites state it can't prove it wrote, and then rolls the sync back:
 
@@ -345,18 +344,16 @@ at a repo's root can't be listed that way; add its name to the
 `apm:link-claude-skills` task instead.
 
 `microsoft/skills` is listed by set in `ai/apm.yml`: .NET, TypeScript, Rust and
-deep-wiki as whole plugins; Foundry and the general set skill by skill. Python
-and Java SDK sets are left out, though the Foundry entries include some Python
-and Java skills. Keep every entry on the same pinned commit, and list a skill
-that appears in two sets only once.
+deep-wiki as whole plugins, the general skills one by one. The Python, Java and
+Foundry sets are left out (upstream moved the Foundry skills, so they'd no
+longer resolve at its head). Keep every entry on the same pinned commit, and
+list a skill that appears in two sets only once.
 
 Renovate updates any manifest entry pinned to a commit (`owner/repo/path#<sha>`,
 or `git:` with `ref: <sha>`) to the latest commit on `main`, in one pull request
-per repository that never automerges. It holds `microsoft/skills` for now:
-upstream moved the Foundry skills, so the 23 Foundry entries stop resolving at
-its head. Re-map them, re-pin every entry to one commit, then delete the
-`microsoft/skills` rule in `renovate.json`. Unpinned entries follow the lockfile
-and `mise run apm:update-global` instead.
+per repository that never automerges. Check that every entry still resolves at
+the new commit before merging, because Renovate can't. Unpinned entries follow
+the lockfile and `mise run apm:update-global` instead.
 
 If a machine still has direct installs of plugins APM now delivers, remove them
 with `claude plugin uninstall <plugin>@<marketplace>` so Claude doesn't load two

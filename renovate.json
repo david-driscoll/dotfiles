@@ -58,13 +58,6 @@
       ],
       "automerge": false,
       "minimumReleaseAge": null
-    },
-    {
-      "description": "Hold microsoft/skills at its pinned commit. Upstream moved the Foundry skills out of .github/plugins/microsoft-foundry/skills (23 pinned entries in ai/apm.yml no longer resolve at the current head, so `apm install` fails). Re-map those entries, re-pin them to one commit, then delete this rule.",
-      "matchDepNames": [
-        "microsoft/skills"
-      ],
-      "enabled": false
     }
   ],
   "customManagers": [

@@ -411,32 +411,64 @@ function Get-KeychainProviderToml {
 # Generated files
 # ---------------------------------------------------------------------------
 
-function Initialize-PersonaApmPackage {
+function Initialize-PersonaApmManifest {
     <#
     .SYNOPSIS
-        Ensure personas/<name>.apm/apm.yml exists so the persona's APM package folder can be linked.
+        Ensure personas/<name>.apm.yml exists so persona:apply can copy it to ~/.apm/apm.yml.
     .DESCRIPTION
-        The folder holds APM dependencies only this persona installs. The user manifest depends on
-        ~/.config/apm/persona, which persona:apply points at this folder. An existing manifest is
-        left untouched; a missing one is created empty.
+        The file is the persona's APM user manifest. An existing manifest is left untouched; a
+        missing one is created with the default targets and no dependencies.
     #>
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory)][string]$Directory,
+        [Parameter(Mandatory)][string]$Path,
         [Parameter(Mandatory)][string]$Name
     )
-    New-Item -ItemType Directory -Path $Directory -Force | Out-Null
-    $manifest = Join-Path $Directory 'apm.yml'
-    if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
+    New-Item -ItemType Directory -Path (Split-Path -Parent $Path) -Force | Out-Null
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         $lines = @(
-            'name: persona'
+            "name: $Name"
             'version: 1.0.0'
-            "description: APM packages for the $Name persona"
+            "description: APM user manifest for the $Name persona"
+            'targets:'
+            '  - claude'
+            '  - copilot'
+            '  - opencode'
+            '  - gemini'
+            '  - antigravity'
             'dependencies:'
             '  apm: []'
+            '  mcp: []'
+            'includes: auto'
+            'scripts: {}'
         )
-        Set-Content -LiteralPath $manifest -Value (($lines -join "`n") + "`n") -Encoding utf8NoBOM
+        Set-Content -LiteralPath $Path -Value (($lines -join "`n") + "`n") -Encoding utf8NoBOM
     }
+}
+
+function Test-ApmManifestTracked {
+    <#
+    .SYNOPSIS
+        True when a user APM manifest is byte-identical to one the dotfiles repo tracks.
+    .DESCRIPTION
+        The default (.apm/apm.yml) and every persona manifest (personas/*.apm.yml) are in git, so
+        replacing a copy of any of them loses nothing and needs no backup.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][string]$DotfilesDir
+    )
+    $hash = (Get-FileHash -LiteralPath $Path).Hash
+    $tracked = @(Join-Path $DotfilesDir '.apm/apm.yml')
+    $personasDir = Join-Path $DotfilesDir 'personas'
+    if (Test-Path -LiteralPath $personasDir) {
+        $tracked += @(Get-ChildItem -LiteralPath $personasDir -Filter '*.apm.yml' -File | ForEach-Object { $_.FullName })
+    }
+    foreach ($candidate in $tracked) {
+        if ((Test-Path -LiteralPath $candidate -PathType Leaf) -and (Get-FileHash -LiteralPath $candidate).Hash -eq $hash) { return $true }
+    }
+    return $false
 }
 
 function Initialize-FnoxPersonaStore {
