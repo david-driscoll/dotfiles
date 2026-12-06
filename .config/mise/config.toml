@@ -177,9 +177,12 @@ run = [
 [tasks."apm:link-claude-skills"]
 description = "Link skills APM can't deploy to Claude Code from ~/.agents/skills"
 shell = "pwsh -NoProfile -Command"
+# An empty run_windows skips the task on Windows (so apm:sync-global's
+# dependency on it is a no-op there).
+run_windows = []
 run = '''
 $ErrorActionPreference = 'Stop'
-$linkType = if ($IsWindows) { 'Junction' } else { 'SymbolicLink' }
+$linkType = 'SymbolicLink'
 foreach ($name in @('kubernetes-skill')) {
     $source = Join-Path $HOME ".agents/skills/$name"
     $target = Join-Path $HOME ".claude/skills/$name"
