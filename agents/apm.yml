@@ -17,8 +17,24 @@ dependencies:
   apm:
   - emaynard/claude-family-history-research-skill#v1.0.6
   - Agents365-ai/drawio-skill/skills/drawio-skill
-  - lukasniessen/kubernetes-skill
-  - fluxcd/agent-skills
+  # Its SKILL.md sits at the repo root beside a marketplace.json, so APM can't
+  # give it to Claude; `mise run apm:link-claude-skills` links it in instead.
+  - git: lukasniessen/kubernetes-skill
+    targets: [copilot, opencode, gemini, antigravity]
+  # Listed by path so the other tools get plain skills. Claude is left out: it
+  # gets these and the fluxcd agent from gitops-skills@fluxcd in agents.yml.
+  - git: fluxcd/agent-skills
+    path: skills/gitops-cluster-debug
+    targets: [copilot, opencode, gemini, antigravity]
+  - git: fluxcd/agent-skills
+    path: skills/gitops-knowledge
+    targets: [copilot, opencode, gemini, antigravity]
+  - git: fluxcd/agent-skills
+    path: skills/gitops-repo-audit
+    targets: [copilot, opencode, gemini, antigravity]
+  - git: fluxcd/agent-skills
+    path: agents/github-copilot/fluxcd.agent.md
+    targets: [copilot]
   - tt-a1i/archify/archify
   - blader/humanizer
   # BagelHole/DevOps-Security-Agent-Skills is not a marketplace repo; each skill is listed by path.
