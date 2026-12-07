@@ -128,6 +128,12 @@ checksum_source = "mise-versions"
 url = "https://github.com/direnv/direnv/releases/download/v2.38.2/direnv.darwin-amd64"
 url_api = "https://api.github.com/repos/direnv/direnv/releases/assets/627455432"
 
+[tools.direnv."platforms.windows-x64"]
+checksum = "sha256:62a6a16a3473b8e03c2cdc4e2099655bd4284f6da92122b96d78cdce724d4064"
+checksum_source = "mise-versions"
+url = "https://github.com/direnv/direnv/releases/download/v2.38.2/direnv.windows-amd64.exe"
+url_api = "https://api.github.com/repos/direnv/direnv/releases/assets/627455613"
+
 [[tools.eza]]
 version = "0.23.5"
 backend = "vfox:eza"
@@ -392,6 +398,7 @@ uv = { path = "locks/mise.macos/pipx-b2/5.0.4", digest = "sha256:5f63db4f40833ab
 version = "4.6.7"
 backend = "pipx:jupyterlab"
 specifiers = ["4.6.7"]
+uv = { path = "locks/mise.macos/pipx-jupyterlab/4.6.7", digest = "sha256:37bf709c21280663eac03ad1350adac144f85881d7450c9eec592377ca2b4c17" }
 
 [[tools.pulumi]]
 version = "3.279.0"
