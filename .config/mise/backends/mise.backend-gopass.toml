@@ -6,4 +6,4 @@
 PERSONA_SECRET_BACKEND = "gopass"
 
 [tools]
-gopass = "1.17.5"
+gopass = "1.17.6"
