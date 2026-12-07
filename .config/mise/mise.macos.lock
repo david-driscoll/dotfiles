@@ -389,10 +389,9 @@ specifiers = ["5.0.4"]
 uv = { path = "locks/mise.macos/pipx-b2/5.0.4", digest = "sha256:5f63db4f40833abb274dc35f77ad88b9749c33e45216eeb24d6103209f3f182a" }
 
 [[tools."pipx:jupyterlab"]]
-version = "4.6.6"
+version = "4.6.7"
 backend = "pipx:jupyterlab"
-specifiers = ["4.6.6"]
-uv = { path = "locks/mise.macos/pipx-jupyterlab/4.6.6", digest = "sha256:8d94f46250ed94aba6f402b19d6dca17cf919cbf77f4a0f802504d46ff73942e" }
+specifiers = ["4.6.7"]
 
 [[tools.pulumi]]
 version = "3.279.0"
