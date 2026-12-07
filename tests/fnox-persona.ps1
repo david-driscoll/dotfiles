@@ -51,6 +51,14 @@ try {
     Initialize-FnoxPersonaStore -Path $emptyProfile -Name 'empty'
     $empty = ((& yq -p=toml -o=json '.' $emptyProfile) -join "`n") | ConvertFrom-Json
     Assert-Profile (-not $empty.secrets.PSObject.Properties['SOPS_AGE_KEY']) 'Initializing a store without a key source does not invent an empty secret'
+
+    $pqKeyOutput = (& age-keygen -pq 2>&1) -join "`n"
+    if ($LASTEXITCODE -ne 0) { throw 'Fixture post-quantum age key generation failed.' }
+    $pqSecret = @(Get-AgeSecretsFromText -Text $pqKeyOutput)
+    $pqRecipient = [regex]::Match($pqKeyOutput, 'age1pq1[a-z0-9]+').Value
+    Assert-Profile ($pqSecret.Count -eq 1 -and $pqSecret[0].StartsWith('AGE-SECRET-KEY-PQ-1') -and
+        (Get-AgeSecretFromText -Text $pqKeyOutput) -eq $pqSecret[0]) 'Post-quantum AGE-SECRET-KEY-PQ-1 identities are recognized'
+    Assert-Profile ((Select-MatchingAgeKey -Candidates $pqSecret -Source 'fixture' -Recipients @($pqRecipient)) -eq $pqSecret[0]) 'A post-quantum identity matches its age1pq1 recipient'
     $profile = Join-Path $testRoot 'test-persona.toml'
     $legacy = Join-Path $testRoot 'legacy.toml'
     @'
@@ -116,7 +124,8 @@ NAMED = { provider = "age", value = "ciphertext", sync = { provider = "age", val
         $migrated.import -notcontains './backend.local.toml') 'Migration removes managed imports to prevent self-imports while retaining custom imports and caches'
 
     # Native CLI round trip, without vaults, keychain access or real secrets.
-    $keyOutput = (& age-keygen 2>&1) -join "`n"
+    # Classic key: released fnox (<= 1.51.0) cannot decrypt with post-quantum identities.
+    $keyOutput = (& age-keygen -pq=false 2>&1) -join "`n"
     if ($LASTEXITCODE -ne 0) { throw 'Fixture age key generation failed.' }
     $env:FNOX_AGE_KEY = [regex]::Match($keyOutput, '(?m)^AGE-SECRET-KEY-1[A-Z0-9]+').Value
     $recipient = [regex]::Match($keyOutput, 'age1[a-z0-9]+').Value

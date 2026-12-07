@@ -53,7 +53,8 @@ function Invoke-TestSection {
 }
 
 function New-EphemeralAgeKeyPair {
-    $output = & age-keygen 2>&1
+    # Classic keys: released fnox (<= 1.51.0) cannot decrypt with post-quantum identities.
+    $output = & age-keygen -pq=false 2>&1
     if ($LASTEXITCODE -ne 0) {
         throw "age-keygen failed: $($output -join "`n")"
     }

@@ -107,4 +107,15 @@ cannot bootstrap their own decryption; retain an independently available
 identity or recover the keychain entry first. Existing manual key files are not
 moved or deleted. [Age provider](https://fnox.jdx.dev/providers/age.html) · [Touch ID and sync](https://fnox.jdx.dev/guide/sync.html#touch-id-and-the-daemon)
 
+Post-quantum (`age1pq1...`) and classic recipients cannot be mixed in one age
+ciphertext. When a persona lists any post-quantum key, `persona:apply` writes only
+the post-quantum keys to `[providers.age.recipients]` and reports the classic
+labels it omitted (including the `neo` admin key while that key is classic).
+Decrypting with an `AGE-SECRET-KEY-PQ-1...` identity requires a fnox release that
+includes [jdx/fnox#1297](https://github.com/jdx/fnox/pull/1297) (newer than
+1.51.0); older fnox rejects an identity file containing a post-quantum key.
+Upgrade fnox on every machine before switching, then run `fnox reencrypt -p age`.
+SOPS-encrypted persona files are unaffected because SOPS wraps the data key for
+each recipient separately.
+
 For a read-only survey of common local credential files, use [`scripts/assess-local-secret-files.ps1`](scripts/assess-local-secret-files.ps1). It reports only paths, statuses, and heuristic indicator classes; it skips recognized `.env`, private-key, and age-identity paths without reading them. Supply only non-key configuration files as additional paths. Findings do not determine whether another file is safe or appropriate to migrate.

@@ -27,7 +27,7 @@ function Get-AgeSecretFromText {
     if ([string]::IsNullOrWhiteSpace($Text)) { return $null }
     foreach ($line in ($Text -split "`r?`n")) {
         $trimmed = $line.Trim()
-        if ($trimmed -match '^AGE-SECRET-KEY-1[A-Z0-9]+$') {
+        if ($trimmed -match '^AGE-SECRET-KEY-(PQ-)?1[A-Z0-9]+$') {
             return $trimmed
         }
     }
@@ -37,7 +37,8 @@ function Get-AgeSecretFromText {
 function Get-AgeSecretsFromText {
     param([string]$Text)
     if ([string]::IsNullOrWhiteSpace($Text)) { return @() }
-    return @($Text -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^AGE-SECRET-KEY-1[A-Z0-9]+$' })
+    # Classic X25519 (AGE-SECRET-KEY-1...) and post-quantum hybrid (AGE-SECRET-KEY-PQ-1...) identities.
+    return @($Text -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^AGE-SECRET-KEY-(PQ-)?1[A-Z0-9]+$' })
 }
 
 function Get-AgePublicKey {
@@ -216,7 +217,7 @@ function Read-PersonaKeySource {
     Write-Host '  1) 1Password'
     Write-Host '  2) Bitwarden'
     Write-Host '  3) gopass'
-    Write-Host '  4) Paste the AGE-SECRET-KEY-1... value'
+    Write-Host '  4) Paste the AGE-SECRET-KEY-1... or AGE-SECRET-KEY-PQ-1... value'
     Write-Host '  5) Skip'
     $choice = Read-PersonaValue -Prompt 'Choice' -Default $defaultChoice
 
@@ -251,7 +252,7 @@ function Read-PersonaKeySource {
             return New-PersonaKeySource -Provider 'gopass' -GopassMount $mount -Ref $path
         }
         { $_ -in '4', 'paste' } {
-            $secure = Read-Host 'Paste AGE-SECRET-KEY-1... (input hidden)' -AsSecureString
+            $secure = Read-Host 'Paste AGE-SECRET-KEY-1... or AGE-SECRET-KEY-PQ-1... (input hidden)' -AsSecureString
             $plain = [System.Net.NetworkCredential]::new('', $secure).Password
             return [pscustomobject]@{ Provider = 'paste'; Key = $plain }
         }
@@ -303,7 +304,7 @@ function Get-AgeKeysFromVault {
         $text = ($out | ForEach-Object { "$_" }) -join "`n"
         $keys = Get-AgeSecretsFromText -Text $text
         if ($code -ne 0 -or $keys.Count -eq 0) {
-            $msg = if ($code -ne 0) { ($text -replace 'AGE-SECRET-KEY-1[A-Z0-9]+', '<redacted>').Trim() } else { 'value is not an AGE-SECRET-KEY-1... key' }
+            $msg = if ($code -ne 0) { ($text -replace 'AGE-SECRET-KEY-(PQ-)?1[A-Z0-9]+', '<redacted>').Trim() } else { 'value is not an AGE-SECRET-KEY-1... or AGE-SECRET-KEY-PQ-1... key' }
             return [pscustomobject]@{ Keys = @(); Error = $msg; Label = $label }
         }
         return [pscustomobject]@{ Keys = $keys; Error = $null; Label = $label }
