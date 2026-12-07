@@ -1,3 +1,7 @@
+# The following lines were added by Docker Desktop to add commands to your PATH.
+export PATH="$PATH:/Users/david/.docker/bin"
+# End of Docker Desktop section.
+
 export PATH="$HOME/.jetbrains:$HOME/.dotnet/tools:$PATH"
 export STARSHIP_CONFIG=~/dotfiles/starship.toml
 
