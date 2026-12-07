@@ -639,14 +639,28 @@ $fnoxLines.Add('type = "age"')
 $fnoxLines.Add("default_identity = $(ConvertTo-TomlString -Value $ageDefaultIdentity)")
 $fnoxLines.Add('')
 $fnoxLines.Add('[providers.age.recipients]')
+$fnoxRecipients = [System.Collections.Generic.List[object]]::new()
 $idx = 0
 foreach ($pk in $personaAgeKeys) {
     $label = if ($idx -eq 0) { $personaName } else { "$personaName-$idx" }
-    $fnoxLines.Add("$label = $(ConvertTo-TomlString -Value ([string]$pk))")
+    $fnoxRecipients.Add([PSCustomObject]@{ Label = $label; Key = [string]$pk })
     $idx++
 }
 if ($personaName -ne 'neo' -and ($personaAgeKeys -notcontains $adminKey)) {
-    $fnoxLines.Add("neo = $(ConvertTo-TomlString -Value $adminKey)")
+    $fnoxRecipients.Add([PSCustomObject]@{ Label = 'neo'; Key = $adminKey })
+}
+# age refuses to mix post-quantum (age1pq1...) and classic recipients in one
+# ciphertext, so once any PQ key exists fnox encrypts to the PQ keys only.
+# SOPS recipients are unaffected (each recipient wraps the data key separately).
+if (@($fnoxRecipients | Where-Object { $_.Key.StartsWith('age1pq1') }).Count -gt 0) {
+    $classicLabels = @($fnoxRecipients | Where-Object { -not $_.Key.StartsWith('age1pq1') } | ForEach-Object { $_.Label })
+    if ($classicLabels.Count -gt 0) {
+        Write-Output "[persona:apply] fnox age provider uses post-quantum recipients only; omitting classic recipient(s): $($classicLabels -join ', ')."
+    }
+    $fnoxRecipients = @($fnoxRecipients | Where-Object { $_.Key.StartsWith('age1pq1') })
+}
+foreach ($recipient in $fnoxRecipients) {
+    $fnoxLines.Add("$($recipient.Label) = $(ConvertTo-TomlString -Value $recipient.Key)")
 }
 $fnoxLines.Add('')
 $fnoxLines.Add('[providers.age.identities]')

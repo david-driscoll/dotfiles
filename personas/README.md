@@ -117,7 +117,7 @@ Private age keys are **never** generated or stored inside `~/.config/mise` (whic
 
 During `mise run persona:apply`, the age private key is resolved from the first available source:
 
-1. `SOPS_AGE_KEY` or `FNOX_AGE_KEY` (inline `AGE-SECRET-KEY-1...`)
+1. `SOPS_AGE_KEY` or `FNOX_AGE_KEY` (inline `AGE-SECRET-KEY-1...` or post-quantum `AGE-SECRET-KEY-PQ-1...`)
 2. `SOPS_AGE_KEY_FILE` or `FNOX_AGE_KEY_FILE` (path to key file)
 3. `~/.config/fnox/age.txt`
 4. SOPS default key path (`~/.config/sops/age/keys.txt` on Unix, `%APPDATA%\sops\age\keys.txt` on Windows)
@@ -152,7 +152,7 @@ PERSONA=commander-lock mise run persona:apply
 
 ### Add a new persona
 
-1. Generate an age keypair for the new persona (outside the repo, e.g. `~/.config/fnox/age.txt`):
+1. Generate an age keypair for the new persona (outside the repo, e.g. `~/.config/fnox/age.txt`). age 1.4 creates a post-quantum key by default; add `-pq=false` while machines still run fnox 1.51.0 or older (see [the post-quantum migration](#migrate-a-persona-to-a-post-quantum-age-key)):
    ```sh
    age-keygen -o ~/.config/fnox/age.txt
    age-keygen -y ~/.config/fnox/age.txt
@@ -175,6 +175,32 @@ PERSONA=commander-lock mise run persona:apply
 ```sh
 SOPS_AGE_KEY_FILE=~/.config/fnox/age.txt sops updatekeys personas/<name>.yaml
 ```
+
+### Migrate a persona to a post-quantum age key
+
+age 1.4 (pinned by mise) generates post-quantum hybrid keys by default
+(`age1pq1...` recipients, `AGE-SECRET-KEY-PQ-1...` identities); pass
+`-pq=false` for a classic key. SOPS 3.13 handles both kinds, and a persona file
+may list classic and post-quantum recipients together, but it is only as
+quantum-resistant as its weakest recipient.
+
+1. Store the new private key in the persona's vault item, point the plaintext
+   `secret_key` header (and `personas/<name>.fnox.toml` `SOPS_AGE_KEY`) at it,
+   and append the new public key to the encrypted `age.public_keys` list.
+2. Add the `age1pq1...` key to the persona's `.sops.yaml` rules (`<name>.yaml`
+   and `<name>.apm.yaml`), keeping the old key until every machine has switched.
+3. Re-wrap the data key with a key that can still decrypt the file:
+   ```sh
+   sops updatekeys personas/<name>.yaml
+   sops updatekeys personas/<name>.apm.yaml
+   ```
+4. Re-apply on each machine: `PERSONA=<name> mise run persona:apply`.
+5. Once no machine uses the old key, remove it from `.sops.yaml` and
+   `age.public_keys`, run `sops updatekeys` again, then retire the old vault item.
+
+fnox cannot mix post-quantum and classic recipients and needs a release newer
+than 1.51.0 to decrypt with a post-quantum identity; see
+[fnox setup](../.config/fnox/README.md#files-and-age-identities).
 
 ## Inspecting status and resetting a machine
 
