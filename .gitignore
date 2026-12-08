@@ -68,3 +68,4 @@ age.txt
 .agents/skills/usage
 ai/.apm-native-stage-duende/
 setup/inventory/__pycache__
+.decrypted~*.yaml
