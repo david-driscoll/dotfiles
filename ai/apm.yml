@@ -33,29 +33,29 @@ dependencies:
     # microsoft/skills, by chosen set (.NET, TypeScript, Rust, deep-wiki and the
     # general skills; no Python, Java or Foundry sets). Keep every entry below on
     # the same commit: Renovate bumps them together (renovate.json).
-    - microsoft/skills/.github/plugins/azure-sdk-dotnet#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/plugins/azure-sdk-typescript#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/plugins/azure-sdk-rust#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/plugins/deep-wiki#47eb3888eb42aef074fcb617931bf6e5934e45d9
+    - microsoft/skills/.github/plugins/azure-sdk-dotnet#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/plugins/azure-sdk-typescript#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/plugins/azure-sdk-rust#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/plugins/deep-wiki#97ff865966d669c47be27703977f30df64d3533b
     # General set (.github/skills).
-    - microsoft/skills/.github/skills/cloud-solution-architect#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/skills/continual-learning#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/skills/copilot-sdk#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/skills/frontend-design-review#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/skills/github-issue-creator#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/skills/kql#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/skills/mcp-builder#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/skills/microsoft-docs#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/skills/podcast-generation#47eb3888eb42aef074fcb617931bf6e5934e45d9
-    - microsoft/skills/.github/skills/skill-creator#47eb3888eb42aef074fcb617931bf6e5934e45d9
+    - microsoft/skills/.github/skills/cloud-solution-architect#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/skills/continual-learning#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/skills/copilot-sdk#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/skills/frontend-design-review#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/skills/github-issue-creator#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/skills/kql#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/skills/mcp-builder#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/skills/microsoft-docs#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/skills/podcast-generation#97ff865966d669c47be27703977f30df64d3533b
+    - microsoft/skills/.github/skills/skill-creator#97ff865966d669c47be27703977f30df64d3533b
     # Claude Code already has these two from its azure@azure-skills plugin.
     - git: microsoft/skills
       path: .github/plugins/microsoft-foundry/skills/microsoft-foundry
-      ref: 47eb3888eb42aef074fcb617931bf6e5934e45d9
+      ref: 97ff865966d669c47be27703977f30df64d3533b
       targets: [copilot, opencode, gemini, antigravity]
     - git: microsoft/skills
       path: .github/skills/entra-agent-id
-      ref: 47eb3888eb42aef074fcb617931bf6e5934e45d9
+      ref: 97ff865966d669c47be27703977f30df64d3533b
       targets: [copilot, opencode, gemini, antigravity]
     - microsoft/upgrade-agent-plugins/plugins/upgrade-agent
     - addyosmani/agent-skills
