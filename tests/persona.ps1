@@ -322,6 +322,14 @@ try {
         Assert-Condition -Condition ($neoApmText -match 'ENC\[AES256_GCM' -and $neoApmText -notmatch '~/dotfiles') -Message 'personas/neo.apm.yaml is encrypted (no package path in plaintext)'
         $neoApmRecips = @(& yq '.sops.age[].recipient' $neoApmEncrypted)
         Assert-Condition -Condition ($neoApmRecips.Count -eq 1 -and $neoApmRecips[0] -eq $adminPublicKeyConst) -Message 'Committed personas/neo.apm.yaml authorizes ONLY the neo admin age key'
+        foreach ($name in @('neo', 'commander-lock')) {
+            $inventoryPath = Join-Path $repoRoot "personas/$name.mcp.json"
+            $inventory = Get-Content -LiteralPath $inventoryPath -Raw | ConvertFrom-Json
+            $recipients = @($inventory.sops.age.recipient)
+            $expected = if ($name -eq 'neo') { @($adminPublicKeyConst) } else { @($adminPublicKeyConst, $commanderLockPublicKeyConst) }
+            Assert-Condition -Condition (@(Compare-Object $recipients $expected).Count -eq 0) -Message "$name 1MCP inventory authorizes exactly the persona and admin recipients"
+            Assert-Condition -Condition ((Get-Content -LiteralPath $inventoryPath -Raw) -match 'ENC\[AES256_GCM' -and @($inventory.mcpServers.PSObject.Properties).Count -gt 0) -Message "$name has a real SOPS-encrypted 1MCP inventory"
+        }
         Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'personas/neo.apm.yml'))) -Message 'No plaintext personas/neo.apm.yml is committed'
         $sopsYamlText = Get-Content -LiteralPath (Join-Path $repoRoot '.sops.yaml') -Raw
         Assert-Condition -Condition ($sopsYamlText -match 'neo\\\.apm\\\.yaml' -and $sopsYamlText -match 'commander-lock\\\.apm\\\.yaml') -Message '.sops.yaml has per-persona rules for the encrypted APM manifests'
@@ -469,6 +477,13 @@ creation_rules:
         Set-Content -LiteralPath $target -Value $YamlContent -Encoding utf8NoBOM
         $encOut = & sops --config $testSopsConfig encrypt -i $target 2>&1
         if ($LASTEXITCODE -ne 0) { throw "sops encrypt failed for ${Name}: $($encOut -join "`n")" }
+        # Every persona owns an inventory; no fixture relies on a fallback.
+        $inventoryPath = Join-Path $testDotfiles "personas/$Name.mcp.json"
+        @{ mcpServers = @{ fixture = @{ type = 'http'; url = "https://example.invalid/$Name" } } } |
+            ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $inventoryPath -Encoding utf8NoBOM
+        $recipients = @(& yq '.sops.age[].recipient' $target) -join ','
+        $encOut = & sops encrypt --age $recipients -i $inventoryPath 2>&1
+        if ($LASTEXITCODE -ne 0) { throw "1MCP fixture encryption failed for $Name." }
         return $target
     }
 

@@ -1,0 +1,20 @@
+{
+	"mcpServers": {
+		"flux-schema-catalog": {
+			"type": "ENC[AES256_GCM,data:OvdPjw==,iv:Agcqe0Bc90O2j6OvLsqbQpUlYUb4dz5uzW2R7YIGKfw=,tag:eznRjkwpC1kS9ilXU/IVPg==,type:str]",
+			"url": "ENC[AES256_GCM,data:a7xc7yb5tsQul1VpBjZPVK1tv1YWz9DdN8ODkGOS9UqoS4WN,iv:Oyy0JIfAoJHGGVQrh+C/01A2KK9eggQI9rFzAKy2dYs=,tag:bYemw+lMA0ospv/2EBHbfA==,type:str]"
+		}
+	},
+	"sops": {
+		"age": [
+			{
+				"enc": "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBCbHVOY29WV3A3QmgyOUd6\nc3BFSlMwZlJRRVEyTTVCK3VicElOOEdteGowCnJPMEQ1Qmtid0ZkN0JRSFJveHNI\nNDZyN25vS0I4R0txTzk1MlE1b2hhdFkKLS0tIFF0K0Z4S0hPWDViNnJqOFRsTWxW\nZC9hUnR6Z05YeUJGLzJQcnBEQzFMRUUK2a9vzhC+9GFyLUAnpNJ/AGoSGFlD5FMK\n1F1iIGbo0E3nBuqKXXI4IapeJneOInT/2W4h0GzYz5QfLy0m0vInrw==\n-----END AGE ENCRYPTED FILE-----\n",
+				"recipient": "age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6"
+			}
+		],
+		"lastmodified": "2026-12-08T16:34:21Z",
+		"mac": "ENC[AES256_GCM,data:dpipl5jxmaOaNarAGpZ3d8ThFqTmZY02vxggOJ4cnWjzsxFwrlC+3QCkf3osUSx3aY/JUHTqs+KSYwLUPuEq9f0R84Oy3/Q9iB6UhXWBl18vIhQ95HXOQSzHT8PbMeMq1DjNaJT8sni1MjbrrOcFBYYEDTb7cg8tQGVcQjKBgqA=,iv:Q8AOyUnL1sQV2nG93Aye7InT0lWrUCYzaHQ7sqUNVTE=,tag:PcVHShLbn+Di7HgLgdoKQA==,type:str]",
+		"unencrypted_suffix": "_unencrypted",
+		"version": "3.13.3"
+	}
+}

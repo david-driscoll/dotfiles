@@ -1,4 +1,155 @@
-# MCP gateway baseline
+# Persona-owned 1MCP
+
+The active persona owns `personas/<name>.mcp.json`, a **SOPS + age encrypted**
+1MCP inventory. `mise run persona:apply` validates its recipients, decrypts it
+to `~/.config/1mcp/mcp.json`, and renders `compose.yaml`, `fnox.toml` (imports
+only), and `persona.json` (input names only) alongside it. Missing inventories,
+invalid recipients, failed decryption and missing persona fnox definitions
+are errors, never a fallback to another persona.
+Pre-existing unmanaged `mcp.json`, `compose.yaml` or `fnox.toml` in that
+directory are refused rather than overwritten; preserve/migrate them first.
+
+Current inventories:
+
+| Persona | Backends | Required persona fnox inputs |
+| --- | --- | --- |
+| `neo` | Existing public Flux schema catalog | None |
+| `commander-lock` | Flux schema catalog, Context7 remote MCP | Existing `CONTEXT7_API_KEY` Bitwarden reference |
+
+These are a small container-compatible starting inventory, not a migration
+of all native tools. Existing client registrations, Aspire, mise, browser
+extensions, and host-dependent servers are unchanged. Add approved stdio
+servers explicitly to the encrypted inventory; the full image includes
+Node/npm/pnpm/yarn, uv, bun, Python, curl and bash, not arbitrary host tools.
+
+## Setup and automatic lifecycle
+
+Install Docker with Compose v2 and start the daemon (Docker Desktop on Windows
+or macOS). Enable Docker Desktop at sign-in separately if needed. Install
+the dotfiles/mise tools and unlock the persona's existing fnox providers.
+Then select the persona as usual:
+
+```powershell
+$env:PERSONA = 'commander-lock'
+mise run persona:apply
+```
+
+The generated persona mise layer declares `[bootstrap.compose."1mcp"]` with
+`state = "running"` and `wait = true`. Its command is an absolute PowerShell
+executable running `1mcp-compose.ps1`, with an explicit fnox executable and
+`engine_command = ["docker"]`. No shell expansion, activated service PATH, or
+second OS process service is required. This uses
+[mise's container-native lifecycle](https://mise.jdx.dev/bootstrap/compose.html)
+instead of a redundant `bootstrap.services` foreground Compose supervisor.
+Docker's `restart: unless-stopped` restarts the container when the daemon
+returns; mise bootstrap reconciles its configuration.
+
+`persona:apply` also applies **only this Compose project** immediately, with
+forced recreation to refresh credentials even on same-persona reapply.
+On a switch it removes the previous labelled container **before** changing
+active files, so a hot-reloaded new inventory cannot use the old environment.
+Failures propagate; reapply after fixing them. Synthetic `PERSONA_HOME`
+fixtures render files but never touch Docker. Windows' existing admin-only
+fnox symlink instructions still apply; 1MCP imports the selected persona
+store directly and does not depend on those links being updated first.
+
+After activation, mise can reconcile the declared project:
+
+```sh
+mise bootstrap compose apply --yes
+```
+
+That command reconciles **all** declared Compose projects, not just 1MCP.
+`mise run persona:reset` removes this labelled container and the four generated
+files, but preserves the encrypted sources and unrelated runtime files.
+Docker must be reachable to switch/reset an existing deployment. No service
+is started when no persona has been selected.
+
+## Container boundary and runtime secrets
+
+The generated service uses `ghcr.io/1mcp-app/agent:latest` and:
+
+```yaml
+environment:
+  ONE_MCP_PRODUCT_TELEMETRY: "false"
+  ONE_MCP_CONFIG: /config/mcp.json
+  ONE_MCP_CONFIG_DIR: /config
+  ONE_MCP_HOST: 0.0.0.0
+  ONE_MCP_PORT: "3050"
+  ONE_MCP_EXTERNAL_URL: http://127.0.0.1:3050
+  ONE_MCP_ALLOW_UNAUTHENTICATED_NETWORK: "true"
+  ONE_MCP_ENABLE_ENV_SUBSTITUTION: "true"
+ports:
+  - "127.0.0.1:3050:3050"
+volumes:
+  - ~/.config/1mcp:/config
+```
+
+The generator expands the host path absolutely. It does **not** mount over
+the image's `/usr/src/app/config`, mount the Docker socket, or mount the host
+home. The service has its own project bridge network; it is not attached to
+the legacy gateway or other service networks. Outbound network access is
+necessary for remote backends and package downloads.
+
+This listener is deliberately unauthenticated: **loopback is not
+authorization**. Other local users, Docker administrators, and any containers
+attached to its network can access it. Only use it on a trusted local machine
+with trusted backends. Do not share/forward port 3050 or attach untrusted peers
+to its network. A separate authentication design is needed for remote use.
+
+Inventory values use 1MCP's `$NAME` / `${NAME}` substitution, e.g.
+`"CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"` in the Context7 HTTP headers.
+Every referenced input for enabled servers (and server defaults) must be a
+provider-backed, exec-enabled, non-file entry in **that persona's**
+`personas/<name>.fnox.toml`. No plaintext defaults or invented ciphertext are
+added. The wrapper:
+
+1. Isolates fnox's config directory and fixes the default profile, ignoring
+   caller project config, stale parent input values and `FNOX_PROFILE`.
+2. Uses explicit shared settings, generated providers and persona-store imports,
+   not machine-root secret overrides or sync caches.
+3. Runs non-interactive `fnox exec --only NAME ... -- docker compose ...`;
+   unrelated secrets are not resolved. A public-only inventory uses
+   `--except '*'`.
+4. Passes only the explicitly named inputs through Compose's environment map.
+   Values never become command arguments or plaintext environment files.
+   Automatic Compose environment-file loading is disabled.
+
+Unlock/authenticate the provider beforehand; no unattended browser/login
+fallback is attempted. For new secrets, configure the provider first, then
+use hidden input, e.g. from this checkout:
+
+```sh
+fnox --config ./personas/commander-lock.fnox.toml set NEW_API_TOKEN --provider age
+sops edit personas/commander-lock.mcp.json
+```
+
+Add a matching persona-specific creation rule to `.sops.yaml` before creating
+an inventory for a new persona: only that persona's key(s) plus the admin
+recipient; `neo` is admin-only. Both committed inventories are genuinely
+encrypted to those public recipients. Private keys are not needed to encrypt,
+but the authorized persona/admin key is required to deploy or edit them.
+
+The deployed inventory is plaintext and user-private (0700 directory / 0600
+files on Unix; Windows uses the user profile's ACLs). Docker administrators
+can inspect container environment values, which persist until recreation or
+removal. Never print live `docker compose config`, `docker inspect`, fnox
+values, or logs containing credentials. `latest` is mutable: review updates
+and re-test before adopting them; startup is not proof every backend works.
+
+## Validation
+
+`tests/fnox-persona.ps1` exercises real SOPS/age and fnox with disposable
+credentials and Compose model resolution without starting containers. It
+covers inventory selection, failure paths, allowlisted injection, generated
+bootstrap declarations, switching and reset. Windows symlink assertions
+still require Developer Mode or elevation. Actual provider access, image
+startup and remote backend authentication require a live deployment and
+are not claimed by those fixture checks.
+
+---
+
+# Optional legacy Docker MCP Gateway baseline
 
 This optional Compose baseline runs Docker's MCP Gateway; it does not change
 existing MCP registrations or start anything during dotfiles setup. Catalog

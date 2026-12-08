@@ -9,6 +9,7 @@ if (-not (Test-Path -LiteralPath $helpersPath)) {
     throw "Shared helpers not found at $helpersPath (expected ~/.config/mise/scripts/helpers.ps1; re-run mise bootstrap to link it)."
 }
 . $helpersPath
+. (Join-Path $PSScriptRoot '../../scripts/1mcp.ps1')
 
 $personaName = if ($env:PERSONA) { $env:PERSONA.Trim() } else { '' }
 if ([string]::IsNullOrWhiteSpace($personaName)) {
@@ -233,6 +234,18 @@ $allowedRecipients = @($adminKey) + $personaAgeKeys
 $extraRecipients = @($sopsRecipients | Where-Object { $_ -notin $allowedRecipients })
 if ($extraRecipients.Count -gt 0) {
     throw "Recipient policy violation in ${personaFile}: unauthorized SOPS recipient(s): $($extraRecipients -join ', ')"
+}
+
+# Validate/decrypt the complete inventory before changing any active files.
+# Missing files, invalid recipients and missing fnox inputs are hard errors.
+$oneMcpDirectory = Join-Path $homeDir '.config/1mcp'
+$oneMcpPlan = Read-OneMcpPersona -Path (Join-Path $dotfilesDir "personas/$personaName.mcp.json") `
+    -AgeKey $ageSecretKey -Name $personaName -PersonaRecipients $personaAgeKeys `
+    -AdminRecipient $adminKey -FnoxPath (Join-Path $dotfilesDir "personas/$personaName.fnox.toml")
+Assert-OneMcpDeploymentManaged -Directory $oneMcpDirectory
+if (-not $isSyntheticHome -and (Test-Path -LiteralPath (Join-Path $oneMcpDirectory 'persona.json'))) {
+    # Never let a hot-reloaded new inventory run with the old persona's env.
+    Stop-OneMcpContainer
 }
 
 # 5. Bootstrap OS keychain with the verified age private key
@@ -768,6 +781,21 @@ $misePersonaLines.Add("$(ConvertTo-TomlString -Value "$fnoxTargetRoot/backend.lo
 $apmTargetRoot = if ($isSyntheticHome) { $apmPersonaTarget.Replace('\', '/') } else { '~/.apm/apm.yml' }
 $misePersonaLines.Add("$(ConvertTo-TomlString -Value $apmTargetRoot) = { source = $(ConvertTo-TomlString -Value $apmStagedSource), mode = `"copy`" }")
 
+$oneMcpWrapper = Join-Path $miseConfigDir 'scripts/1mcp-compose.ps1'
+$oneMcpPwsh = (Get-Process -Id $PID).Path
+$oneMcpFnox = Get-FnoxExecutable
+$oneMcpCommand = @($oneMcpPwsh, '-NoProfile', '-File', $oneMcpWrapper,
+    '-RuntimeDirectory', $oneMcpDirectory, '-FnoxExecutable', $oneMcpFnox)
+$misePersonaLines.Add('')
+$misePersonaLines.Add('[bootstrap.compose."1mcp"]')
+$misePersonaLines.Add("project_dir = $(ConvertTo-TomlString -Value $oneMcpDirectory)")
+$misePersonaLines.Add('project_name = "dotfiles-1mcp"')
+$misePersonaLines.Add('files = ["compose.yaml"]')
+$misePersonaLines.Add("command = $(ConvertTo-TomlValue -Value $oneMcpCommand)")
+$misePersonaLines.Add('engine_command = ["docker"]')
+$misePersonaLines.Add('state = "running"')
+$misePersonaLines.Add('wait = true')
+
 if ($platform -eq 'macos' -and $sshAuthSockLiteral) {
     $misePersonaLines.Add('')
     $misePersonaLines.Add('[bootstrap.macos.launchd.agents.persona-ssh-agent]')
@@ -869,6 +897,19 @@ if ($backend -eq 'local' -and -not $keychainReady) {
         if ($null -ne $previousFnoxProfile) { $env:FNOX_PROFILE = $previousFnoxProfile } else { Remove-Item Env:\FNOX_PROFILE -ErrorAction SilentlyContinue }
         if (Test-Path -LiteralPath $temporaryFnoxDir) { Remove-Item -LiteralPath $temporaryFnoxDir -Recurse -Force }
     }
+}
+
+# Render only references in the Compose/fnox configs. The inventory is the
+# decrypted active persona copy; provider credentials never go into Compose.
+Write-OneMcpDeployment -Directory $oneMcpDirectory -Name $personaName -Plan $oneMcpPlan `
+    -FnoxPersonaPath $fnoxPersonaSource -FnoxProvidersPath $fnoxProvidersPath -FnoxGlobalPath $fnoxGlobalSource
+if (-not $isSyntheticHome) {
+    # Apply just this project, not every bootstrap project in the user's cwd.
+    # Force recreation also refreshes secrets on reapplying the same persona.
+    & $oneMcpPwsh -NoProfile -File $oneMcpWrapper -RuntimeDirectory $oneMcpDirectory -FnoxExecutable $oneMcpFnox `
+        --project-directory $oneMcpDirectory --project-name dotfiles-1mcp `
+        --file (Join-Path $oneMcpDirectory 'compose.yaml') up --detach --wait --force-recreate --remove-orphans
+    if ($LASTEXITCODE -ne 0) { throw '1MCP startup failed; resolve Docker/fnox access and reapply the persona.' }
 }
 
 # 13. On real macOS, load the LaunchAgent and set SSH_AUTH_SOCK immediately

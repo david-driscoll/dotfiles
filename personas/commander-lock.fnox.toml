@@ -1,6 +1,7 @@
 #:schema https://fnox.jdx.dev/schema.json
 [secrets]
 BW_PASSWORD_FILE = { provider = "keychain", value = "BW_PASSWORD", env = "exec", as_file = true }
+# Used by commander-lock.mcp.json; injected by fnox into the 1MCP container.
 CONTEXT7_API_KEY = { provider = "bitwarden", value = "Context7 API Key/password", env = true }
 SONARQUBE_TOKEN = { provider = "bitwarden", value = "SonarQube API Key/password", env = true }
 SONARQUBE_ORG = { provider = "bitwarden", value = "SonarQube API Key/username", env = true }

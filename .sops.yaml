@@ -38,6 +38,19 @@ creation_rules:
           - age1wl6h5q9g4vdw69zf02su7780kj6jpvdsuty20wds2nnq73qjds6qkh4aew
           - age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
 
+  # 1MCP inventories are fully encrypted. Runtime inputs are fnox references,
+  # not plaintext credentials. Match these before the admin-only default.
+  - path_regex: (^|[/\\])personas[/\\]neo\.mcp\.json$
+    key_groups:
+      - age:
+          - age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
+
+  - path_regex: (^|[/\\])personas[/\\]commander-lock\.mcp\.json$
+    key_groups:
+      - age:
+          - age1wl6h5q9g4vdw69zf02su7780kj6jpvdsuty20wds2nnq73qjds6qkh4aew
+          - age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6
+
   # Default rule for any other encrypted files in this repository: admin key only.
   - key_groups:
       - age:

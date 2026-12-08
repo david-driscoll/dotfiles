@@ -15,6 +15,10 @@ Machine setup composes four clean layers managed natively by **mise** and **fnox
    - `local` — user-directory secrets (`~/.ssh/`, `~/.config/`, age-only, no external vault)
 4. **Persona layer (`personas/<name>.yaml`)** — one SOPS + age encrypted YAML file per persona holding Git identity (`name`, `email`, `signing_key`, optional `extra`), SSH public keys (`allowed_signers`, `authorized_keys`, optional per-host `IdentityFile`/`IdentitiesOnly` routing), secret backend selection + backend settings, age public key(s), and optional fnox providers/secrets.
 
+Each configured persona also owns a SOPS-encrypted `personas/<name>.mcp.json`
+1MCP inventory and its curated `personas/<name>.fnox.toml` secret definitions.
+See [1MCP setup, lifecycle and trust boundary](../mcp/README.md).
+
 ## Reserved Matrix persona names
 
 Keep committed persona names neutral — never label personas as "work" or "personal".
@@ -36,6 +40,7 @@ See [`_template.yaml`](_template.yaml) for an unencrypted reference showing all 
 
 - `personas/neo.yaml` authorizes **only** the `neo` admin age key (`age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6`).
 - Every other `personas/<name>.yaml` authorizes **only** that persona's own age public key(s) plus the `neo` admin key.
+- The same boundary applies to `personas/<name>.mcp.json`; inventories are fully encrypted and required (no plaintext or cross-persona fallback).
 - Authority is strictly one-way: `neo` can decrypt and update any persona file; no other persona can decrypt `neo` or another persona.
 - `mise run persona:apply` verifies SOPS recipient metadata before writing machine-local files and fails loudly on any unauthorized recipient.
 
@@ -79,6 +84,7 @@ Omitting `PERSONA` runs a clean base bootstrap (ideal for ephemeral Codespaces /
 - `~/.config/apm/persona.apm.yml` (mode 600) and `~/.apm/apm.yml` — the persona's APM user manifest, decrypted from `personas/<name>.apm.yaml` (SOPS + age, same recipients and one-way policy as `personas/<name>.yaml`; `persona:apply` checks them before decrypting) and staged, then copied by mise (not symlinked: `apm compile -g` rejects a symlink). It lists the APM packages the persona installs (`neo` lists the `ai/` and `agents/` projects). With no `.apm.yaml`, a plaintext `personas/<name>.apm.yml` is used, else a manifest with no dependencies. A machine with no persona keeps the empty default, `.apm/apm.yml`. `persona:reset` restores the default and deletes the staged file; `mise run apm:sync-global` installs what the manifest lists.
 - `~/.config/mise/conf.d/persona/mise.local.toml` (gitignored) — the three `[dotfiles]` symlink declarations, static `DOTFILES_ACTIVE_PERSONA`, `PERSONA_BACKEND`, OS-appropriate `SSH_AUTH_SOCK` (for `1password`/`bitwarden` only), `PERSONA_WSL_SSH_RELAY = "1"` (on WSL with `1password`/`bitwarden` only), and macOS `[bootstrap.macos.launchd.agents.persona-ssh-agent]`
 - `~/.config/mise/miserc.local.toml` (gitignored) — selects `backend-<backend>` while preserving workspace environments such as `coder`
+- `~/.config/1mcp/mcp.json` — the active decrypted 1MCP inventory, plus generated Compose and fnox-import configuration. Only this config directory is mounted into the container. `persona:apply` starts/recreates this project through fnox and declares it in the persona layer's `[bootstrap.compose."1mcp"]`; switching stops the old container before replacing its inventory, and reset removes it. Docker with Compose v2 and non-interactive access to the persona's required providers are prerequisites.
 
 On Windows, run the targeted `mise dot apply` command printed by `persona:apply`
 in an administrator PowerShell window, then verify the three targets are
@@ -104,6 +110,12 @@ precedence over imported entries; remove a local override when a changed curated
 reference should take effect. Project `[secrets.fnox]`
 declarations can read the linked store without selecting a profile.
 See [fnox setup](../.config/fnox/README.md) for the source-code findings and layout.
+
+For **1MCP inputs**, curate the entry in `personas/<name>.fnox.toml` itself:
+the container wrapper intentionally imports that store directly, rather than
+machine-root overrides/caches. All required inputs must be provider-backed and
+enabled for fnox exec; their names alone are rendered into Compose. Reapply the
+persona to recreate the container after credential or inventory changes.
 
 `SOPS_AGE_KEY` is configured automatically from `secret_backend` + `secret_key`;
 do not add a separate `fnox.secrets.SOPS_AGE_KEY_FILE`/`as_file` entry. The global

@@ -11,6 +11,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $repoRoot '.config/mise/scripts/helpers.ps1')
+. (Join-Path $repoRoot '.config/mise/scripts/1mcp.ps1')
 $fnoxExe = Get-FnoxExecutable
 $toolDirectories = @($fnoxExe)
 foreach ($tool in @('yq', 'age-keygen', 'sops')) {
@@ -27,7 +28,7 @@ function Assert-Profile {
 
 $testRoot = Join-Path ([IO.Path]::GetTempPath()) "fnox-persona-$([Guid]::NewGuid().ToString('N'))"
 $savedEnv = @{}
-foreach ($name in @('FNOX_CONFIG_DIR', 'FNOX_PROFILE', 'FNOX_AGE_KEY', 'FNOX_AGE_KEY_FILE', 'FNOX_AGE_IDENTITY', 'FNOX_NO_DEFAULTS',
+foreach ($name in @('FNOX_CONFIG_DIR', 'FNOX_PROFILE', 'FNOX_AGE_KEY', 'FNOX_AGE_KEY_FILE', 'FNOX_AGE_IDENTITY', 'FNOX_NO_DEFAULTS', 'MCP_FIXTURE',
         'SOPS_AGE_KEY', 'SOPS_AGE_KEY_FILE', 'SOPS_AGE_KEY_CMD', 'MISE_CONFIG_DIR', 'MISE_STATE_DIR', 'MISE_CACHE_DIR',
         'MISE_GLOBAL_CONFIG_ROOT', 'MISE_GLOBAL_CONFIG_FILE', 'MISE_ENV', 'MISE_AUTO_ENV', 'MISE_AUTO_INSTALL', 'PATH',
         'PERSONA', 'PERSONA_HOME', 'PERSONA_DOTFILES_DIR', 'PERSONA_ADMIN_AGE_KEY', 'PERSONA_SKIP_KEYCHAIN',
@@ -273,6 +274,96 @@ $(ConvertTo-TomlString $personaPath) = { source = $(ConvertTo-TomlString $profil
         $names = (& $fnoxExe --no-daemon list --sources 2>&1) -join "`n"
         Assert-Profile ($LASTEXITCODE -eq 0 -and $names -match 'PROFILE_ONLY' -and $names -notmatch 'OTHER_ONLY') 'Switching back restores the original persona without changing its store' $names
 
+        # 1MCP: real SOPS + real fnox + daemon-free Compose config, never real
+        # credentials, containers, home deployment, or environment files.
+        $mcpFixture = Join-Path $testRoot '1mcp-fixture'
+        New-Item -ItemType Directory -Path $mcpFixture -Force | Out-Null
+        $mcpStore = Join-Path $mcpFixture 'fixture.fnox.toml'
+        @"
+[providers.fixture-age]
+type = "age"
+recipients = ["$recipient"]
+[secrets]
+UNUSED = { provider = "not-configured", value = "must-not-resolve" }
+"@ | Set-Content -LiteralPath $mcpStore -Encoding utf8NoBOM
+        $setOutput = 'fixture-token-not-a-credential' | & $fnoxExe --no-daemon --config $mcpStore set MCP_FIXTURE --provider fixture-age 2>&1
+        Assert-Profile ($LASTEXITCODE -eq 0) '1MCP fixture input is stored as actual age ciphertext'
+        $mcpSource = Join-Path $mcpFixture 'fixture.mcp.json'
+        '{"mcpServers":{"fixture":{"type":"http","url":"https://example.invalid","headers":{"Authorization":"Bearer ${MCP_FIXTURE}","X-Key":"$MCP_FIXTURE"}}}}' |
+            Set-Content -LiteralPath $mcpSource -Encoding utf8NoBOM
+        & sops encrypt --age $recipient -i $mcpSource
+        if ($LASTEXITCODE -ne 0) { throw '1MCP fixture inventory encryption failed.' }
+        $readArgs = @{ Path = $mcpSource; AgeKey = $env:FNOX_AGE_KEY; Name = 'neo'; PersonaRecipients = @($recipient); AdminRecipient = $recipient; FnoxPath = $mcpStore }
+        $mcpPlan = Read-OneMcpPersona @readArgs
+        Assert-Profile ($mcpPlan.RequiredEnv.Count -eq 1 -and $mcpPlan.RequiredEnv[0] -eq 'MCP_FIXTURE' -and
+            $mcpPlan.Json.Contains('${MCP_FIXTURE}')) 'Both interpolation forms select one explicit persona fnox input without expanding its value'
+        $mcpRuntime = Join-Path $mcpFixture 'runtime'
+        Write-OneMcpDeployment -Directory $mcpRuntime -Name neo -Plan $mcpPlan `
+            -FnoxPersonaPath $mcpStore -FnoxProvidersPath (Join-Path $configDir 'backend.local.toml') `
+            -FnoxGlobalPath (Join-Path $configDir 'config.global.toml')
+        $rendered = Get-Content -LiteralPath (Join-Path $mcpRuntime 'compose.yaml') -Raw
+        Assert-Profile ($rendered.Contains('${MCP_FIXTURE:?') -and -not $rendered.Contains('fixture-token-not-a-credential') -and
+            -not $rendered.Contains('docker.sock') -and -not $rendered.Contains('/usr/src/app/config')) 'Compose contains only explicit variable references and the single config bind mount'
+        $unmanagedDirectory = Join-Path $mcpFixture 'unmanaged'
+        New-Item -ItemType Directory -Path $unmanagedDirectory -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $unmanagedDirectory 'mcp.json') -Value 'user-owned'
+        $rejected = $false
+        try { Assert-OneMcpDeploymentManaged -Directory $unmanagedDirectory } catch { $rejected = $true }
+        Assert-Profile ($rejected -and (Get-Content -LiteralPath (Join-Path $unmanagedDirectory 'mcp.json') -Raw).Trim() -eq 'user-owned') 'Unmanaged pre-existing 1MCP configuration is not overwritten'
+        foreach ($case in @('missing-source', 'missing-secret', 'wrong-recipient', 'corrupt-ciphertext', 'invalid-schema')) {
+            $savedSource = Get-Content -LiteralPath $mcpSource -Raw
+            $caseArgs = $readArgs.Clone()
+            switch ($case) {
+                'missing-source' { $caseArgs.Path = Join-Path $mcpFixture 'absent.json' }
+                'missing-secret' { $caseArgs.FnoxPath = Join-Path $testRoot 'empty.toml' }
+                'wrong-recipient' { $caseArgs.AdminRecipient = $pqRecipient; $caseArgs.PersonaRecipients = @($pqRecipient) }
+                'corrupt-ciphertext' {
+                    $broken = $savedSource | ConvertFrom-Json
+                    $broken.mcpServers.fixture.url = 'tampered'
+                    $broken | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $mcpSource -Encoding utf8NoBOM
+                }
+                'invalid-schema' {
+                    '{"wrong":"schema"}' | Set-Content -LiteralPath $mcpSource -Encoding utf8NoBOM
+                    & sops encrypt --age $recipient -i $mcpSource
+                    if ($LASTEXITCODE -ne 0) { throw 'Invalid schema fixture encryption failed.' }
+                }
+            }
+            $rejected = $false
+            try { $null = Read-OneMcpPersona @caseArgs } catch { $rejected = $true }
+            Set-Content -LiteralPath $mcpSource -Value $savedSource -Encoding utf8NoBOM
+            Assert-Profile $rejected "1MCP fails closed for $case"
+        }
+        if (Get-Command docker -CommandType Application -ErrorAction SilentlyContinue) {
+            $env:MCP_FIXTURE = 'stale-parent-must-not-win'
+            $env:FNOX_PROFILE = 'wrong-profile'
+            try {
+                $composeResult = & pwsh -NoProfile -File (Join-Path $repoRoot '.config/mise/scripts/1mcp-compose.ps1') `
+                    -RuntimeDirectory $mcpRuntime --project-directory $mcpRuntime --project-name dotfiles-1mcp `
+                    --file (Join-Path $mcpRuntime 'compose.yaml') config --format json 2>&1
+                $composeExit = $LASTEXITCODE
+                if ($composeExit -ne 0) { throw "1MCP fnox/Compose fixture failed (exit $composeExit); captured output withheld." }
+                $model = ($composeResult -join "`n") | ConvertFrom-Json
+                Assert-Profile ($model.services.'1mcp'.environment.MCP_FIXTURE -eq 'fixture-token-not-a-credential' -and
+                    -not $model.services.'1mcp'.environment.PSObject.Properties['UNUSED']) 'Real fnox injects the age-backed input into Compose; stale parent, wrong profile and unrelated providers cannot win'
+                $savedStore = Get-Content -LiteralPath $mcpStore -Raw
+                try {
+                    & yq -p=toml -o=toml -i '.secrets.MCP_FIXTURE.provider = "not-configured"' $mcpStore
+                    if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare unresolved input fixture.' }
+                    $failureOutput = & pwsh -NoProfile -File (Join-Path $repoRoot '.config/mise/scripts/1mcp-compose.ps1') `
+                        -RuntimeDirectory $mcpRuntime --project-directory $mcpRuntime --project-name dotfiles-1mcp `
+                        --file (Join-Path $mcpRuntime 'compose.yaml') config --quiet 2>&1
+                    Assert-Profile ($LASTEXITCODE -ne 0 -and
+                        ($failureOutput -join "`n") -notmatch 'fixture-token-not-a-credential|stale-parent-must-not-win') 'Unresolvable runtime inputs fail instead of reusing inherited credentials or printing them'
+                } finally {
+                    Set-Content -LiteralPath $mcpStore -Value $savedStore -Encoding utf8NoBOM
+                }
+            } finally {
+                Remove-Item Env:\MCP_FIXTURE, Env:\FNOX_PROFILE -ErrorAction SilentlyContinue
+            }
+        } else {
+            Write-Warning 'SKIP: Docker Compose is unavailable; real fnox-to-Compose injection check not run.'
+        }
+
         # Exercise the actual apply task, including generation on unprivileged Windows.
         $applyHome = Join-Path $testRoot 'apply-home'
         $applyRepo = Join-Path $applyHome 'dotfiles'
@@ -287,6 +378,11 @@ $(ConvertTo-TomlString $personaPath) = { source = $(ConvertTo-TomlString $profil
         $env:FNOX_CONFIG_DIR = Join-Path $applyHome '.config/fnox'
         Remove-Item Env:\FNOX_PROFILE -ErrorAction SilentlyContinue
         New-Item -ItemType Directory -Path $env:MISE_CONFIG_DIR, $env:FNOX_CONFIG_DIR, (Join-Path $applyRepo 'personas'), (Join-Path $applyRepo '.config/fnox/backends') -Force | Out-Null
+        $applyScripts = Join-Path $env:MISE_CONFIG_DIR 'scripts'
+        New-Item -ItemType Directory -Path $applyScripts -Force | Out-Null
+        foreach ($script in @('helpers.ps1', '1mcp-compose.ps1')) {
+            Copy-Item -LiteralPath (Join-Path $repoRoot ".config/mise/scripts/$script") -Destination $applyScripts
+        }
         $applyMiseConfig = Join-Path $env:MISE_CONFIG_DIR 'config.toml'
         @"
 [settings]
@@ -343,6 +439,11 @@ fnox:
             $encrypted = & sops encrypt --age $recipient $plainFile 2>&1
             if ($LASTEXITCODE -ne 0) { throw 'Apply fixture encryption failed.' }
             Set-Content -LiteralPath (Join-Path $applyRepo 'personas/neo.yaml') -Value $encrypted -Encoding utf8NoBOM
+            $mcpSource = Join-Path $applyRepo 'personas/neo.mcp.json'
+            '{"mcpServers":{"fixture":{"type":"http","url":"https://example.invalid/neo"}}}' |
+                Set-Content -LiteralPath $mcpSource -Encoding utf8NoBOM
+            & sops encrypt --age $recipient -i $mcpSource
+            if ($LASTEXITCODE -ne 0) { throw '1MCP fixture encryption failed.' }
             $applyOutput = (& pwsh -NoProfile -File (Join-Path $repoRoot '.config/mise/tasks/persona/apply.ps1') 2>&1) -join "`n"
             $applyExit = $LASTEXITCODE
             if ($IsWindows) {
@@ -353,6 +454,29 @@ fnox:
                 Assert-Profile ($applyExit -ne 0 -and $applyOutput -match 'mise did not create a symbolic link|mise failed to apply the fnox persona links') "Actual $backend apply reports the unavailable symlink capability explicitly" $applyOutput
             }
             Assert-Profile (-not (Test-Path -LiteralPath $oldPersonaConfig)) 'Apply removes the obsolete generated low-precedence persona fragment'
+            $mcpDirectory = Join-Path $applyHome '.config/1mcp'
+            $mcp = Get-Content -LiteralPath (Join-Path $mcpDirectory 'mcp.json') -Raw | ConvertFrom-Json
+            $compose = Get-Content -LiteralPath (Join-Path $mcpDirectory 'compose.yaml') -Raw | ConvertFrom-Json
+            $service = $compose.services.'1mcp'
+            Assert-Profile ($mcp.mcpServers.fixture.url -eq 'https://example.invalid/neo' -and
+                $service.image -eq 'ghcr.io/1mcp-app/agent:latest' -and
+                $service.environment.ONE_MCP_PRODUCT_TELEMETRY -eq 'false' -and
+                $service.environment.ONE_MCP_CONFIG -eq '/config/mcp.json' -and
+                $service.ports[0] -eq '127.0.0.1:3050:3050' -and
+                $service.volumes.Count -eq 1 -and $service.volumes[0] -eq "$($mcpDirectory.Replace('\', '/')):/config" -and
+                $service.networks[0] -eq 'persona') "Actual $backend apply renders the selected inventory and isolated 1MCP service"
+            $mcpDeclaration = & yq -p=toml -o=json '.bootstrap.compose."1mcp"' (Join-Path $env:MISE_CONFIG_DIR 'conf.d/persona/mise.local.toml') | ConvertFrom-Json
+            Assert-Profile ($mcpDeclaration.state -eq 'running' -and $mcpDeclaration.wait -eq $true -and
+                $mcpDeclaration.engine_command[0] -eq 'docker' -and
+                $mcpDeclaration.command -contains '-RuntimeDirectory') 'Persona declares a fnox-wrapped mise bootstrap Compose project'
+            if (Get-Command docker -CommandType Application -ErrorAction SilentlyContinue) {
+                $frontend = $mcpDeclaration.command[0]
+                $frontendArgs = @($mcpDeclaration.command | Select-Object -Skip 1) +
+                    @('--project-directory', $mcpDirectory, '--project-name', 'dotfiles-1mcp',
+                        '--file', (Join-Path $mcpDirectory 'compose.yaml'), 'config', '--quiet')
+                $modelOutput = & $frontend @frontendArgs 2>&1
+                Assert-Profile ($LASTEXITCODE -eq 0) "Generated $backend bootstrap command runs real fnox/Compose without resolving unused vault secrets" ($modelOutput -join "`n")
+            }
             $store = Join-Path $applyRepo 'personas/neo.fnox.toml'
             $generated = & yq -p=toml -o=json '.' (Join-Path $env:FNOX_CONFIG_DIR 'providers.local.toml') | ConvertFrom-Json
             Assert-Profile ($generated.default_provider -eq 'age' -and $generated.providers.$provider.type -and
@@ -467,9 +591,16 @@ ssh:
         $encrypted = & sops encrypt --age $recipient $plainFile 2>&1
         if ($LASTEXITCODE -ne 0) { throw 'Persona-switch fixture encryption failed.' }
         Set-Content -LiteralPath (Join-Path $applyRepo 'personas/trinity.yaml') -Value $encrypted -Encoding utf8NoBOM
+        $mcpSource = Join-Path $applyRepo 'personas/trinity.mcp.json'
+        '{"mcpServers":{"fixture":{"type":"http","url":"https://example.invalid/trinity"}}}' |
+            Set-Content -LiteralPath $mcpSource -Encoding utf8NoBOM
+        & sops encrypt --age $recipient -i $mcpSource
+        if ($LASTEXITCODE -ne 0) { throw '1MCP switch fixture encryption failed.' }
         $switchOutput = (& pwsh -NoProfile -File (Join-Path $repoRoot '.config/mise/tasks/persona/apply.ps1') 2>&1) -join "`n"
         $switchExit = $LASTEXITCODE
         $newStore = Join-Path $applyRepo 'personas/trinity.fnox.toml'
+        $selectedMcp = Get-Content -LiteralPath (Join-Path $applyHome '.config/1mcp/mcp.json') -Raw | ConvertFrom-Json
+        Assert-Profile ($selectedMcp.mcpServers.fixture.url -eq 'https://example.invalid/trinity') 'Persona switching replaces the active inventory, not a fallback or stale copy'
         $newSecrets = & yq -p=toml -o=json '.secrets' $applyFnoxConfig | ConvertFrom-Json
         Assert-Profile (((($IsWindows -or $canSymlink) -and $switchExit -eq 0) -or
                 (-not $IsWindows -and -not $canSymlink -and $switchExit -ne 0 -and $switchOutput -match 'mise failed to apply the fnox persona links')) -and
@@ -493,6 +624,8 @@ ssh:
         $resetBackups = @(Get-ChildItem -LiteralPath $env:FNOX_CONFIG_DIR -Filter 'config.toml.persona-backup-*' -File |
             Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match 'RESET_ONLY' })
         Assert-Profile ($resetBackups.Count -eq 1) 'Reset retains machine-local secret entries in a local backup'
+        Assert-Profile (-not (Test-Path -LiteralPath (Join-Path $applyHome '.config/1mcp/mcp.json')) -and
+            -not (Test-Path -LiteralPath (Join-Path $applyHome '.config/1mcp/persona.json'))) 'Reset removes the decrypted active 1MCP inventory and deployment selection'
         foreach ($name in @('config.toml', 'config.local.toml', 'providers.local.toml', 'backend.local.toml')) {
             $schemaCount = [regex]::Matches((Get-Content -LiteralPath (Join-Path $env:FNOX_CONFIG_DIR $name) -Raw), '(?m)^#:schema https://fnox\.jdx\.dev/schema\.json\r?$').Count
             Assert-Profile ($schemaCount -eq 1) "Reset $name includes the fnox schema exactly once"

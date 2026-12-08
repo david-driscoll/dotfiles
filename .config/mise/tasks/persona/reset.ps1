@@ -8,6 +8,7 @@ if (-not (Test-Path -LiteralPath $helpersPath)) {
     throw "Shared helpers not found at $helpersPath (expected ~/.config/mise/scripts/helpers.ps1; re-run mise bootstrap to link it)."
 }
 . $helpersPath
+. (Join-Path $PSScriptRoot '../../scripts/1mcp.ps1')
 
 $isSyntheticHome = -not [string]::IsNullOrWhiteSpace($env:PERSONA_HOME)
 $homeDir = if ($isSyntheticHome) { $env:PERSONA_HOME } else { $HOME }
@@ -16,6 +17,16 @@ $fnoxConfigDir = if ($env:FNOX_CONFIG_DIR -and -not $env:FNOX_CONFIG_DIR.StartsW
     $env:FNOX_CONFIG_DIR
 } else {
     Join-Path $homeDir '.config/fnox'
+}
+
+$oneMcpDirectory = Join-Path $homeDir '.config/1mcp'
+if (Test-Path -LiteralPath (Join-Path $oneMcpDirectory 'persona.json') -PathType Leaf) {
+    Assert-OneMcpDeploymentManaged -Directory $oneMcpDirectory
+    if (-not $isSyntheticHome) { Stop-OneMcpContainer }
+    foreach ($name in @('mcp.json', 'compose.yaml', 'fnox.toml', 'persona.json')) {
+        $path = Join-Path $oneMcpDirectory $name
+        if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+    }
 }
 
 $targetsToRemove = @(
