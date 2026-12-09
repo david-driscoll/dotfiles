@@ -117,8 +117,8 @@ if ($personaHeader.Persona -and $personaHeader.Persona -ne $personaName) {
 }
 
 # 2. Resolve age private key (never inside ~/.config/mise)
-# Every source is tried in order; the first key whose public key is an actual
-# SOPS recipient of this persona file wins. A stale/unrelated key in an earlier
+# Every source is tried in order (env, key files, vault, then the OS keychain);
+# the first key whose public key is an actual SOPS recipient of this persona file wins. A stale/unrelated key in an earlier
 # source (e.g. ~/.config/fnox/age.txt) no longer masks the keychain or vault.
 $ageSecretKey = $null
 $keyFromKeychain = $false
@@ -147,26 +147,6 @@ foreach ($path in $keyFiles) {
     }
 }
 
-if (-not $ageSecretKey -and $env:PERSONA_SKIP_KEYCHAIN -ne '1') {
-    $tmpKcRead = Join-Path ([IO.Path]::GetTempPath()) ("fnox-kc-read-{0}.toml" -f [Guid]::NewGuid().ToString('N'))
-    try {
-        @"
-#:schema https://fnox.jdx.dev/schema.json
-
-if_missing = "error"
-$(Get-KeychainProviderToml -Service $keychainService -TouchId $keychainTouchId)
-[secrets]
-AGE_IDENTITY = { provider = "keychain", value = $(ConvertTo-TomlString -Value $keychainAccount) }
-"@ | Set-Content -LiteralPath $tmpKcRead -Encoding utf8NoBOM
-        $kcVal = Invoke-FnoxIsolated --no-daemon -c $tmpKcRead get AGE_IDENTITY 2>$null
-        if ($LASTEXITCODE -eq 0) {
-            $ageSecretKey = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source "keychain:$keychainLabel" -Candidates (Get-AgeSecretsFromText -Text ($kcVal -join "`n"))
-            if ($ageSecretKey) { $keyFromKeychain = $true }
-        }
-    } finally {
-        Remove-Item -LiteralPath $tmpKcRead -Force -ErrorAction SilentlyContinue
-    }
-}
 $interactive = Test-PersonaInteractive
 if (-not $ageSecretKey) {
     $envSource = Get-PersonaKeySourceFromEnv
@@ -187,6 +167,28 @@ if (-not $ageSecretKey -and $personaHeader.Source) {
     } else {
         $ageSecretKey = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source "persona:$($result.Label)" -Candidates $result.Keys
         if ($ageSecretKey) { Write-Output "[persona:apply] Using age key from $($result.Label) (secret_backend/secret_key in personas/$personaName.yaml)." }
+    }
+}
+# The OS keychain is only a fallback (vault offline or locked): the vault sources
+# above win, so a rotated key (e.g. classic -> post-quantum) replaces the cached one.
+if (-not $ageSecretKey -and $env:PERSONA_SKIP_KEYCHAIN -ne '1') {
+    $tmpKcRead = Join-Path ([IO.Path]::GetTempPath()) ("fnox-kc-read-{0}.toml" -f [Guid]::NewGuid().ToString('N'))
+    try {
+        @"
+#:schema https://fnox.jdx.dev/schema.json
+
+if_missing = "error"
+$(Get-KeychainProviderToml -Service $keychainService -TouchId $keychainTouchId)
+[secrets]
+AGE_IDENTITY = { provider = "keychain", value = $(ConvertTo-TomlString -Value $keychainAccount) }
+"@ | Set-Content -LiteralPath $tmpKcRead -Encoding utf8NoBOM
+        $kcVal = Invoke-FnoxIsolated --no-daemon -c $tmpKcRead get AGE_IDENTITY 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            $ageSecretKey = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source "keychain:$keychainLabel" -Candidates (Get-AgeSecretsFromText -Text ($kcVal -join "`n"))
+            if ($ageSecretKey) { $keyFromKeychain = $true }
+        }
+    } finally {
+        Remove-Item -LiteralPath $tmpKcRead -Force -ErrorAction SilentlyContinue
     }
 }
 # Nothing usable found: ask which secret manager holds the key.
@@ -263,6 +265,7 @@ $(Get-KeychainProviderToml -Service $keychainService -TouchId $keychainTouchId)
         $ageSecretKey | Invoke-FnoxIsolated --no-daemon -c $tmpKcWrite set AGE_IDENTITY --provider keychain --key-name $keychainAccount 2>$null | Out-Null
         if ($LASTEXITCODE -eq 0) {
             $keychainReady = $true
+            Write-Output "[persona:apply] Stored the age key in the OS keychain ($keychainLabel)."
         } else {
             Write-Warning "[persona:apply] OS keychain ($keychainLabel) unavailable; falling back to file-based age identity."
         }
