@@ -123,14 +123,14 @@ During `mise run persona:apply`, the age private key is resolved from the first 
 2. `SOPS_AGE_KEY_FILE` or `FNOX_AGE_KEY_FILE` (path to key file)
 3. `~/.config/fnox/age.txt`
 4. SOPS default key path (`~/.config/sops/age/keys.txt` on Unix, `%APPDATA%\sops\age\keys.txt` on Windows)
-5. Existing OS keychain entry (`fnox` keychain provider, service `fnox-global`, account `age-key`)
-6. External vault lookup when `PERSONA_KEY_PROVIDER` (`1password` | `bitwarden` | `gopass`) and `PERSONA_KEY_REF` are set
-7. The persona file's own plaintext `secret_backend` + `secret_key` (see `.sops.yaml`; `PERSONA_OP_VAULT` defaults to `Development`, `PERSONA_BW_CLIENT` to `bw`)
+5. External vault lookup when `PERSONA_KEY_PROVIDER` (`1password` | `bitwarden` | `gopass`) and `PERSONA_KEY_REF` are set
+6. The persona file's own plaintext `secret_backend` + `secret_key` (see `.sops.yaml`; `PERSONA_OP_VAULT` defaults to `Development`, `PERSONA_BW_CLIENT` to `bw`)
+7. Existing OS keychain entry (`fnox` keychain provider, service `fnox-global`, account `age-key`), used only when the vault sources above are unavailable (offline or locked)
 8. Interactive prompt (terminal only): choose 1Password, Bitwarden, gopass, or paste the key, then answer that provider's questions (vault/item/field, client/item/field, or mount/path). On success it prints the `PERSONA_KEY_*` env vars that skip the prompt next time. Set `PERSONA_NONINTERACTIVE=1` to disable prompting (it is also off under `CI` or when stdin is not a terminal).
 
 Every source is tried in order, and only a key whose public key is an actual SOPS recipient of the persona file is used, so an unrelated key in an earlier source does not block the rest.
 
-Once resolved and verified, the key is stored into the OS keychain via `fnox` (macOS Keychain, Windows Credential Manager, or Linux Secret Service) so subsequent runs and `fnox` commands unlock without keeping a plaintext key file on disk. If the keychain is unavailable, age identities fall back to a matching local key file or the external `secret_backend`/`secret_key` reference. A local-only persona instead stores `SOPS_AGE_KEY` as age ciphertext and still needs an independently available local identity to decrypt it.
+Once resolved and verified, the key is stored into the OS keychain via `fnox` (replacing whatever was there, so a key rotated in the vault, e.g. to post-quantum, reaches the keychain on the next `persona:apply`) (macOS Keychain, Windows Credential Manager, or Linux Secret Service) so subsequent runs and `fnox` commands unlock without keeping a plaintext key file on disk. If the keychain is unavailable, age identities fall back to a matching local key file or the external `secret_backend`/`secret_key` reference. A local-only persona instead stores `SOPS_AGE_KEY` as age ciphertext and still needs an independently available local identity to decrypt it.
 
 On macOS the keychain entry is protected with Touch ID when fnox's signed `Fnox.app` helper is installed (in `/Applications`, `~/Applications`, or beside `fnox`). Touch ID items live under the `<service>.touch-id` keychain service. Set `PERSONA_KEYCHAIN_TOUCH_ID=1` / `0` to force it on / off.
 
