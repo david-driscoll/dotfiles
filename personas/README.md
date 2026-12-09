@@ -132,7 +132,7 @@ Every source is tried in order, and only a key whose public key is an actual SOP
 
 Once resolved and verified, the key is stored into the OS keychain via `fnox` (replacing whatever was there, so a key rotated in the vault, e.g. to post-quantum, reaches the keychain on the next `persona:apply`) (macOS Keychain, Windows Credential Manager, or Linux Secret Service) so subsequent runs and `fnox` commands unlock without keeping a plaintext key file on disk. If the keychain is unavailable, age identities fall back to a matching local key file or the external `secret_backend`/`secret_key` reference. A local-only persona instead stores `SOPS_AGE_KEY` as age ciphertext and still needs an independently available local identity to decrypt it.
 
-On macOS the keychain entry is protected with Touch ID when fnox's signed `Fnox.app` helper is installed (in `/Applications`, `~/Applications`, or beside `fnox`). Touch ID items live under the `<service>.touch-id` keychain service. Set `PERSONA_KEYCHAIN_TOUCH_ID=1` / `0` to force it on / off.
+On macOS the keychain entry is protected with Touch ID when fnox's signed `Fnox.app` helper is installed (in `/Applications`, `~/Applications`, or beside `fnox`). mise installs fnox's Touch ID build on macOS (`github:jdx/fnox` with the `fnox-touch-id-*` asset), so `fnox` itself runs from inside `Fnox.app` and Touch ID is on by default. Touch ID items live under the `<service>.touch-id` keychain service. Set `PERSONA_KEYCHAIN_TOUCH_ID=1` / `0` to force it on / off.
 
 ```sh
 # Store the key in the OS keychain from a key file or vault (re-applies the persona)

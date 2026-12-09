@@ -353,7 +353,8 @@ function Read-AgeKeyInteractively {
 # ---------------------------------------------------------------------------
 
 # fnox's Touch ID support needs the signed Fnox.app helper in /Applications,
-# ~/Applications, or beside the fnox binary; without it every protected read
+# ~/Applications, or beside the fnox binary, or fnox running from inside it
+# (mise installs the Touch ID build on macOS: .../Fnox.app/Contents/MacOS/fnox); without it every protected read
 # fails with a missing-entitlement error. Returns the helper path or $null.
 function Find-FnoxTouchIdHelper {
     $candidates = [System.Collections.Generic.List[string]]::new()
@@ -367,10 +368,12 @@ function Find-FnoxTouchIdHelper {
     $cmd = Get-Command fnox -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($cmd) { $fnoxPaths.Add($cmd.Source) }
     foreach ($p in $fnoxPaths) {
-        $candidates.Add((Join-Path (Split-Path -Parent $p) 'Fnox.app'))
         $item = Get-Item -LiteralPath $p -ErrorAction SilentlyContinue
-        if ($item -and $item.ResolvedTarget -and $item.ResolvedTarget -ne $p) {
-            $candidates.Add((Join-Path (Split-Path -Parent $item.ResolvedTarget) 'Fnox.app'))
+        $resolved = if ($item -and $item.ResolvedTarget) { [string]$item.ResolvedTarget } else { $p }
+        foreach ($bin in @($p, $resolved) | Select-Object -Unique) {
+            # fnox installed as the Touch ID build itself: .../Fnox.app/Contents/MacOS/fnox
+            if ($bin -match '^(.+\.app)/Contents/MacOS/[^/]+$') { $candidates.Add($Matches[1]) }
+            $candidates.Add((Join-Path (Split-Path -Parent $bin) 'Fnox.app'))
         }
     }
     foreach ($c in ($candidates | Select-Object -Unique)) {
