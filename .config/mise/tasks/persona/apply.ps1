@@ -18,10 +18,29 @@ if ($personaName -notmatch '^[a-z0-9][a-z0-9-]*$') {
     throw "Invalid PERSONA name '$personaName'. Use lowercase alphanumeric/hyphen names (e.g. neo, commander-lock)."
 }
 
-$adminKey = if ($env:PERSONA_ADMIN_AGE_KEY) {
-    $env:PERSONA_ADMIN_AGE_KEY.Trim()
+# neo's admin age public keys: post-quantum + classic while the classic key is
+# being retired. PERSONA_ADMIN_AGE_KEY overrides them (comma/space/newline separated).
+$adminKeys = @(if ($env:PERSONA_ADMIN_AGE_KEY) {
+    $env:PERSONA_ADMIN_AGE_KEY -split '[\s,]+' | Where-Object { $_ }
 } else {
+    'age1pq1qlzheysvwksvzqgg7ehr473d0p4605w4vymmjgv0mzzlase3qetrhx7xpdnqw7gncv0uvsqg3fr2w7065dnfcchj3suyd930unz3a85m24yyva05v4ckprrqdhjvjakc3mszcxandd7ylkwp6ccxz8g2dzjk8vg9yxhamvnlel3389htrylzrnchk3fyrcfqglgxpahmc6jsyfjcdyult9p4aajqqupv0myccq4yzjra3am0da5p783sgvxk2aejg78k733jngd3rxdu9yhsga2wdfcsw5t0mzj5ezcyxmwlc4wq5zas8wt5p4tjckd6krv8z5fh0qs60u7d977v2mc3zx20s2u2hq2wf3972zsgdwlz4fdnpjlp2gql9qa9z89pnsxqjcxx2jk0d92g7fgpr7w2a6acdpxcvqae5zqdpqd2k9cr4hwer6d2t2fz6gyppcdtgh9frfrpjrm3nwp5hs9atw42u2nxcu6ykftufdzwp35u0sc5f4sk0zw4dq7yrgaq6s4kkzafxutme4wufexfvx3tw96wpv3ddq36k26prj6lfy25v9y367cfktpxyqk3paptwp56zga7g7pmngep8pm9gk5k5v9cvjw5ggxfa7q8vdkced2djh45kx2ndnphk32thrl5gdkjyuckujd2yxumm0zcspm2d02vkxg3d2ds3zvauvug8jhu8wkf5s48jxjx7v3rnkt6fsrenvzlky4rpq9hf4ynyz9jupucrnefjsjv8jfp6de6l8fqwjv92t9uf3cygg4juuq080f87kcmw909rt7ekct8l4fdr44j6npt0zme9wzhh9tktep830tm43mte80jt0mlj5anm5yjt932v0rskqrv5ujsdpz7mdkq4xj9h9qppngavkhlq3jgmgrnvgmmrnqmn0wcrdfskswkvxqgd2jmm79s5q9qrgkvgxg4legx77c9708429ycs3e2xz7erycuq05h9euhpywejzlprgxu0vzyjhf6e2wmpwac30nwqlx6kzepdge8kv4mr2j5wzpxyv2zj3z4vrfzj5dmz6p2t85w829k7uz3lnr6kv89sa3j2pz2w76d27deje6ymdw85z58pgud0jy8fx587tgj3xumr0l8krg0x3kc665hqxm5xsnptrzddywx3qsys94qnuey4mqengw3xquh4y7f8dca4vzpgnxvjzkvspu0ezmu4zuds3q98ch6hem7ryv6zyfxhqg8kcvf7tlnxg4ptsmvrga730yu4ypuwheekzzjtxrhxdvxg65ajqryah55wp2qg4rayucuhsrr0379tuas5jq8skarge3tgwdg2jmnqxakzkv3qs9e24r5apfqajy323522c0fqury5qcfsz4f5psf3krk4u74rn7rky4cw33mxzk2hvvr37evwqhtm889365qwc4epta8ek20j0tsgc5a5wje7dnynq0fywknwtywzeglwqy8neturvyg0a0l5gk503qdwkyuy9qjx623wu3lza69ca8nqa93pzfgvlh9r740ndts33qc9fdkjs244rchkfpgyy4enzwasjnxpu6cl6wqku9xc3wmqxyx9fqqsqn32pqve3tpkh5jvukmzqse37xvk2y3t3wt0qt8kkfv4su3h7cgdeaxjtrdsjyh3w24hfnueytzgwuuxfejtr79kf72epp3lgrqwtcn2ev43t47v4qng968aj6etc7gxhwfxguz0pjx2jm3fgsxusdup0kurpgxweztnyx8pazgcwy6jz2pwweds5fh25dd3hexf20pfvtdp38526sfpzafw252k3js0vey8rla5yx7k3zndfuaph4yawq875a6uqq3l3p22nkyff6ph3y9hnezqrt6gh2640x3czdh2ffxnn7hmclfydsr56p4tehplsr07wmndv3d7mehggfjqjkn'
     'age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6'
+})
+if ($adminKeys.Count -eq 0) { throw 'PERSONA_ADMIN_AGE_KEY is set but contains no age public keys.' }
+
+# SOPS age recipients of a file, from the single-group layout (sops.age) or the
+# key-group layout (sops.key_groups[].age). More than one key group means Shamir
+# secret sharing: no single age key can decrypt, which breaks the recipient policy.
+function Get-SopsAgeRecipients {
+    param([Parameter(Mandatory)][string]$Path)
+    $groupCount = & yq '(.sops.key_groups // []) | length' $Path
+    if ($LASTEXITCODE -ne 0) { throw "Failed to inspect SOPS metadata in $Path" }
+    if ([int]$groupCount -gt 1) {
+        throw "$Path uses $groupCount SOPS key groups (Shamir threshold), so no single age key can decrypt it. List every recipient in one key group in .sops.yaml, then run: sops updatekeys $Path"
+    }
+    $json = & yq -o=json '[(.sops.age // [])[], (.sops.key_groups // [])[].age[]?] | map(.recipient)' $Path
+    if ($LASTEXITCODE -ne 0) { throw "Failed to inspect SOPS metadata in $Path" }
+    return @(($json | ConvertFrom-Json) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
 }
 
 $isSyntheticHome = -not [string]::IsNullOrWhiteSpace($env:PERSONA_HOME)
@@ -76,22 +95,17 @@ if (-not (Test-Path -LiteralPath $personaFile)) {
 }
 
 # 1. Verify SOPS recipient metadata before decryption
-$sopsAgeJson = & yq -o=json '.sops.age // []' $personaFile
-if ($LASTEXITCODE -ne 0) {
-    throw "Failed to inspect SOPS metadata in $personaFile"
-}
-$sopsAgeEntries = @($sopsAgeJson | ConvertFrom-Json)
-$sopsRecipients = @($sopsAgeEntries | ForEach-Object { $_.recipient } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+$sopsRecipients = Get-SopsAgeRecipients -Path $personaFile
 if ($sopsRecipients.Count -eq 0) {
     throw "$personaFile is not SOPS+age encrypted (no sops.age recipients found)."
 }
-if ($sopsRecipients -notcontains $adminKey) {
-    throw "Recipient policy violation in ${personaFile}: admin age key ($adminKey) must be an authorized recipient."
+if (@($sopsRecipients | Where-Object { $_ -in $adminKeys }).Count -eq 0) {
+    throw "Recipient policy violation in ${personaFile}: an admin age key ($($adminKeys -join ', ')) must be an authorized recipient."
 }
 if ($personaName -eq 'neo') {
-    $unauthorized = @($sopsRecipients | Where-Object { $_ -ne $adminKey })
+    $unauthorized = @($sopsRecipients | Where-Object { $_ -notin $adminKeys })
     if ($unauthorized.Count -gt 0) {
-        throw "Recipient policy violation in ${personaFile}: neo may only authorize the admin key, found extra recipient(s): $($unauthorized -join ', ')"
+        throw "Recipient policy violation in ${personaFile}: neo may only authorize the admin keys, found extra recipient(s): $($unauthorized -join ', ')"
     }
 }
 
@@ -229,7 +243,7 @@ $personaAgeKeys = @($persona.age.public_keys | Where-Object { -not [string]::IsN
 if ($personaAgeKeys.Count -lt 1) {
     throw "Persona $personaFile must define at least one public key in age.public_keys."
 }
-$allowedRecipients = @($adminKey) + $personaAgeKeys
+$allowedRecipients = @($adminKeys) + $personaAgeKeys
 $extraRecipients = @($sopsRecipients | Where-Object { $_ -notin $allowedRecipients })
 if ($extraRecipients.Count -gt 0) {
     throw "Recipient policy violation in ${personaFile}: unauthorized SOPS recipient(s): $($extraRecipients -join ', ')"
@@ -533,17 +547,15 @@ $apmPlainSource = Join-Path $dotfilesDir "personas/$personaName.apm.yml"
 $apmStagedSource = Join-Path $homeDir '.config/apm/persona.apm.yml'
 $apmPersonaTarget = Join-Path $homeDir '.apm/apm.yml'
 if (Test-Path -LiteralPath $apmEncryptedSource -PathType Leaf) {
-    $apmAgeJson = & yq -o=json '.sops.age // []' $apmEncryptedSource
-    if ($LASTEXITCODE -ne 0) { throw "Failed to inspect SOPS metadata in $apmEncryptedSource" }
-    $apmRecipients = @(($apmAgeJson | ConvertFrom-Json) | ForEach-Object { $_.recipient } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+    $apmRecipients = Get-SopsAgeRecipients -Path $apmEncryptedSource
     if ($apmRecipients.Count -eq 0) {
         throw "$apmEncryptedSource is not SOPS+age encrypted (no sops.age recipients found)."
     }
-    if ($apmRecipients -notcontains $adminKey) {
-        throw "Recipient policy violation in ${apmEncryptedSource}: admin age key ($adminKey) must be an authorized recipient."
+    if (@($apmRecipients | Where-Object { $_ -in $adminKeys }).Count -eq 0) {
+        throw "Recipient policy violation in ${apmEncryptedSource}: an admin age key ($($adminKeys -join ', ')) must be an authorized recipient."
     }
     $apmUnauthorized = @($apmRecipients | Where-Object { $_ -notin $allowedRecipients })
-    if ($personaName -eq 'neo') { $apmUnauthorized = @($apmRecipients | Where-Object { $_ -ne $adminKey }) }
+    if ($personaName -eq 'neo') { $apmUnauthorized = @($apmRecipients | Where-Object { $_ -notin $adminKeys }) }
     if ($apmUnauthorized.Count -gt 0) {
         throw "Recipient policy violation in ${apmEncryptedSource}: unauthorized SOPS recipient(s): $($apmUnauthorized -join ', ')"
     }
@@ -646,8 +658,13 @@ foreach ($pk in $personaAgeKeys) {
     $fnoxRecipients.Add([PSCustomObject]@{ Label = $label; Key = [string]$pk })
     $idx++
 }
-if ($personaName -ne 'neo' -and ($personaAgeKeys -notcontains $adminKey)) {
-    $fnoxRecipients.Add([PSCustomObject]@{ Label = 'neo'; Key = $adminKey })
+if ($personaName -ne 'neo') {
+    $adminIdx = 0
+    foreach ($ak in @($adminKeys | Where-Object { $_ -notin $personaAgeKeys })) {
+        $label = if ($adminIdx -eq 0) { 'neo' } else { "neo-$adminIdx" }
+        $fnoxRecipients.Add([PSCustomObject]@{ Label = $label; Key = [string]$ak })
+        $adminIdx++
+    }
 }
 # age refuses to mix post-quantum (age1pq1...) and classic recipients in one
 # ciphertext, so once any PQ key exists fnox encrypts to the PQ keys only.

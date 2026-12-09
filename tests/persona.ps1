@@ -23,8 +23,28 @@ param()
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
-$adminPublicKeyConst = 'age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6'
-$commanderLockPublicKeyConst = 'age1wl6h5q9g4vdw69zf02su7780kj6jpvdsuty20wds2nnq73qjds6qkh4aew'
+# Post-quantum + classic public keys while the classic keys are being retired.
+$adminPublicKeys = @(
+    'age1pq1qlzheysvwksvzqgg7ehr473d0p4605w4vymmjgv0mzzlase3qetrhx7xpdnqw7gncv0uvsqg3fr2w7065dnfcchj3suyd930unz3a85m24yyva05v4ckprrqdhjvjakc3mszcxandd7ylkwp6ccxz8g2dzjk8vg9yxhamvnlel3389htrylzrnchk3fyrcfqglgxpahmc6jsyfjcdyult9p4aajqqupv0myccq4yzjra3am0da5p783sgvxk2aejg78k733jngd3rxdu9yhsga2wdfcsw5t0mzj5ezcyxmwlc4wq5zas8wt5p4tjckd6krv8z5fh0qs60u7d977v2mc3zx20s2u2hq2wf3972zsgdwlz4fdnpjlp2gql9qa9z89pnsxqjcxx2jk0d92g7fgpr7w2a6acdpxcvqae5zqdpqd2k9cr4hwer6d2t2fz6gyppcdtgh9frfrpjrm3nwp5hs9atw42u2nxcu6ykftufdzwp35u0sc5f4sk0zw4dq7yrgaq6s4kkzafxutme4wufexfvx3tw96wpv3ddq36k26prj6lfy25v9y367cfktpxyqk3paptwp56zga7g7pmngep8pm9gk5k5v9cvjw5ggxfa7q8vdkced2djh45kx2ndnphk32thrl5gdkjyuckujd2yxumm0zcspm2d02vkxg3d2ds3zvauvug8jhu8wkf5s48jxjx7v3rnkt6fsrenvzlky4rpq9hf4ynyz9jupucrnefjsjv8jfp6de6l8fqwjv92t9uf3cygg4juuq080f87kcmw909rt7ekct8l4fdr44j6npt0zme9wzhh9tktep830tm43mte80jt0mlj5anm5yjt932v0rskqrv5ujsdpz7mdkq4xj9h9qppngavkhlq3jgmgrnvgmmrnqmn0wcrdfskswkvxqgd2jmm79s5q9qrgkvgxg4legx77c9708429ycs3e2xz7erycuq05h9euhpywejzlprgxu0vzyjhf6e2wmpwac30nwqlx6kzepdge8kv4mr2j5wzpxyv2zj3z4vrfzj5dmz6p2t85w829k7uz3lnr6kv89sa3j2pz2w76d27deje6ymdw85z58pgud0jy8fx587tgj3xumr0l8krg0x3kc665hqxm5xsnptrzddywx3qsys94qnuey4mqengw3xquh4y7f8dca4vzpgnxvjzkvspu0ezmu4zuds3q98ch6hem7ryv6zyfxhqg8kcvf7tlnxg4ptsmvrga730yu4ypuwheekzzjtxrhxdvxg65ajqryah55wp2qg4rayucuhsrr0379tuas5jq8skarge3tgwdg2jmnqxakzkv3qs9e24r5apfqajy323522c0fqury5qcfsz4f5psf3krk4u74rn7rky4cw33mxzk2hvvr37evwqhtm889365qwc4epta8ek20j0tsgc5a5wje7dnynq0fywknwtywzeglwqy8neturvyg0a0l5gk503qdwkyuy9qjx623wu3lza69ca8nqa93pzfgvlh9r740ndts33qc9fdkjs244rchkfpgyy4enzwasjnxpu6cl6wqku9xc3wmqxyx9fqqsqn32pqve3tpkh5jvukmzqse37xvk2y3t3wt0qt8kkfv4su3h7cgdeaxjtrdsjyh3w24hfnueytzgwuuxfejtr79kf72epp3lgrqwtcn2ev43t47v4qng968aj6etc7gxhwfxguz0pjx2jm3fgsxusdup0kurpgxweztnyx8pazgcwy6jz2pwweds5fh25dd3hexf20pfvtdp38526sfpzafw252k3js0vey8rla5yx7k3zndfuaph4yawq875a6uqq3l3p22nkyff6ph3y9hnezqrt6gh2640x3czdh2ffxnn7hmclfydsr56p4tehplsr07wmndv3d7mehggfjqjkn'
+    'age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6'
+)
+$commanderLockPublicKeys = @(
+    'age1pq144f3prg9f8uukns5ujlhxyejyxvyxy7uetel03szzen2avrjjza8c2lpfcx6k7yzslqk9lyd8vmh78dm0aqv8jlug28uqqgvmcfg92gj8upc3d35wygujpvx9v6nmwxgj5dtypfcvg6hags9kl5hmxq293xeshdnvzffm62l2y42kgjn05p7247w02g0pfrvah6c5j732p87x3mjksuyzm9qz85h0vu340zns90lc6rhw2ewzdw8vvvy0czmczq0yesgz9m2ca6m4gl9x607nwvnfsgqjcd89auu4pym8840k3005wvx2g4x4fmusuh5rhj7g4gy5f9rkdn05s2glpr5gak7glhawu5u5vwy9c4ckl6qjs30frv0d35wvkztqug6e9gu5vdgj5mstsx8dsu2s3m36gwc59wy9gzw6xwf7xc66vd8ype88q68n2rluaym9779tkw8xwmcy9m2ez52d9eresmncfqssly6v7ygxtvxsy0e9gnne5cq3emv9vf9nf7zn27kgae6l0es0qnht8dzpfw65304cskzl0pyc4q9kr2np8qunfgz8x6ch3kfat9mdwysy98wk2mw8ayzt2a2zg2ehrlcjrchun9ae6j403cgs0xyc6g5q5efcuznw89rg8z6a77t82qj4d025udhgzcrx638ueuq4rex5hw69pudpgv58u48ems3e9apx93cx563cejslhn4g36hdey3n0l54gewew63z5m2m6kffes3f2qrej90e24kldfyant9x8p4vku87evqxqre8wsj34ntz97k08nc4svk8emu8tjxnt9sxxruds36sv5t7ymey3zh0x78823ejvuk29npsuv9k6a6qvdzc5nhxgx4ndpusl9uzmc23pgte5r5tne0set352exaws3p2dhtmztgearex00vxgt2rc6xh29jdkg8977g54zp0qf44vgjuhh8gmm4ys9s9asl4jlv846k739ply23ppx3rx603chgt6mrpcq5kucnprryzuzxgtyz4u837v490962puygxkqkc9swmguxh0zpgc9zw6ktyh8eusskujfx06vx9nnxks0nvpz7s268vuyj9r295wxxgelqe55qsu283n8mvdtxmss8gaw77ll4jxf85wtsd4szuydqhmpmw6hn666x54gwr4jwd8k2nys8ystlqtr62du2z7hdkrqzpuj2vttwg585s7xg42phceez2afdfpwew6ugnmtdszz56ku4v595z0kkjdf522sl0u5g5xehg5aca4xppgwm0zzjyqyfxr7zzw0z4krjkmd8days65hs2rwwc84qyfq4kyh68quswupd8335udgv4rg9ef69kq48hg52lrsedlyjjgdt7cltzzr49amje6ew40x7d9ulk6u9nq4rw4ttjt8ve4xnx7g2akzevgxp5zmytkkcq6gm90kzcnw4qej2z5nq5rjey48m9ndkd9kzhp6dhjqszerhqvgntxgftptu4ym8rncr327gn7wf2jds6q2gqf2uhu5q286n03e0wvspwu545qeqrf63rumephjuy9ywa9kx3s5qsgvnt23scfqcu6u0d4j973v587n0cudsqxg4swn7p6f6lt40uztq246wfj24fjayequggvnrs832yxkzn3rqcmnh4au3u43vc6ys8e5qd9pqcgpu7nrgqft2xsp9g2ssjh4j7fd63v0svpndwtpskzkw7ktwjw22x408gdma57yfm3kylef2g0n34zch62mzgekgpra2vdvgwcwcgvg9mzk3p4u39yenxamk9p5uvejem5t5vy3wt2cwwxytqgvr0g4kd7a6ecwudmn4djccj2wfk569np292mumz7c79fjun97esvtq3pze2jj4gg95sfepp4dg27yjve6ahcylch0027qeya252lxzytley3e'
+    'age1wl6h5q9g4vdw69zf02su7780kj6jpvdsuty20wds2nnq73qjds6qkh4aew'
+)
+
+# Recipients of a committed SOPS file, from either metadata layout, plus its key group count.
+function Get-CommittedSopsRecipients {
+    param([Parameter(Mandatory)][string]$Path)
+    $groups = [int](& yq '(.sops.key_groups // []) | length' $Path)
+    $recipients = @(& yq '[(.sops.age // [])[], (.sops.key_groups // [])[].age[]?] | .[].recipient' $Path | Where-Object { $_ } | Select-Object -Unique)
+    return [PSCustomObject]@{ Groups = $groups; Recipients = $recipients }
+}
+
+function Test-SameKeySet {
+    param([string[]]$Actual, [string[]]$Expected)
+    return ($Actual.Count -eq $Expected.Count) -and (@($Actual | Where-Object { $_ -notin $Expected }).Count -eq 0)
+}
 
 $script:Passed = 0
 $script:Failed = 0
@@ -299,11 +319,17 @@ try {
         $sopsYaml = Get-Content -LiteralPath (Join-Path $repoRoot '.sops.yaml') -Raw
         Assert-Condition -Condition ($sopsYaml -match 'neo\\\.yaml' -and $sopsYaml -match 'commander-lock\\\.yaml') -Message '.sops.yaml has per-persona creation rules for neo and commander-lock'
 
-        $neoRecips = @(& yq '.sops.age[].recipient' (Join-Path $repoRoot 'personas/neo.yaml') | Where-Object { $_ })
-        Assert-Condition -Condition ($neoRecips.Count -eq 1 -and $neoRecips[0] -eq $adminPublicKeyConst) -Message 'Committed personas/neo.yaml authorizes ONLY the neo admin age key'
-
-        $lockRecips = @(& yq '.sops.age[].recipient' (Join-Path $repoRoot 'personas/commander-lock.yaml') | Where-Object { $_ })
-        Assert-Condition -Condition ($lockRecips.Count -eq 2 -and ($lockRecips -contains $adminPublicKeyConst) -and ($lockRecips -contains $commanderLockPublicKeyConst)) -Message 'Committed personas/commander-lock.yaml authorizes ONLY commander-lock and neo age keys'
+        $expectedRecipients = [ordered]@{
+            'personas/neo.yaml'                = $adminPublicKeys
+            'personas/neo.apm.yaml'            = $adminPublicKeys
+            'personas/commander-lock.yaml'     = @($adminPublicKeys) + $commanderLockPublicKeys
+            'personas/commander-lock.apm.yaml' = @($adminPublicKeys) + $commanderLockPublicKeys
+        }
+        foreach ($rel in $expectedRecipients.Keys) {
+            $meta = Get-CommittedSopsRecipients -Path (Join-Path $repoRoot $rel)
+            Assert-Condition -Condition ($meta.Groups -le 1) -Message "Committed $rel uses a single SOPS key group (any one recipient key decrypts; no Shamir threshold)"
+            Assert-Condition -Condition (Test-SameKeySet -Actual $meta.Recipients -Expected $expectedRecipients[$rel]) -Message "Committed $rel authorizes ONLY its expected age keys"
+        }
 
         $tplText = Get-Content -LiteralPath (Join-Path $repoRoot 'personas/_template.yaml') -Raw
         foreach ($b in @('1password', 'bitwarden', 'gopass', 'local')) {
@@ -320,8 +346,6 @@ try {
         Assert-Condition -Condition (Test-Path -LiteralPath $neoApmEncrypted -PathType Leaf) -Message 'personas/neo.apm.yaml exists'
         $neoApmText = Get-Content -LiteralPath $neoApmEncrypted -Raw
         Assert-Condition -Condition ($neoApmText -match 'ENC\[AES256_GCM' -and $neoApmText -notmatch '~/dotfiles') -Message 'personas/neo.apm.yaml is encrypted (no package path in plaintext)'
-        $neoApmRecips = @(& yq '.sops.age[].recipient' $neoApmEncrypted)
-        Assert-Condition -Condition ($neoApmRecips.Count -eq 1 -and $neoApmRecips[0] -eq $adminPublicKeyConst) -Message 'Committed personas/neo.apm.yaml authorizes ONLY the neo admin age key'
         Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'personas/neo.apm.yml'))) -Message 'No plaintext personas/neo.apm.yml is committed'
         $sopsYamlText = Get-Content -LiteralPath (Join-Path $repoRoot '.sops.yaml') -Raw
         Assert-Condition -Condition ($sopsYamlText -match 'neo\\\.apm\\\.yaml' -and $sopsYamlText -match 'commander-lock\\\.apm\\\.yaml') -Message '.sops.yaml has per-persona rules for the encrypted APM manifests'

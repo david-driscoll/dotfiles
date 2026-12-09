@@ -34,8 +34,10 @@ See [`_template.yaml`](_template.yaml) for an unencrypted reference showing all 
 
 `.sops.yaml` enforces recipient boundaries per persona file:
 
-- `personas/neo.yaml` authorizes **only** the `neo` admin age key (`age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6`).
-- Every other `personas/<name>.yaml` authorizes **only** that persona's own age public key(s) plus the `neo` admin key.
+- `personas/neo.yaml` authorizes **only** the `neo` admin age keys: its post-quantum key (`age1pq1qlzhey…`, the `&neo` anchor in `.sops.yaml`) and the classic key it replaces (`age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6`) until that key is retired.
+- Every other `personas/<name>.yaml` authorizes **only** that persona's own age public key(s) plus the `neo` admin keys.
+- Each file's recipients go in **one** `- age:` key group. A second group switches SOPS to Shamir secret sharing (`shamir_threshold`), which needs a key from every group to decrypt; `persona:apply` refuses such files.
+- `persona:apply` takes the admin keys from `PERSONA_ADMIN_AGE_KEY` when set (comma- or space-separated), else its built-in list.
 - Authority is strictly one-way: `neo` can decrypt and update any persona file; no other persona can decrypt `neo` or another persona.
 - `mise run persona:apply` verifies SOPS recipient metadata before writing machine-local files and fails loudly on any unauthorized recipient.
 
@@ -157,7 +159,7 @@ PERSONA=commander-lock mise run persona:apply
    age-keygen -o ~/.config/fnox/age.txt
    age-keygen -y ~/.config/fnox/age.txt
    ```
-2. Add a `creation_rules` entry in `.sops.yaml` for `personas/<name>.yaml` listing **only** the new persona's age public key(s) and the `neo` admin key (`age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6`).
+2. Add a `creation_rules` entry in `.sops.yaml` for `personas/<name>.yaml` listing **only** the new persona's age public key(s) and the `neo` admin keys, all in one `- age:` key group (copy the keys of the `&neo` anchor).
 3. Copy `personas/_template.yaml` to `personas/<name>.yaml`, populate its fields, and encrypt in place:
    ```sh
    cp personas/_template.yaml personas/trinity.yaml
@@ -188,7 +190,8 @@ quantum-resistant as its weakest recipient.
    `secret_key` header (and `personas/<name>.fnox.toml` `SOPS_AGE_KEY`) at it,
    and append the new public key to the encrypted `age.public_keys` list.
 2. Add the `age1pq1...` key to the persona's `.sops.yaml` rules (`<name>.yaml`
-   and `<name>.apm.yaml`), keeping the old key until every machine has switched.
+   and `<name>.apm.yaml`) in the **same** `- age:` list as the existing keys
+   (not a new key group), keeping the old key until every machine has switched.
 3. Re-wrap the data key with a key that can still decrypt the file:
    ```sh
    sops updatekeys personas/<name>.yaml

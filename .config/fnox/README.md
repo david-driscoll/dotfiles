@@ -110,7 +110,8 @@ moved or deleted. [Age provider](https://fnox.jdx.dev/providers/age.html) · [To
 Post-quantum (`age1pq1...`) and classic recipients cannot be mixed in one age
 ciphertext. When a persona lists any post-quantum key, `persona:apply` writes only
 the post-quantum keys to `[providers.age.recipients]` and reports the classic
-labels it omitted (including the `neo` admin key while that key is classic).
+labels it omitted (for example the `neo` admin's classic key, which stays a SOPS
+recipient until it is retired; neo's post-quantum key is kept).
 Decrypting with an `AGE-SECRET-KEY-PQ-1...` identity requires a fnox release that
 includes [jdx/fnox#1297](https://github.com/jdx/fnox/pull/1297) (newer than
 1.51.0); older fnox rejects an identity file containing a post-quantum key.
