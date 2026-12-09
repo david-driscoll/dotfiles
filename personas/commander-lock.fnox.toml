@@ -4,4 +4,3 @@ BW_PASSWORD_FILE = { provider = "keychain", value = "BW_PASSWORD", env = "exec",
 CONTEXT7_API_KEY = { provider = "bitwarden", value = "Context7 API Key/password", env = true }
 SONARQUBE_TOKEN = { provider = "bitwarden", value = "SonarQube API Key/password", env = true }
 SONARQUBE_ORG = { provider = "bitwarden", value = "SonarQube API Key/username", env = true }
-SOPS_AGE_KEY = { provider = "bitwarden", value = "Age Key/password", env = "exec" }
