@@ -32,6 +32,9 @@ $commanderLockPublicKeys = @(
     'age1pq144f3prg9f8uukns5ujlhxyejyxvyxy7uetel03szzen2avrjjza8c2lpfcx6k7yzslqk9lyd8vmh78dm0aqv8jlug28uqqgvmcfg92gj8upc3d35wygujpvx9v6nmwxgj5dtypfcvg6hags9kl5hmxq293xeshdnvzffm62l2y42kgjn05p7247w02g0pfrvah6c5j732p87x3mjksuyzm9qz85h0vu340zns90lc6rhw2ewzdw8vvvy0czmczq0yesgz9m2ca6m4gl9x607nwvnfsgqjcd89auu4pym8840k3005wvx2g4x4fmusuh5rhj7g4gy5f9rkdn05s2glpr5gak7glhawu5u5vwy9c4ckl6qjs30frv0d35wvkztqug6e9gu5vdgj5mstsx8dsu2s3m36gwc59wy9gzw6xwf7xc66vd8ype88q68n2rluaym9779tkw8xwmcy9m2ez52d9eresmncfqssly6v7ygxtvxsy0e9gnne5cq3emv9vf9nf7zn27kgae6l0es0qnht8dzpfw65304cskzl0pyc4q9kr2np8qunfgz8x6ch3kfat9mdwysy98wk2mw8ayzt2a2zg2ehrlcjrchun9ae6j403cgs0xyc6g5q5efcuznw89rg8z6a77t82qj4d025udhgzcrx638ueuq4rex5hw69pudpgv58u48ems3e9apx93cx563cejslhn4g36hdey3n0l54gewew63z5m2m6kffes3f2qrej90e24kldfyant9x8p4vku87evqxqre8wsj34ntz97k08nc4svk8emu8tjxnt9sxxruds36sv5t7ymey3zh0x78823ejvuk29npsuv9k6a6qvdzc5nhxgx4ndpusl9uzmc23pgte5r5tne0set352exaws3p2dhtmztgearex00vxgt2rc6xh29jdkg8977g54zp0qf44vgjuhh8gmm4ys9s9asl4jlv846k739ply23ppx3rx603chgt6mrpcq5kucnprryzuzxgtyz4u837v490962puygxkqkc9swmguxh0zpgc9zw6ktyh8eusskujfx06vx9nnxks0nvpz7s268vuyj9r295wxxgelqe55qsu283n8mvdtxmss8gaw77ll4jxf85wtsd4szuydqhmpmw6hn666x54gwr4jwd8k2nys8ystlqtr62du2z7hdkrqzpuj2vttwg585s7xg42phceez2afdfpwew6ugnmtdszz56ku4v595z0kkjdf522sl0u5g5xehg5aca4xppgwm0zzjyqyfxr7zzw0z4krjkmd8days65hs2rwwc84qyfq4kyh68quswupd8335udgv4rg9ef69kq48hg52lrsedlyjjgdt7cltzzr49amje6ew40x7d9ulk6u9nq4rw4ttjt8ve4xnx7g2akzevgxp5zmytkkcq6gm90kzcnw4qej2z5nq5rjey48m9ndkd9kzhp6dhjqszerhqvgntxgftptu4ym8rncr327gn7wf2jds6q2gqf2uhu5q286n03e0wvspwu545qeqrf63rumephjuy9ywa9kx3s5qsgvnt23scfqcu6u0d4j973v587n0cudsqxg4swn7p6f6lt40uztq246wfj24fjayequggvnrs832yxkzn3rqcmnh4au3u43vc6ys8e5qd9pqcgpu7nrgqft2xsp9g2ssjh4j7fd63v0svpndwtpskzkw7ktwjw22x408gdma57yfm3kylef2g0n34zch62mzgekgpra2vdvgwcwcgvg9mzk3p4u39yenxamk9p5uvejem5t5vy3wt2cwwxytqgvr0g4kd7a6ecwudmn4djccj2wfk569np292mumz7c79fjun97esvtq3pze2jj4gg95sfepp4dg27yjve6ahcylch0027qeya252lxzytley3e'
     'age1wl6h5q9g4vdw69zf02su7780kj6jpvdsuty20wds2nnq73qjds6qkh4aew'
 )
+$seraphPublicKeys = @(
+    'age1pq1qzwm323ck0tw4ryggpr2r9rmt9rpa96u0dx8kkpuc2rcf9d6meass9c8kyypr0vzxjqzhgnqqwvfuzkp9695qqelyss4jf5h9vg3t2fhdmxt30pc66t3vz4u943qmlv6rpg5s2837ah50vdartjxy7l25glgz4qxdyz94qsc94jzuqp2z92fvmems7evvv38j7dcrkghqgptzgqn6svcy9pxek467vx9vsd04tlmrqv5pq9c6t5gvevhflawvn4w5ajjszr4x2wv808rqlsjvqfuq3df3mxd9mtvavnxc8z559hgpd725vvqtffys5xq8dmnqny5yfe4wqyvhjevzewp98ryznr8aj4vdqvttppjsaletj05s3dnqg4prkr25j5q93gcnl7zjjaa2k5rfy57r0scykw3w6qfhwnlcqalkqkpve6tt47m8c7uknyjz92txj204qwv70zeecyd2kjrmr98pyr59taupj4v4t4wtvamlryyv5euyajf6l6kd9l6pr246el9v4msz42xzc26g4udhx8ygauyszmxpp94kthcwaxmvzstqkmse769v644xpwcfjkrsgp0lqtg54pmsze442tpfnuff8fmg5e79p9apyj47z4v9a7kwj0txclercdqehqkmcg3fvvz2rxuswundfphp36fn6smthv299gn2sjafgatt3m9cveggfj3ysrdsg2ekd4mms485cqp9jwague2uyzk6p4gx6suujap8atgv354sxd545m92y4k7zlcyrsjvkc0g3v9jzz38fd6un3tgmmtqzumm9qyekkdfharyg75ec8942ajrjvul9dfhznzuvzvgqp52esfc0pqaef23m5zch6nfe5ljeuttwyzlszprxncpmypdkf5klyjxfn7r5f0xs6s6n5qnqxe38rce2kapj33665p7rtxtskxe0ed67c6qwnp6jexuyryt5lmrj0ckptmalx8063rkfmrrqql5qxxg9derpy8gprmgvjh30ylnnfm77hpdmy25d4zj5sf9zkwsaesdsnn06vs6x7grt53pwlfzs6n8geaygpn4hwpznzrcmtzwg2klxgagv3x6u9jkwttjtwvtnyzj9kqv9gf4kthm4ah3g62qn82cx2fvcc6mjct6zdfcgdcr9a7gzp5vfqkyqjrvhsqjk6a5tfckeqyr5zrcqz4sdmht234evy96dxn9f96gkxgvsvcc8h8z4e6g5c6rvzvwzfneucvh9qqwnvu0yuvt9wv4dreq4ugw24qqk42wcaaww7yqd5zxqxhwr723we7jqq2ek3rdncfz5prtp4lsnf8q5g0tx3zhepgzyw8grehr3w2svaa3p4hkaqyzq0rqdwusc06vxrt3ec50zcj8pz9z9vunwq4d3pjr9z8eqggcedtrym9dy0398xy5pdv7qqq000kxxhrclgw5cwstc6ag52j57g32jzcg4zf3w9pq2ujtevn42cc90yeeg703y485xz6fupyrxjecyfm2ws2yur3mexrur5fnskmc8m65lj9qcnh4z7pacdzvk3jqtk5srw4axa0pdeyjxtfd2q2wcq8g4q9hy42mqtes5y6sjf60n0uejv4l9enf4p2khykq6nrqfsjd2amykwwpmr9pffcvwt9847sqdsw9xp704tj2v3hejmf9z53x6dkyq9p6wt3mcrfdjt5kpyf2mpyx69dsctprzrs253zx0tlevzdy9l2e093wugkmlmqwf4fylp97xzyrwsj459rvad2jn6wsv6j0zqq08qc5sujedvvccuyclaave633vfenjnhk2tc92el39w55g355nedh2quxzzx5ekmcy7gqj4vdum6gghyrst4wg7qnxcvc0hh03h6d55xyl5avt7rk3htd5jwuwhsmau2jz3khlamakxcjyk87z0r9ckpnlh0'
+)
 
 # Recipients of a committed SOPS file, from either metadata layout, plus its key group count.
 function Get-CommittedSopsRecipients {
@@ -317,13 +320,15 @@ try {
     # -------------------------------------------------------------------------
     Invoke-TestSection -Name '1. Repository invariants & recipient policy on committed personas' -Body {
         $sopsYaml = Get-Content -LiteralPath (Join-Path $repoRoot '.sops.yaml') -Raw
-        Assert-Condition -Condition ($sopsYaml -match 'neo\\\.yaml' -and $sopsYaml -match 'commander-lock\\\.yaml') -Message '.sops.yaml has per-persona creation rules for neo and commander-lock'
+        Assert-Condition -Condition ($sopsYaml -match 'neo\\\.yaml' -and $sopsYaml -match 'commander-lock\\\.yaml' -and $sopsYaml -match 'seraph\\\.yaml') -Message '.sops.yaml has per-persona creation rules for neo, commander-lock and seraph'
 
         $expectedRecipients = [ordered]@{
             'personas/neo.yaml'                = $adminPublicKeys
             'personas/neo.apm.yaml'            = $adminPublicKeys
             'personas/commander-lock.yaml'     = @($adminPublicKeys) + $commanderLockPublicKeys
             'personas/commander-lock.apm.yaml' = @($adminPublicKeys) + $commanderLockPublicKeys
+            'personas/seraph.yaml'             = @($adminPublicKeys) + $seraphPublicKeys
+            'personas/seraph.apm.yaml'         = @($adminPublicKeys) + $seraphPublicKeys
         }
         foreach ($rel in $expectedRecipients.Keys) {
             $meta = Get-CommittedSopsRecipients -Path (Join-Path $repoRoot $rel)
@@ -348,7 +353,7 @@ try {
         Assert-Condition -Condition ($neoApmText -match 'ENC\[AES256_GCM' -and $neoApmText -notmatch '~/dotfiles') -Message 'personas/neo.apm.yaml is encrypted (no package path in plaintext)'
         Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $repoRoot 'personas/neo.apm.yml'))) -Message 'No plaintext personas/neo.apm.yml is committed'
         $sopsYamlText = Get-Content -LiteralPath (Join-Path $repoRoot '.sops.yaml') -Raw
-        Assert-Condition -Condition ($sopsYamlText -match 'neo\\\.apm\\\.yaml' -and $sopsYamlText -match 'commander-lock\\\.apm\\\.yaml') -Message '.sops.yaml has per-persona rules for the encrypted APM manifests'
+        Assert-Condition -Condition ($sopsYamlText -match 'neo\\\.apm\\\.yaml' -and $sopsYamlText -match 'commander-lock\\\.apm\\\.yaml' -and $sopsYamlText -match 'seraph\\\.apm\\\.yaml') -Message '.sops.yaml has per-persona rules for the encrypted APM manifests'
 
         $macosCfg = Get-Content -LiteralPath (Join-Path $repoRoot '.config/mise/config.macos.toml') -Raw
         Assert-Condition -Condition ($macosCfg -notmatch '(?m)^\s*SSH_AUTH_SOCK\s*=' -and $macosCfg -notmatch '1Password/ssh/agent\.toml' -and $macosCfg -notmatch 'config\.macos\.toml') -Message '.config/mise/config.macos.toml has no hardcoded 1Password / SSH_AUTH_SOCK / fnox overrides'
@@ -395,7 +400,7 @@ function fnox { [CmdletBinding()] param([Parameter(ValueFromRemainingArguments =
         # Plaintext header: .sops.yaml leaves persona/secret_backend/secret_key unencrypted
         $unencryptedRule = '^(persona|secret_backend|secret_key)$'
         $sopsRules = @(& yq -o=json '.creation_rules' (Join-Path $repoRoot '.sops.yaml') | ConvertFrom-Json)
-        foreach ($name in @('neo', 'commander-lock')) {
+        foreach ($name in @('neo', 'commander-lock', 'seraph')) {
             $rule = $sopsRules | Where-Object { $_.path_regex -and $_.path_regex -match [regex]::Escape($name) } | Select-Object -First 1
             Assert-Condition -Condition ($rule -and $rule.unencrypted_regex -eq $unencryptedRule) -Message ".sops.yaml rule for $name keeps persona/secret_backend/secret_key in plaintext"
             $committed = Join-Path $repoRoot "personas/$name.yaml"

@@ -4,7 +4,7 @@
 #   sops encrypt -i personas/<name>.yaml
 #
 # Reserved Matrix persona names:
-#   neo, commander-lock, trinity, morpheus, agent-smith, the-oracle
+#   neo, commander-lock, seraph, trinity, morpheus, agent-smith, the-oracle
 # Keep names neutral — never label personas as "work" or "personal".
 
 persona: trinity

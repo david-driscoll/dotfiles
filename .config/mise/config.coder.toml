@@ -14,6 +14,15 @@
 ## It needs its own "~/.gitconfig.local" entry like the one below, since
 ## install.sh moves the workspace's ~/.gitconfig aside for any selected layer.
 
+[env]
+# Coder workspaces have no OS keychain (no Secret Service), so the base
+# SOPS_AGE_KEY_CMD ("fnox get SOPS_AGE_KEY") has no identity to unlock with.
+# The age key is provisioned by a Coder secret at ~/.config/fnox/age.txt
+# instead: point SOPS straight at it and drop the fnox command. The path is
+# expanded here because SOPS does not expand a literal "~".
+SOPS_AGE_KEY_FILE = "{{ env.HOME }}/.config/fnox/age.txt"
+SOPS_AGE_KEY_CMD = false
+
 [dotfiles]
 # Coder provisions its own ~/.gitconfig, which install.sh moves to
 # ~/.gitconfig.workspace so the cross-platform "~/.gitconfig" entry can seed it.
