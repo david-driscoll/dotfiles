@@ -172,6 +172,16 @@ if [ -x "$(command -v fnox)" ]; then
 	eval "$(fnox activate zsh)"
 fi
 
+# Plugins that only wrap a mise tool print a "not found" warning on every
+# shell when the tool is missing (say, a fresh workspace before `mise
+# bootstrap` installs it). Load each one only once its tool is on PATH.
+for _plugin in direnv eza; do
+	if ! (($+commands[$_plugin])); then
+		plugins=(${plugins:#$_plugin})
+	fi
+done
+unset _plugin
+
 if [ -f "$ZSH/oh-my-zsh.sh" ]; then
 	source "$ZSH/oh-my-zsh.sh"
 fi
