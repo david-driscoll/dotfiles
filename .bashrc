@@ -205,8 +205,14 @@ starship_precmd_user_func="set_win_title"
 
 export STARSHIP_CONFIG=~/dotfiles/starship.toml
 export COPILOT_CUSTOM_INSTRUCTIONS_DIRS=~/dotfiles/ai
-eval "$(starship init bash)"
-eval "$(zoxide init bash)"
+# Both are mise tools: on a fresh workspace where `mise bootstrap` hasn't
+# installed them (yet), skip rather than erroring on every new shell.
+if [ -x "$(command -v starship)" ]; then
+    eval "$(starship init bash)"
+fi
+if [ -x "$(command -v zoxide)" ]; then
+    eval "$(zoxide init bash)"
+fi
 # eval $(gpg-agent --daemon)
 export GPG_TTY=$(tty)
 

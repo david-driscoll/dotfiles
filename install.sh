@@ -156,9 +156,11 @@ link_repo_home() {
 	fi
 	if [ -L "$target" ]; then
 		if [ "$(readlink "$target")" = "$REPO_DIR" ]; then
+			# shellcheck disable=SC2088 # literal ~ in a message, not a path
 			log "~/dotfiles already links to $REPO_DIR"
 			return 0
 		fi
+		# shellcheck disable=SC2088 # literal ~ in a message, not a path
 		log "~/dotfiles is a symlink to '$(readlink "$target")' — relinking to $REPO_DIR"
 		rm -f "$target"
 	elif [ -e "$target" ]; then
@@ -200,9 +202,11 @@ link_mise_config() {
 	mkdir -p "$HOME/.config"
 
 	if [ -L "$target" ]; then
+		# shellcheck disable=SC2088 # literal ~ in a message, not a path
 		log "~/.config/mise is a whole-directory symlink to '$(readlink "$target")' (the old layout) — replacing it with a real directory of per-file links"
 		rm -f "$target"
 	elif [ -e "$target" ] && [ ! -d "$target" ]; then
+		# shellcheck disable=SC2088 # literal ~ in a message, not a path
 		die "~/.config/mise exists and is neither a directory nor a symlink — refusing to touch it, please move it aside manually"
 	fi
 	mkdir -p "$target"
@@ -342,6 +346,136 @@ adopt_workspace_gitconfig() {
 	log "moved the workspace's ~/.gitconfig to $adopted so [dotfiles] can seed ~/.gitconfig"
 }
 
+# --- oh-my-zsh (only where zsh exists) -------------------------------------
+#
+# .zshrc sources $ZSH/oh-my-zsh.sh, and nothing in the mise config installs
+# the framework (it is a git clone, not a package or a mise tool). Same step
+# as setup-macos.sh's install_oh_my_zsh, but skipped on images without zsh,
+# and a failure only warns: bash, the shell most workspace images log in
+# with, doesn't need it, so a flaky download must not abort the bootstrap.
+install_oh_my_zsh() {
+	if ! command -v zsh >/dev/null 2>&1; then
+		log "zsh not installed — skipping oh-my-zsh"
+		return 0
+	fi
+	if [ -d "$HOME/.oh-my-zsh" ]; then
+		log "oh-my-zsh already installed at ~/.oh-my-zsh — skipping"
+		return 0
+	fi
+	if ! command -v curl >/dev/null 2>&1 || ! command -v git >/dev/null 2>&1; then
+		log "WARNING: zsh is installed but curl or git is missing — skipping oh-my-zsh; zsh will start without it"
+		return 0
+	fi
+
+	log "installing oh-my-zsh (.zshrc depends on \$ZSH/oh-my-zsh.sh)"
+	local installer
+	installer="$(mktemp)"
+	# --unattended, RUNZSH=no, CHSH=no: never prompt, never exec a new zsh,
+	# never touch the login shell. KEEP_ZSHRC=yes: leave whatever ~/.zshrc
+	# exists alone; [dotfiles] owns it.
+	if curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh -o "$installer" &&
+		RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh "$installer" --unattended &&
+		[ -d "$HOME/.oh-my-zsh" ]; then
+		log "oh-my-zsh installed to ~/.oh-my-zsh"
+	else
+		log "WARNING: oh-my-zsh install failed — zsh will start without it; re-run install.sh to retry"
+	fi
+	rm -f "$installer"
+}
+
+# --- zsh as the login shell (Coder only) -----------------------------------
+#
+# The Coder agent starts terminals and SSH sessions with the user's shell
+# from /etc/passwd, so chsh is what changes it there. Not on Codespaces
+# (it hardcodes /bin/bash for every terminal, see config.linux.toml) or a
+# plain Linux box, where changing someone's login shell isn't this script's
+# call. Needs root or passwordless sudo, which Coder images normally give
+# the workspace user; without either it only warns, since `chsh` alone would
+# prompt for a password and hang a non-interactive run.
+set_login_shell_zsh() {
+	[ "$WORKSPACE_ENV" = "coder" ] || return 0
+
+	local zsh_path
+	zsh_path="$(command -v zsh 2>/dev/null || true)"
+	if [ -z "$zsh_path" ]; then
+		log "zsh not installed — keeping the current login shell"
+		return 0
+	fi
+
+	local user current
+	user="$(id -un)"
+	current="$(getent passwd "$user" | cut -d: -f7)"
+	if [ "$current" = "$zsh_path" ]; then
+		log "login shell is already $zsh_path"
+		return 0
+	fi
+
+	local -a as_root=()
+	if [ "$(id -u)" -ne 0 ]; then
+		if ! command -v sudo >/dev/null 2>&1 || ! sudo -n true 2>/dev/null; then
+			log "WARNING: can't change the login shell to zsh without root or passwordless sudo — run: chsh -s $zsh_path"
+			return 0
+		fi
+		as_root=(sudo -n)
+	fi
+
+	# chsh refuses a shell that isn't listed in /etc/shells.
+	if ! grep -qxF "$zsh_path" /etc/shells 2>/dev/null; then
+		printf '%s\n' "$zsh_path" | "${as_root[@]}" tee -a /etc/shells >/dev/null ||
+			log "WARNING: couldn't add $zsh_path to /etc/shells"
+	fi
+
+	if "${as_root[@]}" chsh -s "$zsh_path" "$user" 2>/dev/null ||
+		"${as_root[@]}" usermod -s "$zsh_path" "$user" 2>/dev/null; then
+		log "login shell for $user changed from ${current:-unknown} to $zsh_path (new terminals pick it up)"
+	else
+		log "WARNING: couldn't change the login shell to zsh — run: sudo chsh -s $zsh_path $user"
+	fi
+}
+
+# --- login bash must read ~/.bashrc ----------------------------------------
+#
+# The prompt (starship), mise activation and completions all live in
+# ~/.bashrc, but a login bash -- which is what Coder's terminal and SSH
+# sessions start -- reads only the first of ~/.bash_profile, ~/.bash_login
+# and ~/.profile. Debian's skeleton ~/.profile sources ~/.bashrc; plenty of
+# workspace images ship a ~/.bash_profile that doesn't, or no profile at all,
+# and then every terminal opens with the image's bare `user@host:~$` prompt.
+# Append a guarded source line to whichever file login bash will read.
+ensure_login_bash_reads_bashrc() {
+	local profile=""
+	local candidate
+	for candidate in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile"; do
+		if [ -e "$candidate" ]; then
+			profile="$candidate"
+			break
+		fi
+	done
+
+	# shellcheck disable=SC2016 # the grep matches a literal $HOME in the file
+	if [ -z "$profile" ]; then
+		profile="$HOME/.bash_profile"
+	elif grep -qE '(\.|source)[[:space:]]+("?\$HOME"?|~)/\.bashrc' "$profile"; then
+		return 0
+	fi
+
+	# Resolve a link (e.g. into some other dotfiles checkout) so the line is
+	# appended to the real file instead of replacing the link with a copy.
+	if [ -L "$profile" ]; then
+		profile="$(readlink -f "$profile")"
+	fi
+
+	cat >>"$profile" <<'EOF'
+
+# Added by dotfiles install.sh: login shells read this file instead of
+# ~/.bashrc, which holds the prompt, mise and completions.
+if [ -n "$BASH_VERSION" ] && [ -f "$HOME/.bashrc" ]; then
+	. "$HOME/.bashrc"
+fi
+EOF
+	log "made login bash source ~/.bashrc (appended to $profile)"
+}
+
 # --- mise trust + bootstrap ----------------------------------------------
 #
 # MISE_AUTO_ENV=1 makes mise also load config.linux.toml alongside
@@ -468,6 +602,11 @@ main() {
 	select_workspace_env
 	unlink_legacy_gitconfig
 	adopt_workspace_gitconfig
+	# Before bootstrap, which exits the script on failure: a shell that
+	# can at least start cleanly matters more than either step's order.
+	install_oh_my_zsh
+	set_login_shell_zsh
+	ensure_login_bash_reads_bashrc
 	trust_and_bootstrap
 
 	# mise bootstrap's [tools] step (gh, etc.) lands in the shims dir;
