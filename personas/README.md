@@ -23,6 +23,7 @@ Keep committed persona names neutral — never label personas as "work" or "pers
 | --- | --- | --- |
 | `neo` | `1password` | Scaffolded (`personas/neo.yaml`) — admin key holder |
 | `commander-lock` | `bitwarden` | Scaffolded (`personas/commander-lock.yaml`) |
+| `seraph` | `local` | Scaffolded (`personas/seraph.yaml`) — Coder workspace at code.driscoll.tech; age key provisioned by a Coder secret at `~/.config/fnox/age.txt` |
 | `trinity` | — | Reserved |
 | `morpheus` | — | Reserved |
 | `agent-smith` | — | Reserved |
