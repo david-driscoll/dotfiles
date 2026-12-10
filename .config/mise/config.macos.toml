@@ -46,7 +46,7 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 ## Every third-party tap a [bootstrap.packages] entry uses, declared as the
 ## mise docs do (and as `mise bootstrap packages import` writes them). These
 ## are the default URLs; `mise bootstrap packages brew tap <owner>/<tap>` adds
-## one. netbirdio/tap isn't here: netbird-ui installs from a hook (see below).
+## one. NetBird isn't from Homebrew: it installs from a hook (see below).
 [bootstrap.brew.taps]
 "typewhisper/tap" = "https://github.com/typewhisper/homebrew-tap.git"
 "muxy-app/tap" = "https://github.com/muxy-app/homebrew-tap.git"
@@ -82,9 +82,8 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "brew-cask:1password-cli" = "latest"
 "brew-cask:1password" = "latest"
 "brew-cask:tailscale-app" = "latest"
-# netbird-ui: installed by the post-packages hook below, not here — its tap
-# cask uses `set_permissions`, which mise's cask evaluator can't read, and one
-# unreadable cask makes `mise bootstrap packages status` fail outright.
+# NetBird (CLI + UI): installed by the post-packages hook below with NetBird's
+# own installer (a signed .pkg), not Homebrew.
 "brew-cask:keybase" = "latest"
 "brew-cask:gpg-suite" = "latest"
 
@@ -175,9 +174,12 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "brew-cask:font-cascadia-mono" = "latest"
 "brew-cask:font-cascadia-code" = "latest"
 
-## post-packages: casks mise can't evaluate (see netbird-ui above).
-## Idempotent: Homebrew only runs when the cask is missing. `mac:inventory`
-## treats any `brew install --cask <name>` here as declared.
+## post-packages: apps installed outside [bootstrap.packages].
+## NetBird uses its official installer, which refuses to run over an existing
+## install, so the hook only runs it when NetBird's pkg isn't there; it first
+## removes a Homebrew-installed netbird/netbird-ui, which the installer would
+## also refuse. `mac:inventory` treats any `brew install --cask <name>` here as
+## declared.
 ##
 ## pre-user: the login shell is mise's own pwsh (see [bootstrap.user] below),
 ## but bootstrap sets the login shell (step 15) BEFORE it installs [tools]
@@ -187,7 +189,19 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 ## pinned version is installed, so it's cheap on every rerun.
 [bootstrap.hooks]
 post-packages = [
-    "brew list --cask netbird-ui >/dev/null 2>&1 || brew install --cask netbirdio/tap/netbird-ui",
+    '''
+    if brew list --cask netbird-ui >/dev/null 2>&1; then brew uninstall --cask netbird-ui; fi
+    if brew list --formula netbird >/dev/null 2>&1; then
+        sudo netbird service stop >/dev/null 2>&1 || true
+        sudo netbird service uninstall >/dev/null 2>&1 || true
+        brew uninstall --formula netbird
+    fi
+    if [ -f /Library/Receipts/netbird.pkg ] || [ -x /usr/local/bin/netbird ]; then
+        echo "netbird already installed"
+    else
+        curl -fsSL https://pkgs.netbird.io/install.sh | sh
+    fi
+    ''',
     "bash ~/dotfiles/.config/mise/scripts/install-mactap.sh", # MacTap has no cask
     # Default browser. mise has no setting for it, and macOS asks for a click
     # on every change, so this only calls `defaultbrowser` when the https
