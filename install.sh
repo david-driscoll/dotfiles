@@ -116,7 +116,14 @@ install_mise() {
 		rm -f "$installer"
 		die "failed to download the mise installer from https://mise.run"
 	fi
-	if [ ! -s "$installer" ] || ! head -n1 "$installer" | grep -q '^#!'; then
+	# Read the first line directly rather than `head -n1 | grep -q`: under
+	# pipefail, grep -q exiting early can SIGPIPE head and fail the check
+	# on a good file (SC2337). `|| true` covers a file with no newline.
+	local installer_first_line=''
+	if [ -s "$installer" ]; then
+		IFS= read -r installer_first_line <"$installer" || true
+	fi
+	if [[ "$installer_first_line" != '#!'* ]]; then
 		rm -f "$installer"
 		die "mise installer download looks corrupt (empty or missing shebang) — refusing to execute it"
 	fi
@@ -376,8 +383,42 @@ trust_and_bootstrap() {
 	done
 
 	log "running mise bootstrap --yes (packages, dotfiles, tools, bootstrap task)"
-	mise bootstrap --yes --force-dotfiles ||
-		die "mise bootstrap failed — see output above. Safe to re-run: 'mise bootstrap --yes', or inspect state first with 'mise bootstrap status'."
+	run_bootstrap_with_retry
+}
+
+# One retry for `mise bootstrap`. mise installs dotnet@10 and dotnet@11 in
+# parallel into the same /usr/share/dotnet with the same cached
+# dotnet-install.sh, and the two can race ("Text file busy", "Permission
+# denied"). /usr/share/dotnet is container-local, so every container
+# restart reinstalls both and can hit it again. A second run finds both
+# installed and succeeds. Only bootstrap is retried, never the whole script,
+# and the attempt count is bounded (DOTFILES_BOOTSTRAP_ATTEMPTS, default 2).
+readonly BOOTSTRAP_RETRY_DELAY_SECONDS=5
+
+run_bootstrap_with_retry() {
+	local max_attempts="${DOTFILES_BOOTSTRAP_ATTEMPTS:-2}"
+	case "$max_attempts" in
+	'' | *[!0-9]* | 0)
+		log "ignoring invalid DOTFILES_BOOTSTRAP_ATTEMPTS='$max_attempts' — using 2"
+		max_attempts=2
+		;;
+	esac
+
+	local attempt=1
+	while :; do
+		if mise bootstrap --yes --force-dotfiles; then
+			if [ "$attempt" -gt 1 ]; then
+				log "mise bootstrap succeeded on retry (attempt $attempt/$max_attempts)"
+			fi
+			return 0
+		fi
+		if [ "$attempt" -ge "$max_attempts" ]; then
+			die "mise bootstrap failed — see output above. Safe to re-run: 'mise bootstrap --yes', or inspect state first with 'mise bootstrap status'."
+		fi
+		log "mise bootstrap failed (attempt $attempt/$max_attempts) — retrying in ${BOOTSTRAP_RETRY_DELAY_SECONDS}s"
+		sleep "$BOOTSTRAP_RETRY_DELAY_SECONDS"
+		attempt=$((attempt + 1))
+	done
 }
 
 # --- gh auth: informational only, never interactive ----------------------

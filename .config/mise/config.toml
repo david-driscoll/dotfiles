@@ -53,6 +53,7 @@ python = "3.15.3"
 # "pipx:graphifyy" = "0.9.112"
 "dotnet:graphify-dotnet" = "0.7.0"
 kubelogin = "1.36.5"
+claude = "2.1.341"
 
 # fnox from its GitHub release, so each platform gets a named asset. On macOS
 # that is the Touch ID build: mise puts Fnox.app/Contents/MacOS/fnox on PATH,
@@ -117,7 +118,7 @@ postinstall = [{ task = "apm:sync-global" }]
 "~/.config/mise/config.toml" = { source = "~/dotfiles/.config/mise/config.toml" }
 "~/.config/mise/config.macos.toml" = { source = "~/dotfiles/.config/mise/config.macos.toml", variants = [{ os = "macos" }] }
 "~/.config/mise/config.windows.toml" = { source = "~/dotfiles/.config/mise/config.windows.toml", variants = [{ os = "windows" }] }
-"~/.config/mise/miserc.toml" = { content = "auto_env = true\n", create_if_missing = true, variants = [{ os = "windows" }] }
+"~/.config/mise/miserc.toml" = { content = "auto_env = true\n", create_if_missing = true }
 "~/.config/mise/scripts" = { source = "~/dotfiles/.config/mise/scripts", mode = "symlink-each" }
 "~/.config/mise/tasks" = { source = "~/dotfiles/.config/mise/tasks", mode = "symlink-each" }
 "~/.config/mise/conf.d/backends" = { source = "~/dotfiles/.config/mise/backends" }
