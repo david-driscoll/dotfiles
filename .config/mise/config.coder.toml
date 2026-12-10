@@ -1,6 +1,7 @@
 ## Coder-workspace-only layer — symlinked to ~/.config/mise/config.coder.toml
 ## by install.sh, which also selects it (`env = ["coder"]` in
 ## ~/.config/mise/miserc.local.toml) when the Coder agent's CODER=true is set.
+## Once applied, the layer's own miserc.toml entry below selects it as well.
 ##
 ## Unlike config.linux.toml this is not a platform layer: mise sees a Coder
 ## workspace as plain "linux", so MISE_AUTO_ENV never loads it. It is an
@@ -28,3 +29,19 @@ SOPS_AGE_KEY_CMD = false
 # ~/.gitconfig.workspace so the cross-platform "~/.gitconfig" entry can seed it.
 # git/gitconfig.coder is git/gitconfig.linux plus an include of that file.
 "~/.gitconfig.local" = { source = "~/dotfiles/git/gitconfig.coder" }
+
+# Shell startup files are copies here, not links into the checkout: the
+# workspace's shells keep working if ~/dotfiles moves, is re-cloned or sits
+# mid-`git pull`. A copy doesn't follow repo edits: re-run install.sh (or
+# `mise bootstrap --yes --force-dotfiles`) to refresh them, and
+# `mise dot add --changed` saves an edit made in place back to the repo.
+"~/.bashrc" = { source = "~/dotfiles/.bashrc", mode = "copy" }
+"~/.zprofile" = { source = "~/dotfiles/.zprofile", mode = "copy" }
+"~/.zshrc" = { source = "~/dotfiles/.zshrc", mode = "copy" }
+
+# Selects this layer for every later mise run, not just install.sh's own
+# (which sets MISE_ENV). Replaces config.toml's entry for the same file, so
+# it repeats that entry's settings. install.sh also writes env = ["coder"] to
+# miserc.local.toml: that file's `env` replaces this one's, and persona:apply
+# keeps "coder" there only if it's already listed.
+"~/.config/mise/miserc.toml" = { content = "auto_env = true\nenv_conf_d = true\nenv = [\"coder\"]\n" }
