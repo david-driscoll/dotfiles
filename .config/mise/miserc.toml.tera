@@ -1,0 +1,27 @@
+{% if env.PERSONA is defined and env.PERSONA | trim != "" %}
+{% set selected_persona = env.PERSONA | trim %}
+{% else %}
+{% set selected_persona = vars.persona | trim %}
+{% endif %}
+auto_env = true
+env_conf_d = true
+{% if selected_persona != "" %}
+{% if selected_persona is not matching(pat="^[a-z0-9][a-z0-9-]*$") %}{{ throw(message="Invalid persona name.") }}{% endif %}
+{% if env.PERSONA_DOTFILES_DIR is defined and env.PERSONA_DOTFILES_DIR != "" %}
+{% set root = env.PERSONA_DOTFILES_DIR %}
+{% elif os() == "windows" and env.USERPROFILE is defined %}
+{% set root = [env.USERPROFILE, "dotfiles"] | join_path %}
+{% else %}
+{% set root = [env.HOME, "dotfiles"] | join_path %}
+{% endif %}
+{% set persona_file = [root, "personas", selected_persona ~ ".yaml"] | join_path %}
+{% set persona = read_yaml(path=persona_file) %}
+{% if persona.persona != selected_persona %}{{ throw(message="The persona file does not match the selected persona.") }}{% endif %}
+{% if persona.secret_backend not in ["1password", "bitwarden", "gopass", "local"] %}{{ throw(message="Invalid persona secret backend.") }}{% endif %}
+env = ["computer"]
+
+[env_sets]
+computer = ["{{ selected_persona }}", "backend-{{ persona.secret_backend }}"{% if selected_persona == "seraph" %}, "coder"{% endif %}]
+{% elif env.CODER is defined and env.CODER == "true" %}
+env = ["coder"]
+{% endif %}

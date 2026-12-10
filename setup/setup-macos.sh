@@ -96,7 +96,7 @@ install_homebrew() {
 		rm -f "$installer"
 		die "failed to download the Homebrew installer"
 	fi
-	if [ ! -s "$installer" ] || ! head -n1 "$installer" | grep -q '^#!'; then
+	if [ ! -s "$installer" ] || ! head -n1 "$installer" | grep '^#!' >/dev/null; then
 		rm -f "$installer"
 		die "Homebrew installer download looks corrupt (empty or missing shebang) — refusing to execute it"
 	fi
@@ -230,7 +230,7 @@ link_mise_config() {
 	mkdir -p "$target" "$target/conf.d"
 
 	local cfg name link
-	for cfg in "$source/config.toml" "$source/config.macos.toml"; do
+	for cfg in "$source/config.toml" "$source/config.macos.toml" "$source/miserc.toml"; do
 		[ -f "$cfg" ] || continue
 		name="$(basename -- "$cfg")"
 		link="$target/$name"
@@ -282,8 +282,6 @@ trust_and_bootstrap() {
 	if [ -n "${PERSONA:-}" ]; then
 		export PERSONA
 		log "persona selected: $PERSONA"
-	else
-		log "no PERSONA set — running base bootstrap"
 	fi
 
 	log "trusting mise config: $REPO_DIR"
@@ -294,11 +292,15 @@ trust_and_bootstrap() {
 			die "mise trust failed for $cfg — see output above"
 	done
 
+	if [ -n "${PERSONA:-}" ]; then
+		mise vars "persona=$PERSONA" || die "could not save persona"
+	fi
+
 	# The login shell is mise's own pwsh; config.macos.toml's pre-user hook
 	# installs it before the user step, so a single bootstrap is enough.
 	# Expect sudo + password prompts the first time it sets the login shell.
-	log "running mise bootstrap --yes (packages, casks, App Store apps, dotfiles, login shell, tools, bootstrap task)"
-	mise bootstrap --yes ||
+	log "running mise bootstrap --yes --prompt-vars (packages, casks, App Store apps, dotfiles, login shell, tools, bootstrap task)"
+	mise bootstrap --yes --prompt-vars ||
 		die "mise bootstrap failed — see output above. Safe to re-run: 'mise bootstrap --yes', or inspect state first with 'mise bootstrap status'."
 }
 

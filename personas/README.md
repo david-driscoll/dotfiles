@@ -6,7 +6,7 @@ Per-machine identity and secret-backend definitions stored as SOPS + age encrypt
 
 Machine setup composes four clean layers managed natively by **mise** and **fnox**:
 
-1. **Base layer** — `.config/mise/config.toml` (shared tools, dotfiles, `bootstrap` task) + `.config/mise/tasks/persona/*.ps1` (mise PowerShell file tasks: `persona:apply`, `persona:status`, `persona:reset`) + `.config/fnox/config.toml` (`[audit]`, daemon TTLs, and OS keychain provider).
+1. **Base layer** — `.config/mise/config.toml` (shared tools, dotfiles, `bootstrap` task) + `.config/mise/tasks/persona/*.ps1` (`persona:use`, `persona:apply`, and `persona:status`) + `.config/fnox/config.toml` (`[audit]`, daemon TTLs, and OS keychain provider).
 2. **OS / Workspace layer** — `.config/mise/config.macos.toml`, `config.linux.toml`, `config.coder.toml` (no hardcoded secret manager or `SSH_AUTH_SOCK`).
 3. **Secret-backend layer** — selectable mise (`.config/mise/backends/mise.backend-<backend>.toml`, deployed as a `conf.d` folder at `~/.config/mise/conf.d/backends` and matched natively by Renovate's `**/mise{,.*}.toml` pattern) and fnox (`.config/fnox/backends/<backend>.toml`) layers for:
    - `1password` — 1Password CLI (`op`), 1Password SSH agent socket + `~/.config/1Password/ssh/agent.toml`
@@ -38,13 +38,15 @@ See [`_template.yaml`](_template.yaml) for an unencrypted reference showing all 
 - `personas/neo.yaml` authorizes **only** the `neo` admin age keys: its post-quantum key (`age1pq1qlzhey…`, the `&neo` anchor in `.sops.yaml`) and the classic key it replaces (`age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6`) until that key is retired.
 - Every other `personas/<name>.yaml` authorizes **only** that persona's own age public key(s) plus the `neo` admin keys.
 - Each file's recipients go in **one** `- age:` key group. A second group switches SOPS to Shamir secret sharing (`shamir_threshold`), which needs a key from every group to decrypt; `persona:apply` refuses such files.
-- `persona:apply` takes the admin keys from `PERSONA_ADMIN_AGE_KEY` when set (comma- or space-separated), else its built-in list.
+- Persona tasks infer admin keys from the SOPS recipients of `personas/neo.yaml` and require them to match the `&neo` policy in `.sops.yaml`.
 - Authority is strictly one-way: `neo` can decrypt and update any persona file; no other persona can decrypt `neo` or another persona.
 - `mise run persona:apply` verifies SOPS recipient metadata before writing machine-local files and fails loudly on any unauthorized recipient.
 
 ## Once-per-machine bootstrap
 
-Set `PERSONA` before running `mise bootstrap --yes` (or the OS installer):
+The OS installers use `mise bootstrap --prompt-vars` to ask for a persona if
+one has not been saved. The answer is stored in mise's machine-local state.
+Set `PERSONA` to select a persona without prompting:
 
 ```sh
 # macOS
@@ -65,7 +67,34 @@ $env:PERSONA = 'commander-lock'
 $env:PERSONA = 'commander-lock'; mise bootstrap --yes
 ```
 
-Omitting `PERSONA` runs a clean base bootstrap (ideal for ephemeral Codespaces / Coder workspaces) without decrypting any persona or touching `~/.gitconfig.machine` / `~/.ssh/config.persona`.
+Without a terminal, an unanswered persona defaults to blank and runs a base
+bootstrap. Coder selects `seraph` unless `PERSONA` is set. For direct use, run
+`mise bootstrap --prompt-vars` to prompt, or set `PERSONA` and run
+`mise bootstrap --yes`. `mise run persona:use <name>` saves the selection before
+applying it. Set it directly with `mise vars persona=<name>`, or run
+`mise vars unset persona` to be prompted again. A machine normally has one
+persona; changing it is not an expected workflow.
+
+The shared `miserc.toml` enables `auto_env` and `env_conf_d`. After a persona
+is configured, `persona:use` renders its plaintext YAML header into the
+machine-local `miserc.local.toml`, selecting `computer` and mapping that set
+to the persona and backend environments. `seraph` also selects `coder`.
+The local file is fully generated; applying dotfiles replaces any manual edits.
+Run `mise run persona:use <name>` after upgrading from the old named sets to
+generate `computer`. This generation currently requires the default
+`~/.config/mise` directory; `PERSONA_HOME` and custom `MISE_CONFIG_DIR` are
+not supported.
+The shared config exposes `DOTFILES_ACTIVE_PERSONA` from `vars.persona`; this
+is the saved selection, not proof that apply finished. `MISE_ENV` or `-E`
+can override the environments selected by `miserc.local.toml`.
+
+To create a persona interactively, run `mise run persona:new <name>`. It
+generates an age identity, stores it in the machine's OS keychain entry,
+creates encrypted persona and APM manifests. `persona:use` generates the
+environment set. It can use an existing SSH public key or generate a local Ed25519 key.
+For gopass it also attempts to store the identity in the selected store.
+1Password and Bitwarden creation paths are not yet supported; the command
+stops before creating files or keys when either is selected.
 
 ### What `mise bootstrap` generates when `PERSONA` is set
 
@@ -79,16 +108,19 @@ Omitting `PERSONA` runs a clean base bootstrap (ideal for ephemeral Codespaces /
 - `~/.config/fnox/config.local.toml` — mise-managed symlink to curated `personas/<name>.fnox.toml`; directly imported by the machine-owned root alongside `config.global.toml`
 - `~/.config/fnox/providers.local.toml` — generated persona provider input to the machine-owned root
 - `~/.config/fnox/backend.local.toml` — mise-managed symlink to `.config/fnox/backends/<backend>.toml`
-- `~/.config/apm/persona.apm.yml` (mode 600) and `~/.apm/apm.yml` — the persona's APM user manifest, decrypted from `personas/<name>.apm.yaml` (SOPS + age, same recipients and one-way policy as `personas/<name>.yaml`; `persona:apply` checks them before decrypting) and staged, then copied by mise (not symlinked: `apm compile -g` rejects a symlink). It lists the APM packages the persona installs (`neo` lists the `ai/` and `agents/` projects). With no `.apm.yaml`, a plaintext `personas/<name>.apm.yml` is used, else a manifest with no dependencies. A machine with no persona keeps the empty default, `.apm/apm.yml`. `persona:reset` restores the default and deletes the staged file; `mise run apm:sync-global` installs what the manifest lists.
-- `~/.config/mise/conf.d/persona/mise.local.toml` (gitignored) — the three `[dotfiles]` symlink declarations, static `DOTFILES_ACTIVE_PERSONA`, `PERSONA_BACKEND`, OS-appropriate `SSH_AUTH_SOCK` (for `1password`/`bitwarden` only), `PERSONA_WSL_SSH_RELAY = "1"` (on WSL with `1password`/`bitwarden` only), and macOS `[bootstrap.macos.launchd.agents.persona-ssh-agent]`
-- `~/.config/mise/miserc.local.toml` (gitignored) — selects `backend-<backend>` while preserving workspace environments such as `coder`
+- `~/.apm/apm.yml` — the decrypted persona APM manifest as a regular file (mode 600 on Unix). Bootstrap runs `apm:configure-persona` and then `apm:sync-global`; run `mise run apm:configure-persona <name>` independently to refresh the manifest using an already configured fnox key.
+- `~/.config/mise/conf.d/persona/persona.generated.local.toml` (gitignored) — generated from the shared `persona.toml.tera`; it declares the persona fnox link.
+- `~/.config/mise/miserc.local.toml` (gitignored) — selects the generated `computer` environment set.
 
 On Windows, run the targeted `mise dot apply` command printed by `persona:apply`
 in an administrator PowerShell window, then verify the three targets are
 symbolic links before using `fnox --global`. Apply backs up regular local files
 and retains same-persona machine secrets and caches without copying them into
-the repository. Switching personas keeps the previous root in a local backup;
-restore desired entries manually when returning to that persona.
+the repository.
+
+Apply replaces `~/.ssh/authorized_keys` with the persona's authorized keys;
+the previous file is backed up but its entries will no longer grant access.
+Check remote access before running it on an existing machine.
 
 ### Persisting fnox secrets
 
@@ -127,11 +159,23 @@ During `mise run persona:apply`, the age private key is resolved from the first 
 5. External vault lookup when `PERSONA_KEY_PROVIDER` (`1password` | `bitwarden` | `gopass`) and `PERSONA_KEY_REF` are set
 6. The persona file's own plaintext `secret_backend` + `secret_key` (see `.sops.yaml`; `PERSONA_OP_VAULT` defaults to `Development`, `PERSONA_BW_CLIENT` to `bw`)
 7. Existing OS keychain entry (`fnox` keychain provider, service `fnox-global`, account `age-key`), used only when the vault sources above are unavailable (offline or locked)
-8. Interactive prompt (terminal only): choose 1Password, Bitwarden, gopass, or paste the key, then answer that provider's questions (vault/item/field, client/item/field, or mount/path). On success it prints the `PERSONA_KEY_*` env vars that skip the prompt next time. Set `PERSONA_NONINTERACTIVE=1` to disable prompting (it is also off under `CI` or when stdin is not a terminal).
+
+If no matching key is found, the task stops with recovery instructions. Vault
+clients may still prompt to unlock when a terminal is available.
 
 Every source is tried in order, and only a key whose public key is an actual SOPS recipient of the persona file is used, so an unrelated key in an earlier source does not block the rest.
 
-Once resolved and verified, the key is stored into the OS keychain via `fnox` (replacing whatever was there, so a key rotated in the vault, e.g. to post-quantum, reaches the keychain on the next `persona:apply`) (macOS Keychain, Windows Credential Manager, or Linux Secret Service) so subsequent runs and `fnox` commands unlock without keeping a plaintext key file on disk. If the keychain is unavailable, age identities fall back to a matching local key file or the external `secret_backend`/`secret_key` reference. A local-only persona instead stores `SOPS_AGE_KEY` as age ciphertext and still needs an independently available local identity to decrypt it.
+Once resolved and verified, the key is stored in the machine's OS keychain entry via `fnox` (replacing the cached key when it rotates). Supported keychains are macOS Keychain, Windows Credential Manager, and Linux Secret Service. If the keychain is unavailable, age identities fall back to a matching local key file or the external `secret_backend`/`secret_key` reference. A local-only persona instead stores `SOPS_AGE_KEY` as age ciphertext and still needs an independently available local identity to decrypt it.
+
+The default entry is `fnox-global/age-key`. `PERSONA_KEYCHAIN_SERVICE` and
+`PERSONA_KEYCHAIN_ACCOUNT` override it for both creation and apply.
+Creation replaces any existing identity in that keychain entry; keep a
+separate recovery copy before creating a new persona.
+
+Before replacing existing Git, SSH, and fnox provider files, apply keeps a
+`*.persona-backup-<id>` copy beside each file. The APM task likewise backs up
+an unrecognized manifest. These backups can contain machine-local settings or
+secrets; review and remove them when no longer needed.
 
 On macOS the keychain entry is protected with Touch ID when fnox's signed `Fnox.app` helper is installed (in `/Applications`, `~/Applications`, or beside `fnox`). mise installs fnox's Touch ID build on macOS (`github:jdx/fnox` with the `fnox-touch-id-*` asset), so `fnox` itself runs from inside `Fnox.app` and Touch ID is on by default. Touch ID items live under the `<service>.touch-id` keychain service. Set `PERSONA_KEYCHAIN_TOUCH_ID=1` / `0` to force it on / off.
 
@@ -150,7 +194,7 @@ PERSONA_KEY_PROVIDER=1password PERSONA_OP_VAULT=Development PERSONA_KEY_REF=age.
 SOPS_AGE_KEY_FILE=~/.config/fnox/age.txt sops personas/commander-lock.yaml
 
 # Re-apply to this machine after editing:
-PERSONA=commander-lock mise run persona:apply
+mise run persona:use commander-lock
 ```
 
 ### Add a new persona
@@ -167,7 +211,7 @@ PERSONA=commander-lock mise run persona:apply
    # edit personas/trinity.yaml
    sops encrypt -i personas/trinity.yaml
    ```
-4. Optional: choose the APM packages this persona installs. Add a `.sops.yaml` rule for `personas/<name>.apm.yaml` with the same recipients as the persona file, write an APM user manifest (see `.apm/apm.yml`) and encrypt it in place with `sops encrypt -i personas/<name>.apm.yaml`. Without one, `persona:apply` installs no APM packages.
+4. Optional: choose the APM packages this persona installs. Add a `.sops.yaml` rule for `personas/<name>.apm.yaml` with the same recipients as the persona file, write an APM user manifest (see `.apm/apm.yml`) and encrypt it in place with `sops encrypt -i personas/<name>.apm.yaml`. Without one, `apm:configure-persona` uses an empty default.
 5. Verify only the intended recipients are listed:
    ```sh
    yq '.sops.age[].recipient' personas/trinity.yaml
@@ -206,16 +250,10 @@ fnox cannot mix post-quantum and classic recipients and needs a release newer
 than 1.51.0 to decrypt with a post-quantum identity; see
 [fnox setup](../.config/fnox/README.md#files-and-age-identities).
 
-## Inspecting status and resetting a machine
+## Inspecting status
 
 Check the active persona and generated files:
 
 ```sh
 mise run persona:status
-```
-
-Reset a machine back to a clean base bootstrap state (removes generated identity/SSH files, `~/.config/mise/conf.d/persona/mise.local.toml`, and `backend-*` from `miserc.local.toml`; backs up the machine-owned fnox root before restoring bootstrap files, and unloads the macOS LaunchAgent). On Windows, run the printed mise command from an administrator PowerShell window. Reset preserves `personas/<name>.fnox.toml`, local backup copies of saved secrets/caches, `~/.gitconfig`, `~/.ssh/config`, and private keys:
-
-```sh
-mise run persona:reset
 ```

@@ -10,6 +10,20 @@ if (-not (Test-Path -LiteralPath $helpersPath)) {
 }
 . $helpersPath
 
+function Backup-PersonaFile {
+    param([Parameter(Mandatory)][string]$Path)
+
+    $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+    if (-not $item) { return }
+    if ($item.PSIsContainer) { throw "Expected a file, not a directory: $Path" }
+    if ($item.LinkType -and -not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "Cannot preserve a dangling link at $Path; move it aside before applying the persona."
+    }
+    $backup = "$Path.persona-backup-$([Guid]::NewGuid().ToString('N'))"
+    Copy-Item -LiteralPath $Path -Destination $backup -ErrorAction Stop
+    Write-Output "[persona:apply] Preserved previous file at $backup"
+}
+
 $personaName = if ($env:PERSONA) { $env:PERSONA.Trim() } else { '' }
 if ([string]::IsNullOrWhiteSpace($personaName)) {
     throw 'PERSONA environment variable is required (e.g. PERSONA=neo mise bootstrap --yes).'
@@ -18,35 +32,15 @@ if ($personaName -notmatch '^[a-z0-9][a-z0-9-]*$') {
     throw "Invalid PERSONA name '$personaName'. Use lowercase alphanumeric/hyphen names (e.g. neo, commander-lock)."
 }
 
-# neo's admin age public keys: post-quantum + classic while the classic key is
-# being retired. PERSONA_ADMIN_AGE_KEY overrides them (comma/space/newline separated).
-$adminKeys = @(if ($env:PERSONA_ADMIN_AGE_KEY) {
-    $env:PERSONA_ADMIN_AGE_KEY -split '[\s,]+' | Where-Object { $_ }
-} else {
-    'age1pq1qlzheysvwksvzqgg7ehr473d0p4605w4vymmjgv0mzzlase3qetrhx7xpdnqw7gncv0uvsqg3fr2w7065dnfcchj3suyd930unz3a85m24yyva05v4ckprrqdhjvjakc3mszcxandd7ylkwp6ccxz8g2dzjk8vg9yxhamvnlel3389htrylzrnchk3fyrcfqglgxpahmc6jsyfjcdyult9p4aajqqupv0myccq4yzjra3am0da5p783sgvxk2aejg78k733jngd3rxdu9yhsga2wdfcsw5t0mzj5ezcyxmwlc4wq5zas8wt5p4tjckd6krv8z5fh0qs60u7d977v2mc3zx20s2u2hq2wf3972zsgdwlz4fdnpjlp2gql9qa9z89pnsxqjcxx2jk0d92g7fgpr7w2a6acdpxcvqae5zqdpqd2k9cr4hwer6d2t2fz6gyppcdtgh9frfrpjrm3nwp5hs9atw42u2nxcu6ykftufdzwp35u0sc5f4sk0zw4dq7yrgaq6s4kkzafxutme4wufexfvx3tw96wpv3ddq36k26prj6lfy25v9y367cfktpxyqk3paptwp56zga7g7pmngep8pm9gk5k5v9cvjw5ggxfa7q8vdkced2djh45kx2ndnphk32thrl5gdkjyuckujd2yxumm0zcspm2d02vkxg3d2ds3zvauvug8jhu8wkf5s48jxjx7v3rnkt6fsrenvzlky4rpq9hf4ynyz9jupucrnefjsjv8jfp6de6l8fqwjv92t9uf3cygg4juuq080f87kcmw909rt7ekct8l4fdr44j6npt0zme9wzhh9tktep830tm43mte80jt0mlj5anm5yjt932v0rskqrv5ujsdpz7mdkq4xj9h9qppngavkhlq3jgmgrnvgmmrnqmn0wcrdfskswkvxqgd2jmm79s5q9qrgkvgxg4legx77c9708429ycs3e2xz7erycuq05h9euhpywejzlprgxu0vzyjhf6e2wmpwac30nwqlx6kzepdge8kv4mr2j5wzpxyv2zj3z4vrfzj5dmz6p2t85w829k7uz3lnr6kv89sa3j2pz2w76d27deje6ymdw85z58pgud0jy8fx587tgj3xumr0l8krg0x3kc665hqxm5xsnptrzddywx3qsys94qnuey4mqengw3xquh4y7f8dca4vzpgnxvjzkvspu0ezmu4zuds3q98ch6hem7ryv6zyfxhqg8kcvf7tlnxg4ptsmvrga730yu4ypuwheekzzjtxrhxdvxg65ajqryah55wp2qg4rayucuhsrr0379tuas5jq8skarge3tgwdg2jmnqxakzkv3qs9e24r5apfqajy323522c0fqury5qcfsz4f5psf3krk4u74rn7rky4cw33mxzk2hvvr37evwqhtm889365qwc4epta8ek20j0tsgc5a5wje7dnynq0fywknwtywzeglwqy8neturvyg0a0l5gk503qdwkyuy9qjx623wu3lza69ca8nqa93pzfgvlh9r740ndts33qc9fdkjs244rchkfpgyy4enzwasjnxpu6cl6wqku9xc3wmqxyx9fqqsqn32pqve3tpkh5jvukmzqse37xvk2y3t3wt0qt8kkfv4su3h7cgdeaxjtrdsjyh3w24hfnueytzgwuuxfejtr79kf72epp3lgrqwtcn2ev43t47v4qng968aj6etc7gxhwfxguz0pjx2jm3fgsxusdup0kurpgxweztnyx8pazgcwy6jz2pwweds5fh25dd3hexf20pfvtdp38526sfpzafw252k3js0vey8rla5yx7k3zndfuaph4yawq875a6uqq3l3p22nkyff6ph3y9hnezqrt6gh2640x3czdh2ffxnn7hmclfydsr56p4tehplsr07wmndv3d7mehggfjqjkn'
-    'age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6'
-})
-if ($adminKeys.Count -eq 0) { throw 'PERSONA_ADMIN_AGE_KEY is set but contains no age public keys.' }
-
-# SOPS age recipients of a file, from the single-group layout (sops.age) or the
-# key-group layout (sops.key_groups[].age). More than one key group means Shamir
-# secret sharing: no single age key can decrypt, which breaks the recipient policy.
-function Get-SopsAgeRecipients {
-    param([Parameter(Mandatory)][string]$Path)
-    $groupCount = & yq '(.sops.key_groups // []) | length' $Path
-    if ($LASTEXITCODE -ne 0) { throw "Failed to inspect SOPS metadata in $Path" }
-    if ([int]$groupCount -gt 1) {
-        throw "$Path uses $groupCount SOPS key groups (Shamir threshold), so no single age key can decrypt it. List every recipient in one key group in .sops.yaml, then run: sops updatekeys $Path"
-    }
-    $json = & yq -o=json '[(.sops.age // [])[], (.sops.key_groups // [])[].age[]?] | map(.recipient)' $Path
-    if ($LASTEXITCODE -ne 0) { throw "Failed to inspect SOPS metadata in $Path" }
-    return @(($json | ConvertFrom-Json) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
-}
-
 $isSyntheticHome = -not [string]::IsNullOrWhiteSpace($env:PERSONA_HOME)
 $homeDir = if ($isSyntheticHome) { $env:PERSONA_HOME } else { $HOME }
 $dotfilesDir = if ($env:PERSONA_DOTFILES_DIR) { $env:PERSONA_DOTFILES_DIR } else { Join-Path $homeDir 'dotfiles' }
 $miseConfigDir = if ($env:MISE_CONFIG_DIR) { $env:MISE_CONFIG_DIR } else { Join-Path $homeDir '.config/mise' }
+if ($isSyntheticHome -or
+    [IO.Path]::GetFullPath($miseConfigDir).TrimEnd('\', '/') -ne [IO.Path]::GetFullPath((Join-Path $HOME '.config/mise')).TrimEnd('\', '/')) {
+    throw 'The persona environment template requires the default mise config directory and cannot run with PERSONA_HOME.'
+}
+$adminKeys = @(Get-AdminAgeRecipients -DotfilesDir $dotfilesDir)
 $fnoxConfigDir = if ($env:FNOX_CONFIG_DIR -and -not $env:FNOX_CONFIG_DIR.StartsWith('~')) {
     $env:FNOX_CONFIG_DIR
 } else {
@@ -112,8 +106,11 @@ if ($personaName -eq 'neo') {
 # Plaintext header (.sops.yaml keeps persona/secret_backend/secret_key
 # unencrypted) tells us where this persona's age key lives.
 $personaHeader = Get-PersonaPlaintextHeader -PersonaFile $personaFile
-if ($personaHeader.Persona -and $personaHeader.Persona -ne $personaName) {
+if (-not $personaHeader.Persona -or $personaHeader.Persona -ne $personaName) {
     throw "$personaFile declares persona '$($personaHeader.Persona)', but PERSONA is '$personaName'."
+}
+if ($personaHeader.Backend -cnotin @('1password', 'bitwarden', 'gopass', 'local')) {
+    throw "$personaFile must declare a plaintext secret_backend of 1password, bitwarden, gopass, or local."
 }
 
 # 2. Resolve age private key (never inside ~/.config/mise)
@@ -184,22 +181,11 @@ AGE_IDENTITY = { provider = "keychain", value = $(ConvertTo-TomlString -Value $k
 "@ | Set-Content -LiteralPath $tmpKcRead -Encoding utf8NoBOM
         $kcVal = Invoke-FnoxIsolated --no-daemon -c $tmpKcRead get AGE_IDENTITY 2>$null
         if ($LASTEXITCODE -eq 0) {
-            $ageSecretKey = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source "keychain:$keychainLabel" -Candidates (Get-AgeSecretsFromText -Text ($kcVal -join "`n"))
+            $ageSecretKey = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source "keychain:$keychainService/$keychainAccount" -Candidates (Get-AgeSecretsFromText -Text ($kcVal -join "`n"))
             if ($ageSecretKey) { $keyFromKeychain = $true }
         }
     } finally {
         Remove-Item -LiteralPath $tmpKcRead -Force -ErrorAction SilentlyContinue
-    }
-}
-# Nothing usable found: ask which secret manager holds the key.
-if (-not $ageSecretKey -and $interactive) {
-    $ageSecretKey = Read-AgeKeyInteractively -Reason "decrypt personas/$personaName.yaml" -LogPrefix '[persona:apply]' -Suggested $personaHeader.Source -Accept {
-        param($keys, $label)
-        $match = Select-MatchingAgeKey -Recipients $sopsRecipients -Rejected $rejectedKeys -Source $label -Candidates $keys
-        if (-not $match -and $rejectedKeys.Count -gt 0) {
-            Write-Warning "[persona:apply] Not a recipient of personas/$personaName.yaml -> $($rejectedKeys[-1])"
-        }
-        $match
     }
 }
 if (-not $ageSecretKey) {
@@ -233,6 +219,14 @@ try {
 $backend = [string]$persona.secret_backend
 if ($backend -notin @('1password', 'bitwarden', 'gopass', 'local')) {
     throw "Invalid secret_backend '$backend' in $personaFile (expected 1password, bitwarden, gopass, or local)."
+}
+if ($backend -cne $personaHeader.Backend) {
+    throw "The decrypted secret_backend does not match the plaintext header in $personaFile."
+}
+foreach ($template in @('persona.toml.tera', 'miserc.toml.tera')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $dotfilesDir ".config/mise/$template") -PathType Leaf)) {
+        throw "The shared persona configuration is missing: $template"
+    }
 }
 if ([string]::IsNullOrWhiteSpace([string]$persona.git.name) -or [string]::IsNullOrWhiteSpace([string]$persona.git.email)) {
     throw "Persona $personaFile must define git.name and git.email."
@@ -306,7 +300,8 @@ if ($persona.git.PSObject.Properties['extra'] -and $persona.git.extra) {
     }
 }
 $gitMachinePath = Join-Path $homeDir '.gitconfig.machine'
-Set-Content -LiteralPath $gitMachinePath -Value (($gitLines -join "`n") + "`n") -Encoding utf8NoBOM
+Backup-PersonaFile -Path $gitMachinePath
+Write-GeneratedFile -Path $gitMachinePath -Content (($gitLines -join "`n") + "`n")
 
 # 7. Write ~/.ssh/allowed_signers and ~/.ssh/authorized_keys
 $sshDir = Join-Path $homeDir '.ssh'
@@ -335,8 +330,10 @@ if ($allowedSigners.Count -eq 0 -and -not [string]::IsNullOrWhiteSpace($signingK
 
 $allowedSignersPath = Join-Path $sshDir 'allowed_signers'
 $authorizedKeysPath = Join-Path $sshDir 'authorized_keys'
-Set-Content -LiteralPath $allowedSignersPath -Value (($allowedSigners -join "`n") + "`n") -Encoding utf8NoBOM
-Set-Content -LiteralPath $authorizedKeysPath -Value (($authorizedKeys -join "`n") + "`n") -Encoding utf8NoBOM
+Backup-PersonaFile -Path $allowedSignersPath
+Backup-PersonaFile -Path $authorizedKeysPath
+Write-GeneratedFile -Path $allowedSignersPath -Content (($allowedSigners -join "`n") + "`n")
+Write-GeneratedFile -Path $authorizedKeysPath -Content (($authorizedKeys -join "`n") + "`n")
 
 # 8. Determine SSH agent socket & write ~/.ssh/config.persona
 $homeExpr = if ($isSyntheticHome) { $homeDir.Replace('\', '/') } else { '{' + '{env.HOME}' + '}' }
@@ -462,7 +459,8 @@ if ($persona.ssh.PSObject.Properties['extra_config'] -and -not [string]::IsNullO
 }
 
 $sshPersonaConfigPath = Join-Path $sshDir 'config.persona'
-Set-Content -LiteralPath $sshPersonaConfigPath -Value (($sshConfigLines -join "`n") + "`n") -Encoding utf8NoBOM
+Backup-PersonaFile -Path $sshPersonaConfigPath
+Write-GeneratedFile -Path $sshPersonaConfigPath -Content (($sshConfigLines -join "`n") + "`n")
 
 if (-not $IsWindows) {
     & chmod 700 $sshDir
@@ -491,6 +489,7 @@ if ($backend -eq '1password') {
     # 1Password only reads this file (it is never synced); persona:apply owns it.
     # Write-GeneratedFile replaces a leftover symlink (e.g. into the dotfiles
     # repo) with a real file instead of writing through it.
+    Backup-PersonaFile -Path $opAgentToml
     Write-GeneratedFile -Path $opAgentToml -Content (($opLines -join "`n") + "`n")
 }
 
@@ -540,41 +539,6 @@ if ($backend -ne 'local' -and -not $sopsReference) {
     if (-not $sopsReference) { throw "Persona '$personaName' must define secret_key for secret_backend '$backend'." }
 }
 Initialize-FnoxPersonaStore -Path $fnoxPersonaSource -Name $personaName -LegacyStore $legacyPersonaSource
-
-# The persona's APM user manifest: the encrypted personas/<name>.apm.yaml (decrypted with the same
-# age key and held to the same recipient policy as the persona file), else a plaintext
-# personas/<name>.apm.yml, else the default with no dependencies. It is staged under ~/.config/apm
-# and mise copies it to ~/.apm/apm.yml (a copy: `apm compile -g` rejects a symlinked manifest).
-$apmEncryptedSource = Join-Path $dotfilesDir "personas/$personaName.apm.yaml"
-$apmPlainSource = Join-Path $dotfilesDir "personas/$personaName.apm.yml"
-$apmStagedSource = Join-Path $homeDir '.config/apm/persona.apm.yml'
-$apmPersonaTarget = Join-Path $homeDir '.apm/apm.yml'
-if (Test-Path -LiteralPath $apmEncryptedSource -PathType Leaf) {
-    $apmRecipients = Get-SopsAgeRecipients -Path $apmEncryptedSource
-    if ($apmRecipients.Count -eq 0) {
-        throw "$apmEncryptedSource is not SOPS+age encrypted (no sops.age recipients found)."
-    }
-    if (@($apmRecipients | Where-Object { $_ -in $adminKeys }).Count -eq 0) {
-        throw "Recipient policy violation in ${apmEncryptedSource}: an admin age key ($($adminKeys -join ', ')) must be an authorized recipient."
-    }
-    $apmUnauthorized = @($apmRecipients | Where-Object { $_ -notin $allowedRecipients })
-    if ($personaName -eq 'neo') { $apmUnauthorized = @($apmRecipients | Where-Object { $_ -notin $adminKeys }) }
-    if ($apmUnauthorized.Count -gt 0) {
-        throw "Recipient policy violation in ${apmEncryptedSource}: unauthorized SOPS recipient(s): $($apmUnauthorized -join ', ')"
-    }
-    $apmDecrypted = Invoke-SopsDecrypt -Path $apmEncryptedSource -AgeKey $ageSecretKey
-    $apmType = $apmDecrypted | & yq '.dependencies | type' -
-    if ($LASTEXITCODE -ne 0 -or $apmType -ne '!!map') {
-        throw "$apmEncryptedSource does not decrypt to an APM manifest with a dependencies mapping."
-    }
-    $apmContent = "# Generated by mise persona:apply ($personaName) from personas/$personaName.apm.yaml - do not edit by hand.`n" + $apmDecrypted
-} elseif (Test-Path -LiteralPath $apmPlainSource -PathType Leaf) {
-    $apmContent = Get-Content -LiteralPath $apmPlainSource -Raw
-} else {
-    $apmContent = Get-DefaultPersonaApmManifest -Name $personaName
-}
-Write-GeneratedFile -Path $apmStagedSource -Content $apmContent
-if (-not $IsWindows) { & chmod 600 $apmStagedSource }
 
 $fnoxDefaultProvider = if ($persona.PSObject.Properties['fnox'] -and $persona.fnox -and $persona.fnox.PSObject.Properties['default_provider'] -and -not [string]::IsNullOrWhiteSpace([string]$persona.fnox.default_provider)) {
     [string]$persona.fnox.default_provider
@@ -735,6 +699,7 @@ if ($fnoxSecrets.Count -gt 0) {
 }
 
 $fnoxProvidersPath = Join-Path $fnoxConfigDir 'providers.local.toml'
+Backup-PersonaFile -Path $fnoxProvidersPath
 Write-FnoxConfig -Path $fnoxProvidersPath -Content (($fnoxLines -join "`n") + "`n")
 $mergedLocal = & yq eval-all -p=toml -o=toml 'select(fileIndex == 0) as $backend | select(fileIndex == 1) as $generated | ($backend // {}) * $generated' $fnoxBackendSource $fnoxProvidersPath 2>&1
 if ($LASTEXITCODE -ne 0) { throw "Failed to merge fnox backend and persona configuration (yq exit $LASTEXITCODE)." }
@@ -754,95 +719,46 @@ if ($previousMachineConfig) {
 $result = & yq eval-all -p=toml -o=toml -i 'select(fileIndex == 0) as $machine | select(fileIndex == 1) as $persona | $machine | .import = (.import + ($persona.import // []) | unique)' $fnoxMachinePath $fnoxPersonaSource 2>&1
 if ($LASTEXITCODE -ne 0) { throw "Failed to include persona custom imports (yq exit $LASTEXITCODE)." }
 
-# 11. Write a higher-precedence local folder fragment for mise.
+# 11. Preserve the legacy local fragment; persona and backend settings now
+# come from the selected environment files.
 $confD = Join-Path $miseConfigDir 'conf.d'
 New-Item -ItemType Directory -Path $confD -Force | Out-Null
 
-$misePersonaLines = [System.Collections.Generic.List[string]]::new()
-$misePersonaLines.Add("# Generated by mise persona:apply ($personaName / $backend / $platform) — do not edit by hand.")
-$misePersonaLines.Add('# Gitignored machine-local layer; clear with `mise run persona:reset`.')
-$misePersonaLines.Add('')
-$misePersonaLines.Add('[env]')
-$misePersonaLines.Add("DOTFILES_ACTIVE_PERSONA = $(ConvertTo-TomlString -Value $personaName)")
-$misePersonaLines.Add("PERSONA_BACKEND = $(ConvertTo-TomlString -Value $backend)")
-if ($sshAuthSockMise) {
-    $misePersonaLines.Add("SSH_AUTH_SOCK = $(ConvertTo-TomlString -Value $sshAuthSockMise)")
-}
-if ($wslRelay) {
-    $misePersonaLines.Add('PERSONA_WSL_SSH_RELAY = "1"')
+if (Test-Path -LiteralPath $personaLocalToml) {
+    Backup-PersonaFile -Path $personaLocalToml
+    Remove-Item -LiteralPath $personaLocalToml -Force
 }
 
 $fnoxTargetRoot = if ($isSyntheticHome) { $fnoxConfigDir.Replace('\', '/') } else { $fnoxConfigDir }
 if (-not $isSyntheticHome -and $fnoxConfigDir -eq (Join-Path $homeDir '.config/fnox')) {
     $fnoxTargetRoot = '~/.config/fnox'
 }
-$misePersonaLines.Add('')
-$misePersonaLines.Add('[settings.dotfiles]')
-$misePersonaLines.Add('windows_symlinks = true')
-$misePersonaLines.Add('')
-$misePersonaLines.Add('[dotfiles]')
-$misePersonaLines.Add("$(ConvertTo-TomlString -Value "$fnoxTargetRoot/config.local.toml") = { source = $(ConvertTo-TomlString -Value $fnoxPersonaSource), mode = `"symlink`" }")
-$misePersonaLines.Add("$(ConvertTo-TomlString -Value "$fnoxTargetRoot/config.global.toml") = { source = $(ConvertTo-TomlString -Value $fnoxGlobalSource), mode = `"symlink`" }")
-$misePersonaLines.Add("$(ConvertTo-TomlString -Value "$fnoxTargetRoot/backend.local.toml") = { source = $(ConvertTo-TomlString -Value $fnoxBackendSource), mode = `"symlink`" }")
-# A copy, not a symlink: `apm compile -g` rejects a symlinked manifest.
-$apmTargetRoot = if ($isSyntheticHome) { $apmPersonaTarget.Replace('\', '/') } else { '~/.apm/apm.yml' }
-$misePersonaLines.Add("$(ConvertTo-TomlString -Value $apmTargetRoot) = { source = $(ConvertTo-TomlString -Value $apmStagedSource), mode = `"copy`" }")
-
-if ($platform -eq 'macos' -and $sshAuthSockLiteral) {
-    $misePersonaLines.Add('')
-    $misePersonaLines.Add('[bootstrap.macos.launchd.agents.persona-ssh-agent]')
-    $misePersonaLines.Add('program = "/bin/launchctl"')
-    $misePersonaLines.Add("args = [`"setenv`", `"SSH_AUTH_SOCK`", $(ConvertTo-TomlString -Value $sshAuthSockLiteral)]")
-    $misePersonaLines.Add('run_at_load = true')
-}
-
-Write-GeneratedFile -Path $personaLocalToml -Content (($misePersonaLines -join "`n") + "`n")
 $oldPersonaConfig = Join-Path $confD 'persona.local.toml'
 $oldPersonaItem = Get-Item -LiteralPath $oldPersonaConfig -Force -ErrorAction SilentlyContinue
 if ($oldPersonaItem -and -not $oldPersonaItem.PSIsContainer) {
     $oldHeader = Get-Content -LiteralPath $oldPersonaConfig -TotalCount 1
     if ($oldHeader -and $oldHeader.StartsWith('# Generated by mise persona:apply')) {
+        Backup-PersonaFile -Path $oldPersonaConfig
         Remove-Item -LiteralPath $oldPersonaConfig -Force
     } else {
         Write-Warning "Leaving unrecognized previous persona config in place: $oldPersonaConfig"
     }
 }
 
-# 12. Update ~/.config/mise/miserc.local.toml to select backend-<backend> (preserving coder/codespaces)
+# 12. Render the selected persona's machine environment.
 $misercPath = Join-Path $miseConfigDir 'miserc.local.toml'
-$preservedEnvs = [System.Collections.Generic.List[string]]::new()
-$otherLines = [System.Collections.Generic.List[string]]::new()
-if (Test-Path -LiteralPath $misercPath) {
-    foreach ($line in (Get-Content -LiteralPath $misercPath)) {
-        if ($line -match '^\s*env\s*=\s*\[(.*)\]\s*$') {
-            $matchesRaw = [regex]::Matches($Matches[1], '"([^"]+)"')
-            foreach ($m in $matchesRaw) {
-                $envItem = $m.Groups[1].Value
-                if (-not $envItem.StartsWith('backend-') -and -not $preservedEnvs.Contains($envItem)) {
-                    $preservedEnvs.Add($envItem)
-                }
-            }
-        } else {
-            $otherLines.Add($line)
-        }
-    }
-}
-$preservedEnvs.Add("backend-$backend")
-$misercOut = [System.Collections.Generic.List[string]]::new()
-$misercOut.Add('env = [' + (($preservedEnvs | ForEach-Object { ConvertTo-TomlString -Value $_ }) -join ', ') + ']')
-foreach ($ol in $otherLines) {
-    if (-not [string]::IsNullOrWhiteSpace($ol)) { $misercOut.Add($ol) }
-}
-Set-Content -LiteralPath $misercPath -Value (($misercOut -join "`n") + "`n") -Encoding utf8NoBOM
+Backup-PersonaFile -Path $misercPath
+& mise vars "persona=$personaName" | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Could not save the persona mise variable for '$personaName'." }
+& mise dot apply --yes --force '~/.config/mise/miserc.local.toml'
+if ($LASTEXITCODE -ne 0) { throw 'mise failed to generate the computer environment.' }
+# The caller's MISE_ENV overrides miserc.local.toml in nested mise calls.
+$env:MISE_ENV = 'computer'
+$personaTemplateTarget = if ($isSyntheticHome) { (Join-Path $miseConfigDir 'conf.d/persona/persona.generated.local.toml').Replace('\', '/') } else { '~/.config/mise/conf.d/persona/persona.generated.local.toml' }
+& mise dot apply --yes --force $personaTemplateTarget
+if ($LASTEXITCODE -ne 0) { throw 'mise failed to render the persona configuration.' }
 
 # Back up regular files before mise adopts them; existing links are repointed.
-$apmItem = Get-Item -LiteralPath $apmPersonaTarget -Force -ErrorAction SilentlyContinue
-if ($apmItem -and -not $apmItem.PSIsContainer -and (Test-Path -LiteralPath $apmPersonaTarget) -and
-    -not (Test-ApmManifestRestorable -Path $apmPersonaTarget -DotfilesDir $dotfilesDir)) {
-    $apmBackup = "$apmPersonaTarget.persona-backup-$([Guid]::NewGuid().ToString('N'))"
-    Copy-Item -LiteralPath $apmPersonaTarget -Destination $apmBackup
-    Write-Output "[persona:apply] Preserved previous file at $apmBackup"
-}
 foreach ($path in @($fnoxPersonaTarget, (Join-Path $fnoxConfigDir 'config.global.toml'), (Join-Path $fnoxConfigDir 'backend.local.toml'))) {
     $item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
     if ($item -and -not $item.LinkType) {
@@ -853,12 +769,8 @@ foreach ($path in @($fnoxPersonaTarget, (Join-Path $fnoxConfigDir 'config.global
     }
 }
 if (-not $IsWindows) {
-    & mise dot apply --yes --force "$fnoxTargetRoot/config.local.toml" "$fnoxTargetRoot/config.global.toml" "$fnoxTargetRoot/backend.local.toml" $apmTargetRoot
-    if ($LASTEXITCODE -ne 0) { throw 'mise failed to apply the persona links and APM manifest.' }
-    $apmApplied = Get-Item -LiteralPath $apmPersonaTarget -Force
-    if ($apmApplied.LinkType -or (Get-FileHash -LiteralPath $apmPersonaTarget).Hash -ne (Get-FileHash -LiteralPath $apmStagedSource).Hash) {
-        throw "mise did not copy $apmStagedSource to $apmPersonaTarget."
-    }
+    & mise dot apply --yes --force "$fnoxTargetRoot/config.local.toml" "$fnoxTargetRoot/config.global.toml" "$fnoxTargetRoot/backend.local.toml"
+    if ($LASTEXITCODE -ne 0) { throw 'mise failed to apply the persona fnox links.' }
     foreach ($path in @($fnoxPersonaTarget, (Join-Path $fnoxConfigDir 'config.global.toml'), (Join-Path $fnoxConfigDir 'backend.local.toml'))) {
         if ((Get-Item -LiteralPath $path -Force).LinkType -ne 'SymbolicLink') {
             throw "mise did not create a symbolic link at $path."
@@ -900,7 +812,6 @@ if ($platform -eq 'macos' -and $IsMacOS -and -not $env:PERSONA_OS_OVERRIDE -and 
 if ($IsWindows) {
     $targetArgs = @('config.local.toml', 'config.global.toml', 'backend.local.toml') |
         ForEach-Object { "'$("$fnoxTargetRoot/$_".Replace("'", "''"))'" }
-    $targetArgs += "'$($apmTargetRoot.Replace("'", "''"))'"
     Write-Output "[persona:apply] Prepared persona '$personaName' (backend=$backend, platform=$platform, keychain=$keychainReady, touch_id=$keychainTouchId); in an administrator PowerShell window run: mise dot apply --yes --force $($targetArgs -join ' ')"
 } else {
     Write-Output "[persona:apply] Applied persona '$personaName' (backend=$backend, platform=$platform, keychain=$keychainReady, touch_id=$keychainTouchId)."

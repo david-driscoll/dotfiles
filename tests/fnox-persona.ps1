@@ -279,7 +279,6 @@ $(ConvertTo-TomlString $personaPath) = { source = $(ConvertTo-TomlString $profil
         $env:PERSONA = 'neo'
         $env:PERSONA_HOME = $applyHome
         $env:PERSONA_DOTFILES_DIR = $applyRepo
-        $env:PERSONA_ADMIN_AGE_KEY = $recipient
         $env:PERSONA_SKIP_KEYCHAIN = '1'
         $env:PERSONA_NONINTERACTIVE = '1'
         $env:PERSONA_KEYCHAIN_TOUCH_ID = '0'
@@ -287,6 +286,13 @@ $(ConvertTo-TomlString $personaPath) = { source = $(ConvertTo-TomlString $profil
         $env:FNOX_CONFIG_DIR = Join-Path $applyHome '.config/fnox'
         Remove-Item Env:\FNOX_PROFILE -ErrorAction SilentlyContinue
         New-Item -ItemType Directory -Path $env:MISE_CONFIG_DIR, $env:FNOX_CONFIG_DIR, (Join-Path $applyRepo 'personas'), (Join-Path $applyRepo '.config/fnox/backends') -Force | Out-Null
+        @"
+creation_rules:
+  - path_regex: (^|[/\\])personas[/\\]neo\.yaml$
+    key_groups: &neo
+      - age:
+          - $recipient
+"@ | Set-Content -LiteralPath (Join-Path $applyRepo '.sops.yaml') -Encoding utf8NoBOM
         $applyMiseConfig = Join-Path $env:MISE_CONFIG_DIR 'config.toml'
         @"
 [settings]

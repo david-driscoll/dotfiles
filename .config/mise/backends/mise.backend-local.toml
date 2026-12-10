@@ -4,3 +4,6 @@
 
 [env]
 PERSONA_SECRET_BACKEND = "local"
+
+[dotfiles]
+"~/.config/fnox/backend.local.toml" = { source = "~/dotfiles/.config/fnox/backends/local.toml", mode = "symlink" }

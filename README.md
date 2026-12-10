@@ -23,7 +23,7 @@ Pick your OS. Every script is idempotent — re-running it is always safe (see
 ### macOS
 
 ```sh
-# Base bootstrap (no persona)
+# Prompt for a persona, or leave it blank for a base bootstrap
 setup/setup-macos.sh
 
 # Bootstrap with a persona (e.g. neo / commander-lock)
@@ -43,11 +43,11 @@ In order:
 5. Links per-file mise configs (`config.toml`, `config.macos.toml`) into
    `~/.config/mise` (see [The one bootstrap symlink](#the-one-bootstrap-symlink)
    below).
-6. Trusts explicit repo mise config paths and runs `mise bootstrap --yes` —
+6. Trusts explicit repo mise config paths and runs `mise bootstrap --yes --prompt-vars` —
    installs `[bootstrap.packages]` (Homebrew formulae, `brew-cask:` GUI apps
    and `mas:` App Store apps), applies `[dotfiles]` (including
    `~/.config/mise/tasks` and `~/.config/mise/conf.d/backends`), installs
-   `[tools]`, and runs `[tasks.bootstrap]` (applying `PERSONA` if set). Sign
+   `[tools]`, and runs `[tasks.bootstrap]` (applying the selected persona). Sign
    in to the App Store first, or the `mas:` entries fail.
 
 Source: `setup/setup-macos.sh`.
@@ -55,7 +55,7 @@ Source: `setup/setup-macos.sh`.
 ### Linux — Codespaces, Coder, or WSL
 
 ```sh
-# Base bootstrap (default for Codespaces / Coder)
+# Prompt for a persona; Coder defaults to seraph
 ./install.sh
 
 # With a persona (e.g. WSL or bare-metal Linux)
@@ -69,10 +69,10 @@ GitHub Codespaces runs this automatically on container creation. In order:
    mise isn't already resolvable.
 2. Links `~/dotfiles` and per-file mise configs (`config.toml`,
    `config.linux.toml`, and workspace layer if detected) into `~/.config/mise`.
-3. Trusts explicit repo mise config paths and runs `mise bootstrap --yes` —
+3. Trusts explicit repo mise config paths and runs `mise bootstrap --yes --prompt-vars` —
    installs `[dotfiles]` (including `~/.config/mise/tasks` and
    `~/.config/mise/conf.d/backends`), `[tools]`, and runs `[tasks.bootstrap]`
-   (no-op when `PERSONA` is unset; decrypts `personas/<PERSONA>.yaml` when set).
+   (decrypts the selected persona; no-op if no persona is selected).
 4. Checks (never triggers) `gh` auth: logs whether `gh` is already
    authenticated, has `GITHUB_TOKEN`/`GH_TOKEN` available, or needs
    `gh auth login` run by hand later. It never calls `gh auth login` itself
@@ -127,9 +127,9 @@ In order:
    are stubs, not `[dotfiles]` entries.
 6. Clears out an old `~/.gitconfig` link (or a copy of `git/gitconfig`,
    kept as a `.bak`) so mise can seed the machine-owned file, trusts explicit
-   config paths, and runs `mise bootstrap --yes` — applying dotfiles,
+   config paths, and runs `mise bootstrap --yes --prompt-vars` — applying dotfiles,
    installing pinned tools, and running `[tasks.bootstrap]` (which applies
-   `PERSONA` if set). Before running it, the script makes mise's .NET SDK root
+   the selected persona if set). Before running it, the script makes mise's .NET SDK root
    the active `dotnet` host so the dotnet backend can verify its installation.
 7. Installs the winget package list at the bottom of the script — GUI apps
    and platform pieces mise/aqua has no backend for (1Password, VS Code,
@@ -153,8 +153,8 @@ composable layers driven by `mise`, `fnox`, and `SOPS + age`:
    `bitwarden`, `gopass`, and `local`.
 4. **Persona layer (`personas/<name>.yaml`)** — SOPS + age encrypted YAML files
    with strict one-way recipient rules in `.sops.yaml`, managed by PowerShell
-   file tasks in `.config/mise/tasks/persona/` (`persona:apply`,
-   `persona:status`, `persona:reset`).
+   file tasks in `.config/mise/tasks/persona/` (`persona:use`,
+   `persona:apply`, `persona:status`).
 
 Each persona also has a persistent fnox store at
 `personas/<name>.fnox.toml`. mise links the active store to
@@ -182,8 +182,6 @@ mise run persona:status
 # Edit / re-encrypt a persona with SOPS
 SOPS_AGE_KEY_FILE=~/.config/fnox/age.txt sops personas/commander-lock.yaml
 
-# Reset machine back to a clean base bootstrap state
-mise run persona:reset
 ```
 
 Run the isolated end-to-end test suite with:
@@ -324,13 +322,12 @@ Add shared skills, plugins, and MCP servers to `ai/apm.yml` or
 (for `neo`, which lists both projects), and `.apm/apm.yml`, the default for a
 machine with no persona, is empty. The persona manifest is SOPS-encrypted to the
 same recipients as `personas/<name>.yaml`, so what a persona installs stays out
-of this public repo. `PERSONA=<name> mise run persona:apply` decrypts it with the
-persona's age key, stages it at `~/.config/apm/persona.apm.yml` (owner-readable)
-and has mise copy it to `~/.apm/apm.yml`; `persona:reset` restores the empty
-default and removes the staged file. It's a copy because `apm compile -g`
-rejects a symlink. To change what a persona installs, run `sops
-personas/<name>.apm.yaml`, then `persona:apply` again (it backs up a
-`~/.apm/apm.yml` it didn't generate first). A persona with no `.apm.yaml` can
+of this public repo. After persona setup, bootstrap runs `apm:configure-persona`
+to decrypt it with the age key from fnox into `~/.apm/apm.yml`, then syncs APM.
+The manifest is a regular file because `apm compile -g` rejects a symlink.
+To refresh it without applying a persona, run `mise run apm:configure-persona
+<name>` with fnox already configured; it backs up an unrecognized existing
+manifest. A persona with no `.apm.yaml` can
 use a plaintext `personas/<name>.apm.yml` instead. Renovate can't read the
 encrypted manifest, so commit-pinned skills belong in `ai/apm.yml` or
 `agents/apm.yml`.
@@ -394,9 +391,9 @@ itself. `.zshrc` and `.bashrc` both
 `export MISE_AUTO_ENV=1` ahead of `mise activate`; `install.sh` and
 `setup/setup-macos.sh` export it too, since their own `mise trust`/`mise
 bootstrap` calls need to see the platform-only entries. On Windows, mise
-seeds `~/.config/mise/miserc.toml` with `auto_env = true` so platform
-discovery starts before `config.toml` is read. An existing `miserc.toml`
-is preserved and must enable `auto_env` itself.
+uses the tracked `miserc.toml` through the config-directory junction. The
+installers link the same file on Linux and macOS; it enables `auto_env` and
+`env_conf_d` before `config.toml` is read.
 
 ### The one bootstrap symlink
 

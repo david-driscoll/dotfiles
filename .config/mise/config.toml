@@ -16,6 +16,7 @@ prune = true
 
 [env]
 SOPS_AGE_KEY_CMD = "fnox get SOPS_AGE_KEY"
+DOTFILES_ACTIVE_PERSONA = "{{ vars.persona }}"
 # SOPS_AGE_KEY = "{{ env.FNOX_AGE_KEY }}"
 # CREW_PERSONAL_DIR = "{{config_root}}/.crew/.crew"
 # CREW_SRC = "{{config_root}}/.cache/crew-source"
@@ -87,9 +88,8 @@ postinstall = [{ task = "apm:sync-global" }]
 "~/.inputrc" = {}
 "~/.config/starship.toml" = { source = "~/dotfiles/starship.toml" }
 "~/.config/powershell" = { source = "~/dotfiles/powershell" }
-# A copy, not a symlink: `apm compile -g` rejects a symlinked manifest. This is the
-# empty default; `persona:apply` replaces it with personas/<name>.apm.yml.
-"~/.apm/apm.yml" = { source = "~/dotfiles/.apm/apm.yml", mode = "copy" }
+# Seed the default once; apm:configure-persona owns subsequent updates.
+"~/.apm/apm.yml" = { source = "~/dotfiles/.apm/apm.yml", mode = "copy", create_if_missing = true }
 "~/.apm/config.json" = {}
 "~/.apm/marketplaces.json" = {}
 # "~/.apm/marketplaces.json" = { mode = "track" }
@@ -116,25 +116,47 @@ postinstall = [{ task = "apm:sync-global" }]
 "~/.ssh/config/persona" = { line = "Include ~/.ssh/config.persona", position = "prepend" }
 "~/.ssh/config/shared" = { block = "Include ~/dotfiles/ssh/config" }
 "~/.config/mise/config.toml" = { source = "~/dotfiles/.config/mise/config.toml" }
+"~/.config/mise/miserc.local.toml" = { source = "~/dotfiles/.config/mise/miserc.toml.tera", mode = "template", depends = ["~/.config/mise/config.toml"] }
 "~/.config/mise/config.macos.toml" = { source = "~/dotfiles/.config/mise/config.macos.toml", variants = [{ os = "macos" }] }
 "~/.config/mise/config.windows.toml" = { source = "~/dotfiles/.config/mise/config.windows.toml", variants = [{ os = "windows" }] }
-"~/.config/mise/miserc.toml" = { content = "auto_env = true\nenv_conf_d = true\n" }
 "~/.config/mise/scripts" = { source = "~/dotfiles/.config/mise/scripts", mode = "symlink-each" }
 "~/.config/mise/tasks" = { source = "~/dotfiles/.config/mise/tasks", mode = "symlink-each" }
 "~/.config/mise/conf.d/backends" = { source = "~/dotfiles/.config/mise/backends" }
+"~/.config/mise/conf.d/persona/persona.generated.local.toml" = { source = "~/dotfiles/.config/mise/persona.toml.tera", mode = "template", remove_empty = true }
+
+# Per-machine persona answer, saved in $MISE_STATE_DIR/vars.toml (never in dotfiles).
+# Set with `mise vars persona=<name>`; re-ask with `mise vars unset persona`.
+[vars.persona]
+default = ""
+prompt = "Persona (neo, commander-lock, seraph; blank for none)"
 
 [tasks.bootstrap]
-description = "Final bootstrap step: apply selected PERSONA (if set) after dotfiles and tools are installed"
-raw = true # persona:apply may prompt for the age key source
+description = "Apply the selected persona after dotfiles and tools are installed"
+raw = true # vault clients may prompt to unlock
 shell = "pwsh -NoProfile -Command"
 run = '''
 $ErrorActionPreference = 'Stop'
-if ([string]::IsNullOrWhiteSpace($env:PERSONA)) {
+if (-not [string]::IsNullOrWhiteSpace($env:PERSONA)) {
+    $persona = $env:PERSONA.Trim()
+    & mise vars "persona=$persona"
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+} else {
+    $persona = [string](& mise vars persona)
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    $persona = $persona.Trim()
+}
+if ([string]::IsNullOrWhiteSpace($persona)) {
     Write-Output '[bootstrap] No PERSONA selected; base bootstrap complete.'
     exit 0
 }
-Write-Output "[bootstrap] Applying persona '$($env:PERSONA)'..."
-& mise run persona:apply
+Write-Output "[bootstrap] Applying persona '$persona'..."
+$env:PERSONA = $persona
+& mise run persona:use $persona
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+$env:MISE_ENV = 'computer'
+& mise run apm:configure-persona $persona
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& mise run apm:sync-global
 exit $LASTEXITCODE
 '''
 

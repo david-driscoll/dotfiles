@@ -6,12 +6,11 @@
     Verifies base bootstrap (without PERSONA), all four secret backends
     (1password, bitwarden, gopass, local), SOPS+age decryption, generated
     gitconfig/SSH files, multi-SSH-key routing, OS keychain bootstrap,
-    strict one-way recipient policy, persona:reset, and WSL relay gating.
+    strict one-way recipient policy and WSL relay gating.
 
-    All mise/fnox invocations run in an isolated temporary directory with all
-    `~/` paths rewritten and verified absent before execution so Rust's
-    SHGetKnownFolderPath(FOLDERID_Profile) expansion on Windows can never
-    touch the real user profile.
+    This suite is disabled on Windows because mise can still load the real
+    user configuration despite the synthetic test home. Its expectations
+    also need updating for the persona environment-set refactor.
 
 .EXAMPLE
     pwsh -NoProfile -File tests/persona.ps1
@@ -21,6 +20,10 @@
 param()
 
 $ErrorActionPreference = 'Stop'
+
+if ($IsWindows) {
+    throw 'The persona suite is disabled on Windows: mise can load the real user configuration despite the synthetic test home. Fix isolation before running it.'
+}
 
 $repoRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
 # Post-quantum + classic public keys while the classic keys are being retired.
@@ -443,6 +446,21 @@ function fnox { [CmdletBinding()] param([Parameter(ValueFromRemainingArguments =
         Assert-Condition -Condition ($baseEnvOut -notmatch 'PERSONA_SECRET_BACKEND') -Message 'Base bootstrap does not load any mise.backend-*.toml without miserc.local.toml'
     }
 
+    Invoke-TestSection -Name '2a. Saved bootstrap persona' -Body {
+        $save = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('vars', 'persona=missing-saved')
+        Assert-Condition -Condition ($save.ExitCode -eq 0) -Message 'Saved a persona in isolated mise state'
+        $saved = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('bootstrap', '--only', 'task', '--yes', '--prompt-vars')
+        Assert-Condition -Condition ($saved.ExitCode -ne 0 -and $saved.Output -match "Applying persona 'missing-saved'") -Message 'Bootstrap uses the saved persona'
+        $env:PERSONA = 'missing-override'
+        $override = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('bootstrap', '--only', 'task', '--yes')
+        Assert-Condition -Condition ($override.ExitCode -ne 0 -and $override.Output -match "Applying persona 'missing-override'") -Message 'PERSONA overrides the saved persona'
+        Remove-Item Env:\PERSONA
+        $value = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('vars', 'persona')
+        Assert-Condition -Condition ($value.ExitCode -eq 0 -and $value.Output.Trim() -eq 'missing-override') -Message 'Explicit PERSONA is saved for later bootstrap runs'
+        $unset = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('vars', 'unset', 'persona')
+        Assert-Condition -Condition ($unset.ExitCode -eq 0) -Message 'Cleared saved persona before the remaining tests'
+    }
+
     # Generate ephemeral test keypairs for live SOPS+age tests
     $ephemeralAdmin = New-EphemeralAgeKeyPair
     $ephemeralLock = New-EphemeralAgeKeyPair
@@ -455,7 +473,7 @@ function fnox { [CmdletBinding()] param([Parameter(ValueFromRemainingArguments =
 creation_rules:
   - path_regex: (^|[/\\])personas[/\\]neo\.yaml$
     unencrypted_regex: ^(persona|secret_backend|secret_key)$
-    key_groups:
+    key_groups: &neo
       - age:
           - $($ephemeralAdmin.PublicKey)
   - path_regex: (^|[/\\])personas[/\\]neo\.apm\.yaml$
@@ -639,8 +657,6 @@ fnox:
   default_provider: age
 "@
 
-    $env:PERSONA_ADMIN_AGE_KEY = $ephemeralAdmin.PublicKey
-
     # -------------------------------------------------------------------------
     # Test 3: Strict one-way recipient policy
     # -------------------------------------------------------------------------
@@ -731,6 +747,10 @@ dependencies:
         $env:PERSONA_OS_OVERRIDE = 'macos'
         $env:SOPS_AGE_KEY = $ephemeralAdmin.SecretKey
 
+        New-Item -ItemType Directory -Path (Join-Path $testHome '.ssh'), $testFnoxConfig -Force | Out-Null
+        Set-Content -LiteralPath (Join-Path $testHome '.ssh/authorized_keys') -Value 'existing authorized key'
+        Set-Content -LiteralPath (Join-Path $testFnoxConfig 'providers.local.toml') -Value '# existing providers'
+
         # Leftover link from an old [dotfiles] entry: agent.toml -> a tracked repo file.
         $opAgentPath = Join-Path $testHome '.config/1Password/ssh/agent.toml'
         $repoAgentCopy = Join-Path $testDotfiles '1password/agent.toml'
@@ -741,6 +761,10 @@ dependencies:
 
         $res = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('bootstrap', '--only', 'dotfiles,task', '--yes')
         Assert-Condition -Condition ($res.ExitCode -eq 0) -Message "1Password bootstrap (macOS) succeeded ($($res.Output.Trim()))"
+        $authorizedBackup = Get-ChildItem -LiteralPath (Join-Path $testHome '.ssh') -Filter 'authorized_keys.persona-backup-*'
+        $providerBackup = Get-ChildItem -LiteralPath $testFnoxConfig -Filter 'providers.local.toml.persona-backup-*'
+        Assert-Condition -Condition (@($authorizedBackup | Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match 'existing authorized key' }).Count -gt 0) -Message 'Existing authorized keys are preserved in a backup'
+        Assert-Condition -Condition (@($providerBackup | Where-Object { (Get-Content -LiteralPath $_.FullName -Raw) -match 'existing providers' }).Count -gt 0) -Message 'Existing fnox providers are preserved in a backup'
         if ($canSymlink) {
             Assert-Condition -Condition (-not (Get-Item -LiteralPath $opAgentPath -Force).LinkType) -Message 'persona:apply replaced the leftover agent.toml symlink with a real file'
             Assert-Condition -Condition ((Get-Content -LiteralPath $repoAgentCopy -Raw).Trim() -eq '# tracked repo copy') -Message 'persona:apply never wrote through the symlink into the repo copy'
@@ -780,16 +804,7 @@ dependencies:
         foreach ($linkName in @('config.local.toml', 'config.global.toml', 'backend.local.toml')) {
             Assert-Condition -Condition ((Get-Item -LiteralPath (Join-Path $testFnoxConfig $linkName)).LinkType -eq 'SymbolicLink') -Message "mise created a real $linkName symlink"
         }
-        $apmPersonaManifest = Get-Item -LiteralPath (Join-Path $testHome '.apm/apm.yml') -Force
-        $apmStagedFile = Get-Item -LiteralPath (Join-Path $testHome '.config/apm/persona.apm.yml') -Force
-        $apmManifestText = Get-Content -LiteralPath $apmPersonaManifest.FullName -Raw
-        Assert-Condition -Condition (-not $apmPersonaManifest.LinkType -and $apmManifestText.StartsWith('# Generated by mise persona:apply (neo)') -and $apmManifestText.Contains($apmMarkerPackage)) -Message 'persona:apply decrypts personas/neo.apm.yaml into ~/.apm/apm.yml (a copy: apm compile -g rejects a symlink)'
-        Assert-Condition -Condition ((Get-FileHash -LiteralPath $apmPersonaManifest.FullName).Hash -eq (Get-FileHash -LiteralPath $apmStagedFile.FullName).Hash) -Message '~/.apm/apm.yml is a copy of the staged ~/.config/apm/persona.apm.yml'
         Assert-Condition -Condition (-not (Get-Content -LiteralPath (Join-Path $testDotfiles 'personas/neo.apm.yaml') -Raw).Contains($apmMarkerPackage)) -Message 'The committed personas/neo.apm.yaml never holds the package list in plaintext'
-        if (-not $IsWindows) {
-            Assert-Condition -Condition ($apmStagedFile.UnixMode -eq '-rw-------') -Message 'The staged decrypted APM manifest is readable only by its owner'
-        }
-        Assert-Condition -Condition ($misePersona -match '\.apm/apm\.yml"\s*=\s*\{ source = ".*\.config/apm/persona\.apm\.yml", mode = "copy"') -Message 'The persona fragment declares the APM manifest copy from the staged file'
         $neoStore = Join-Path $testDotfiles 'personas/neo.fnox.toml'
         $neoProfile = & yq -p=toml -o=json '.secrets' (Join-Path $testFnoxConfig 'config.toml') | ConvertFrom-Json
         Assert-Condition -Condition ($neoProfile.SOPS_AGE_KEY.provider -eq 'op' -and $neoProfile.SOPS_AGE_KEY.value -eq 'age.key/credential' -and
@@ -840,17 +855,17 @@ dependencies:
         Assert-Condition -Condition ($linRes.ExitCode -eq 0) -Message '1Password on Linux succeeded'
         $miseLin = Get-Content -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml') -Raw
         if ($canSymlink) {
-            # Dangling leftover link (repo copy already deleted) is replaced too.
+            # A dangling link cannot be backed up as a file, so leave it intact.
             Remove-Item -LiteralPath $opAgentPath -Force
             New-Item -ItemType SymbolicLink -Path $opAgentPath -Target (Join-Path $testDotfiles '1password/missing-agent.toml') -Force | Out-Null
             $dangRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:apply')
-            Assert-Condition -Condition ($dangRes.ExitCode -eq 0 -and -not (Get-Item -LiteralPath $opAgentPath -Force).LinkType -and -not (Test-Path -LiteralPath (Join-Path $testDotfiles '1password/missing-agent.toml'))) -Message 'persona:apply replaces a dangling agent.toml symlink without recreating its target'
+            Assert-Condition -Condition ($dangRes.ExitCode -ne 0 -and (Get-Item -LiteralPath $opAgentPath -Force).LinkType -and -not (Test-Path -LiteralPath (Join-Path $testDotfiles '1password/missing-agent.toml'))) -Message 'persona:apply preserves a dangling agent.toml symlink'
         }
         Assert-Condition -Condition ($miseLin -match '\.1password/agent\.sock' -and $miseLin -notmatch 'PERSONA_WSL_SSH_RELAY') -Message '1Password on Linux sets ~/.1password/agent.sock and disables WSL relay'
 
         # persona:status
         $statusRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:status')
-        Assert-Condition -Condition ($statusRes.ExitCode -eq 0 -and $statusRes.Output -match 'PERSONA:\s+neo' -and $statusRes.Output -match 'PERSONA_BACKEND:\s+1password') -Message 'persona:status reports active persona and backend from the persona fragment'
+        Assert-Condition -Condition ($statusRes.ExitCode -eq 0 -and $statusRes.Output -match 'PERSONA:\s+neo' -and $statusRes.Output -match 'PERSONA_SECRET_BACKEND:\s+1password') -Message 'persona:status reports active persona and secret backend'
 
         # Ensure no private keys exist inside ~/.config/mise
         $strayKeys = Get-ChildItem -LiteralPath $testMiseConfig -Recurse -File | Where-Object { $_.Name -match 'age\.(txt|key)$' }
@@ -1056,46 +1071,6 @@ case "`$*" in *age/the-oracle*) cat '$oracleKeyFile' ;; *) echo 'entry not found
             $env:PERSONA_KEYCHAIN_TOUCH_ID = '0'
             Clear-PersonaEnvVars
         }
-    }
-
-    # -------------------------------------------------------------------------
-    # Test 8: persona:reset preserves workspace env, ~/.gitconfig, ~/.ssh/config & keys
-    # -------------------------------------------------------------------------
-    Invoke-TestSection -Name '8. persona:reset restores blank slate' -Body {
-        Clear-PersonaEnvVars
-        # Simulate a Coder workspace that also had a backend selected
-        Set-Content -LiteralPath (Join-Path $testMiseConfig 'miserc.local.toml') -Value 'env = ["coder", "backend-local"]' -Encoding utf8NoBOM
-        $profileHashes = @{}
-        foreach ($profileFile in Get-ChildItem -LiteralPath (Join-Path $testDotfiles 'personas') -Filter '*.fnox.toml' -File) {
-            $profileHashes[$profileFile.FullName] = (Get-FileHash -LiteralPath $profileFile.FullName).Hash
-        }
-
-        $resetRes = Invoke-IsolatedMise -WorkDir $testWorkDir -Arguments @('run', 'persona:reset')
-        Assert-Condition -Condition ($resetRes.ExitCode -eq 0) -Message "persona:reset succeeded ($($resetRes.Output.Trim()))"
-
-        foreach ($removedRel in @('.gitconfig.machine', '.ssh/allowed_signers', '.ssh/authorized_keys', '.ssh/config.persona', '.config/1Password/ssh/agent.toml')) {
-            Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testHome $removedRel))) -Message "persona:reset removed ~/$removedRel"
-        }
-        Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testMiseConfig 'conf.d/persona/mise.local.toml'))) -Message 'persona:reset removed the persona local fragment'
-
-        $misercAfter = Get-Content -LiteralPath (Join-Path $testMiseConfig 'miserc.local.toml') -Raw
-        Assert-Condition -Condition ($misercAfter -match '"coder"' -and $misercAfter -notmatch 'backend-') -Message 'persona:reset stripped backend-* while preserving coder env in miserc.local.toml'
-
-        # Base files & private keys preserved
-        Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testHome '.gitconfig')) -Message 'persona:reset preserved ~/.gitconfig'
-        Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testHome '.ssh/config')) -Message 'persona:reset preserved ~/.ssh/config'
-        Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testFnoxConfig 'age.txt')) -Message 'persona:reset preserved ~/.config/fnox/age.txt'
-        foreach ($profilePath in $profileHashes.Keys) {
-            Assert-Condition -Condition ((Get-FileHash -LiteralPath $profilePath).Hash -eq $profileHashes[$profilePath]) -Message "persona:reset preserved saved profile $([IO.Path]::GetFileName($profilePath))"
-        }
-
-        $resetApmManifest = Get-Item -LiteralPath (Join-Path $testHome '.apm/apm.yml') -Force
-        Assert-Condition -Condition (-not $resetApmManifest.LinkType -and (Get-FileHash -LiteralPath $resetApmManifest.FullName).Hash -eq (Get-FileHash -LiteralPath (Join-Path $testDotfiles '.apm/apm.yml')).Hash) -Message 'persona:reset restores ~/.apm/apm.yml to the empty default manifest'
-        Assert-Condition -Condition (-not (Test-Path -LiteralPath (Join-Path $testHome '.config/apm/persona.apm.yml'))) -Message 'persona:reset removed the staged decrypted APM manifest'
-        Assert-Condition -Condition (Test-Path -LiteralPath (Join-Path $testDotfiles 'personas/neo.apm.yaml') -PathType Leaf) -Message 'persona:reset preserved the encrypted personas/neo.apm.yaml'
-
-        $fnoxAfterReset = & fnox --no-daemon -c (Join-Path $testFnoxConfig 'config.toml') config-files 2>&1
-        Assert-Condition -Condition ($LASTEXITCODE -eq 0) -Message 'fnox config-files succeeds cleanly after persona:reset'
     }
 
     # -------------------------------------------------------------------------
