@@ -19,7 +19,9 @@ export COPILOT_CUSTOM_INSTRUCTIONS_DIRS=~/dotfiles/ai
 # load a random theme each time oh-my-zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-ZSH_THEME="robbyrussell"
+# No oh-my-zsh theme: the prompt is starship, initialized after oh-my-zsh
+# loads (see below), whether or not oh-my-zsh is installed.
+ZSH_THEME=""
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
@@ -109,7 +111,6 @@ plugins=(
 	gh
 	git-auto-fetch
 	git-escape-magic
-	starship
 	themes
 	terraform
 	lol
@@ -120,17 +121,32 @@ if [ $WT_SESSION ]; then
 	alias op="op.exe"
 fi
 
-if [[ "$OSTYPE" == "darwin"* ]]; then
-	eval $(/opt/homebrew/bin/brew shellenv)
-else
-	eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-fi
+# Homebrew is always there on macOS but usually absent on Linux workspaces
+# (Coder, Codespaces), so only load what exists.
+for _brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+	if [ -x "$_brew" ]; then
+		eval "$("$_brew" shellenv)"
+		break
+	fi
+done
+unset _brew
 
-source $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+# zsh-syntax-highlighting / zsh-autosuggestions: Homebrew's copy, else the
+# distro package's (apt installs them under /usr/share).
+for _plugin in zsh-syntax-highlighting/zsh-syntax-highlighting.zsh zsh-autosuggestions/zsh-autosuggestions.zsh; do
+	for _dir in ${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/share} /usr/share; do
+		if [ -f "$_dir/$_plugin" ]; then
+			source "$_dir/$_plugin"
+			break
+		fi
+	done
+done
+unset _plugin _dir
 # source $HOMEBREW_PREFIX/share/zsh-autocomplete/zsh-autocomplete.plugin.zsh
-FPATH="$HOMEBREW_PREFIX/share/zsh/site-functions:${FPATH}"
-FPATH="$HOMEBREW_PREFIX/share/zsh-completions:${FPATH}"
+if [ -n "$HOMEBREW_PREFIX" ]; then
+	FPATH="$HOMEBREW_PREFIX/share/zsh/site-functions:${FPATH}"
+	FPATH="$HOMEBREW_PREFIX/share/zsh-completions:${FPATH}"
+fi
 
 # Remove any existing mise paths before activating
 export PATH=$(echo $PATH | tr ':' '\n' | grep -v "mise" | paste -sd: -)
@@ -156,7 +172,16 @@ if [ -x "$(command -v fnox)" ]; then
 	eval "$(fnox activate zsh)"
 fi
 
-source $ZSH/oh-my-zsh.sh
+if [ -f "$ZSH/oh-my-zsh.sh" ]; then
+	source "$ZSH/oh-my-zsh.sh"
+fi
+
+# Starship is the prompt. Initialized here rather than through oh-my-zsh's
+# starship plugin, so it doesn't depend on oh-my-zsh being installed or on
+# the plugin's load order. It's a mise tool, so mise must already be active.
+if [ -x "$(command -v starship)" ]; then
+	eval "$(starship init zsh)"
+fi
 
 # User configuration
 

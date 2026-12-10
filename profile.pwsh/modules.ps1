@@ -67,18 +67,47 @@ function Get-ComputerName {
     return $env:COMPUTERNAME
 }
 
-function startCode {
-    $codeCommand = Get-Command code;
-    & $codeCommand ($args | ForEach-Object { if ($_.StartsWith('~')) { return (Resolve-Path $_).Path } return $_; })
+# VS Code launchers: `code`/`icode` open Insiders, `vscode`/`rcode` open stable,
+# matching .zprofile and .bash_aliases.
+#
+# The executables are looked up as Applications only: `code` is itself an
+# alias below, and PowerShell resolves aliases first, so a plain
+# `Get-Command code` returned that alias and `vscode` opened Insiders too.
+# `~` is expanded by hand rather than with Resolve-Path, which fails for a
+# file that doesn't exist yet (`code ~/notes/new.md`).
+function Invoke-VSCodeExecutable {
+    param(
+        [Parameter(Mandatory)] [string] $Name,
+        [object[]] $Arguments
+    )
+    $executable = Get-Command -Name $Name -CommandType Application -ErrorAction Ignore | Select-Object -First 1
+    if (-not $executable) {
+        Write-Error "$Name is not installed (not found on PATH)."
+        return
+    }
+    # @() keeps a single argument an array: splatting a bare string passes
+    # it one character at a time.
+    $expanded = @(foreach ($argument in $Arguments) {
+        if ($argument -is [string] -and ($argument -eq '~' -or $argument -match '^~[\\/]')) {
+            $HOME + $argument.Substring(1)
+        }
+        else {
+            $argument
+        }
+    })
+    & $executable.Source @expanded
 }
-function startCodeInsiders {
-    $codeInsidersCommand = Get-Command code-insiders;
-    & $codeInsidersCommand ($args | ForEach-Object { if ($_.StartsWith('~')) { return (Resolve-Path $_).Path } return $_; })
+function startCode { Invoke-VSCodeExecutable -Name code -Arguments $args }
+function startCodeInsiders { Invoke-VSCodeExecutable -Name code-insiders -Arguments $args }
+
+Set-Alias -Name vscode -Value startCode
+Set-Alias -Name rcode -Value startCode
+# Only take over `code` where Insiders exists: elsewhere (a Coder workspace,
+# say) plain `code` is the right command and must keep working.
+if (Get-Command -Name code-insiders -CommandType Application -ErrorAction Ignore) {
+    Set-Alias -Name code -Value startCodeInsiders
+    Set-Alias -Name icode -Value startCodeInsiders
 }
-Set-Alias -Name vscode -Value startCode;
-Set-Alias -Name rcode -Value startCode;
-Set-Alias -Name code -Value startCodeInsiders;
-Set-Alias -Name icode -Value startCodeInsiders;
 
 Register-ArgumentCompleter -Native -CommandName dotnet -ScriptBlock {
     param($commandName, $wordToComplete, $cursorPosition)
