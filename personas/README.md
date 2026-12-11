@@ -35,8 +35,8 @@ See [`_template.yaml`](_template.yaml) for an unencrypted reference showing all 
 
 `.sops.yaml` enforces recipient boundaries per persona file:
 
-- `personas/neo.yaml` authorizes **only** the `neo` admin age keys: its post-quantum key (`age1pq1qlzhey…`, the `&neo` anchor in `.sops.yaml`) and the classic key it replaces (`age150z0s36kl9vud8728c5e4zqq6nmyywekk76rwvjclcsfc8mrxuuqr0qfg6`) until that key is retired.
-- Every other `personas/<name>.yaml` authorizes **only** that persona's own age public key(s) plus the `neo` admin keys.
+- `personas/neo.yaml` authorizes **only** the `neo` admin age key: its post-quantum key (`age1pq1qlzhey…`, the `&neo` anchor in `.sops.yaml`).
+- Every other `personas/<name>.yaml` authorizes **only** that persona's own age public key(s) plus the `neo` admin key.
 - Each file's recipients go in **one** `- age:` key group. A second group switches SOPS to Shamir secret sharing (`shamir_threshold`), which needs a key from every group to decrypt; `persona:apply` refuses such files.
 - Persona tasks infer admin keys from the SOPS recipients of `personas/neo.yaml` and require them to match the `&neo` policy in `.sops.yaml`.
 - Authority is strictly one-way: `neo` can decrypt and update any persona file; no other persona can decrypt `neo` or another persona.
