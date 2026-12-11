@@ -29,6 +29,7 @@ usage = "7.6.0" # aqua:jdx/usage — mise's own shell completions use it
 azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools -> `func`
 "pipx:b2" = "5.0.4" # Backblaze B2 CLI (was brew b2-tools)
 "pipx:jupyterlab" = "4.6.7"
+age-plugin-se = "0.3.0"
 
 ## [bootstrap.packages] — everything Homebrew and the Mac App Store install on
 ## a Mac. One list for both Macs: `mise bootstrap` installs what is missing,

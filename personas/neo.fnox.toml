@@ -1,3 +1,23 @@
 #:schema https://fnox.jdx.dev/schema.json
 [secrets]
 CONTEXT7_API_KEY = { provider = "op", value = "Context7 Api Key/credential", env = "exec" }
+FIDO2_KEYS_CREDENTIAL_ID = { provider = "op", value = "Fnox Fido2 Keys Yubikey/username", env = false }
+FIDO2_KEYS_SALT = { provider = "op", value = "Fnox Fido2 Keys Yubikey/salt", env = false }
+FIDO2_KEYS_PIN = { provider = "op", value = "Fnox Fido2 Keys Yubikey/password", env = false }
+FIDO2_DESK_CREDENTIAL_ID = { provider = "op", value = "Fnox Fido2 Desk Yubikey/username", env = false }
+FIDO2_DESK_SALT = { provider = "op", value = "Fnox Fido2 Desk Yubikey/salt", env = false }
+FIDO2_DESK_PIN = { provider = "op", value = "Fnox Fido2 Desk Yubikey/password", env = false }
+
+[providers.keys]
+type = "fido2"
+credential_id = { secret = "FIDO2_KEYS_CREDENTIAL_ID" }
+salt = { secret = "FIDO2_KEYS_SALT" }
+pin = { secret = "FIDO2_KEYS_PIN" }
+rp_id = "fnox.keys"
+
+[providers.desk]
+type = "fido2"
+credential_id = { secret = "FIDO2_DESK_CREDENTIAL_ID" }
+salt = { secret = "FIDO2_DESK_SALT" }
+pin = { secret = "FIDO2_DESK_PIN" }
+rp_id = "fnox.desk"
