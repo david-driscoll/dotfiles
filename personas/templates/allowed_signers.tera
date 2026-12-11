@@ -1,0 +1,40 @@
+{#-
+  ~/.ssh/allowed_signers: keys trusted to sign this persona's commits.
+  Rendered by mise ([dotfiles], mode = "template") from the decrypted persona
+  that .config/mise/scripts/persona-apply.ps1 leaves in
+  ~/.local/state/dotfiles/persona.json. Renders empty (so mise removes the
+  target) until a persona has been applied on this machine.
+-#}
+{%- if os() == "windows" and env.USERPROFILE is defined -%}{%- set home = env.USERPROFILE -%}{%- else -%}{%- set home = env.HOME -%}{%- endif -%}
+{%- set data_file = [home, ".local", "state", "dotfiles", "persona.json"] | join_path -%}
+{%- if data_file is file -%}
+{%- set p = read_json(path=data_file) -%}
+{#- Signing key: git.signing_key, else the first key marked signing, else the first key. -#}
+{%- set signing_key = "" -%}
+{%- if p.git.signing_key is defined and p.git.signing_key is string and p.git.signing_key | trim != "" -%}
+{%- set signing_key = p.git.signing_key -%}
+{%- else -%}
+{%- for key in p.ssh.keys -%}
+{%- if signing_key == "" and key.public_key is defined and key.public_key | trim != "" and key.signing is defined and key.signing == true -%}
+{%- set_global signing_key = key.public_key -%}
+{%- endif -%}
+{%- endfor -%}
+{%- for key in p.ssh.keys -%}
+{%- if signing_key == "" and key.public_key is defined and key.public_key | trim != "" -%}
+{%- set_global signing_key = key.public_key -%}
+{%- endif -%}
+{%- endfor -%}
+{%- endif -%}
+{%- set git_email = p.git.email | trim -%}
+{%- set signers = 0 -%}
+{%- for key in p.ssh.keys -%}
+{%- if key.public_key is defined and key.public_key | trim != "" and key.signing is defined and key.signing == true -%}
+{%- set_global signers = signers + 1 -%}
+{%- if key.email is defined and key.email is string and key.email | trim != "" -%}{%- set signer_email = key.email | trim -%}{%- else -%}{%- set signer_email = git_email -%}{%- endif -%}
+{{ signer_email }} {{ key.public_key | trim }}
+{% endif -%}
+{%- endfor -%}
+{%- if signers == 0 and signing_key | trim != "" -%}
+{{ git_email }} {{ signing_key | trim }}
+{% endif -%}
+{%- endif -%}

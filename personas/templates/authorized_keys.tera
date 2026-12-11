@@ -1,0 +1,19 @@
+{#-
+  ~/.ssh/authorized_keys: every persona key not marked authorized: false.
+  Rendered by mise ([dotfiles], mode = "template") from the decrypted persona
+  that .config/mise/scripts/persona-apply.ps1 leaves in
+  ~/.local/state/dotfiles/persona.json. Renders empty (so mise removes the
+  target) until a persona has been applied on this machine.
+-#}
+{%- if os() == "windows" and env.USERPROFILE is defined -%}{%- set home = env.USERPROFILE -%}{%- else -%}{%- set home = env.HOME -%}{%- endif -%}
+{%- set data_file = [home, ".local", "state", "dotfiles", "persona.json"] | join_path -%}
+{%- if data_file is file -%}
+{%- set p = read_json(path=data_file) -%}
+{%- for key in p.ssh.keys -%}
+{%- if key.public_key is defined and key.public_key | trim != "" -%}
+{%- if key.authorized is defined and key.authorized == false -%}{%- else -%}
+{{ key.public_key | trim }}
+{% endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- endif -%}

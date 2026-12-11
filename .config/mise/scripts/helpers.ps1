@@ -48,6 +48,42 @@ function Get-AgePublicKey {
     return ([string]($pub | Select-Object -First 1)).Trim()
 }
 
+function Get-SopsAgeRecipients {
+    param([Parameter(Mandatory)][string]$Path)
+
+    $groupCount = & yq '(.sops.key_groups // []) | length' $Path
+    if ($LASTEXITCODE -ne 0) { throw "Failed to inspect SOPS metadata in $Path" }
+    if ([int]$groupCount -gt 1) {
+        throw "$Path uses $groupCount SOPS key groups (Shamir threshold), so no single age key can decrypt it. List every recipient in one key group in .sops.yaml, then run: sops updatekeys $Path"
+    }
+    $json = & yq -o=json '[(.sops.age // [])[], (.sops.key_groups // [])[].age[]?] | map(.recipient)' $Path
+    if ($LASTEXITCODE -ne 0) { throw "Failed to inspect SOPS metadata in $Path" }
+    return @(($json | ConvertFrom-Json) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+}
+
+function Get-AdminAgeRecipients {
+    param([Parameter(Mandatory)][string]$DotfilesDir)
+
+    $neoPath = Join-Path $DotfilesDir 'personas/neo.yaml'
+    if (-not (Test-Path -LiteralPath $neoPath -PathType Leaf)) {
+        throw "Neo persona not found: $neoPath"
+    }
+    $recipients = @(Get-SopsAgeRecipients -Path $neoPath)
+    if ($recipients.Count -eq 0) { throw "No admin age recipients found in $neoPath." }
+
+    # SOPS recipient metadata is not authenticated until decryption. Keep the
+    # tracked policy as an independent check before trusting these recipients.
+    $policyPath = Join-Path $DotfilesDir '.sops.yaml'
+    $policyJson = & yq -o=json '[.creation_rules[] | select(.key_groups | anchor == "neo") | .key_groups[].age[]]' $policyPath
+    if ($LASTEXITCODE -ne 0) { throw "Failed to read the neo admin policy from $policyPath." }
+    $policyRecipients = @(($policyJson | ConvertFrom-Json) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+    if ($policyRecipients.Count -eq 0 -or
+        @(Compare-Object -ReferenceObject $policyRecipients -DifferenceObject $recipients).Count -gt 0) {
+        throw "Recipient policy violation: $neoPath does not match the neo admin recipients in $policyPath."
+    }
+    return $recipients
+}
+
 function Get-FnoxExecutable {
     $command = Get-Command fnox -CommandType Application -ErrorAction Stop | Select-Object -First 1
     if ((Split-Path -Leaf (Split-Path -Parent $command.Source)) -eq 'shims') {
@@ -192,7 +228,7 @@ function Get-PersonaPlaintextHeader {
     $source = $null
     if ($backend -and $secretKey -and $backend.ToLowerInvariant() -in @('1password', 'op', 'bitwarden', 'gopass')) {
         $source = New-PersonaKeySource -Provider $backend -Ref $secretKey `
-            -OpVault $(if ($env:PERSONA_OP_VAULT) { $env:PERSONA_OP_VAULT } else { 'Development' }) `
+            -OpVault $env:PERSONA_OP_VAULT `
             -BwClient $env:PERSONA_BW_CLIENT -GopassMount $env:PERSONA_GOPASS_MOUNT
     }
     return [pscustomobject]@{ Persona = $persona; Backend = $backend; Source = $source }
@@ -226,7 +262,7 @@ function Read-PersonaKeySource {
             if (-not (Get-Command op -ErrorAction SilentlyContinue)) {
                 Write-Warning "The 1Password CLI ('op') is not on PATH; the lookup will fail until it is installed."
             }
-            $vault = Read-PersonaValue -Prompt '1Password vault' -Default $(if ($Suggested -and $Suggested.OpVault) { $Suggested.OpVault } elseif ($env:PERSONA_OP_VAULT) { $env:PERSONA_OP_VAULT } else { 'Development' })
+            $vault = Read-PersonaValue -Prompt '1Password vault' -Default $(if ($Suggested -and $Suggested.OpVault) { $Suggested.OpVault } elseif ($env:PERSONA_OP_VAULT) { $env:PERSONA_OP_VAULT } else { '' })
             $item = Read-PersonaValue -Prompt '1Password item name' -Default $(if ($sugProvider -eq '1password' -and $sugItem) { $sugItem } else { 'age.key' })
             $field = Read-PersonaValue -Prompt 'Field holding the key' -Default $(if ($sugProvider -eq '1password' -and $sugField) { $sugField } else { 'credential' })
             return New-PersonaKeySource -Provider '1password' -OpVault $vault -Ref "$item/$field"
@@ -270,6 +306,9 @@ function Get-AgeKeysFromVault {
     if ([string]::IsNullOrWhiteSpace($Source.Ref)) {
         return [pscustomobject]@{ Keys = @(); Error = 'empty reference'; Label = $label }
     }
+    if ($Source.Provider -eq '1password' -and -not $Source.OpVault -and $Source.Ref -notmatch '^op://[^/]+/[^/]+/.+') {
+        return [pscustomobject]@{ Keys = @(); Error = "no 1Password vault: write secret_key as op://<vault>/<item>/<field>, or set PERSONA_OP_VAULT"; Label = $label }
+    }
     $providerLines = switch ($Source.Provider) {
         '1password' {
             'type = "1password"'
@@ -296,21 +335,28 @@ function Get-AgeKeysFromVault {
             "AGE_IDENTITY = { provider = `"v`", value = $(ConvertTo-TomlString -Value $Source.Ref) }"
         ) -join "`n" | Set-Content -LiteralPath $tmpCfg -Encoding utf8NoBOM
 
-        $fnoxArgs = @('--no-daemon')
-        if (-not $Interactive) { $fnoxArgs += '--non-interactive' }
-        $fnoxArgs += @('-c', $tmpCfg, 'get', 'AGE_IDENTITY')
-        $out = Invoke-FnoxIsolated @fnoxArgs 2>&1
-        $code = $LASTEXITCODE
-        $text = ($out | ForEach-Object { "$_" }) -join "`n"
-        $keys = Get-AgeSecretsFromText -Text $text
-        if ($code -ne 0 -or $keys.Count -eq 0) {
-            $msg = if ($code -ne 0) { ($text -replace 'AGE-SECRET-KEY-(PQ-)?1[A-Z0-9]+', '<redacted>').Trim() } else { 'value is not an AGE-SECRET-KEY-1... or AGE-SECRET-KEY-PQ-1... key' }
-            return [pscustomobject]@{ Keys = @(); Error = $msg; Label = $label }
-        }
-        return [pscustomobject]@{ Keys = $keys; Error = $null; Label = $label }
+        return Get-AgeKeysFromFnoxConfig -Path $tmpCfg -Secret 'AGE_IDENTITY' -Label $label -Interactive:$Interactive
     } finally {
         Remove-Item -LiteralPath $tmpCfg -Force -ErrorAction SilentlyContinue
     }
+}
+
+# Read one secret through a fnox config file and return the age keys in it, as
+# [pscustomobject]@{ Keys; Error; Label }. Nothing but that file is loaded.
+function Get-AgeKeysFromFnoxConfig {
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$Secret, [Parameter(Mandatory)][string]$Label, [switch]$Interactive)
+    $fnoxArgs = @('--no-daemon')
+    if (-not $Interactive) { $fnoxArgs += '--non-interactive' }
+    $fnoxArgs += @('-c', $Path, 'get', $Secret)
+    $out = Invoke-FnoxIsolated @fnoxArgs 2>&1
+    $code = $LASTEXITCODE
+    $text = ($out | ForEach-Object { "$_" }) -join "`n"
+    $keys = Get-AgeSecretsFromText -Text $text
+    if ($code -ne 0 -or $keys.Count -eq 0) {
+        $msg = if ($code -ne 0) { ($text -replace 'AGE-SECRET-KEY-(PQ-)?1[A-Z0-9]+', '<redacted>').Trim() } else { 'value is not an AGE-SECRET-KEY-1... or AGE-SECRET-KEY-PQ-1... key' }
+        return [pscustomobject]@{ Keys = @(); Error = $msg; Label = $Label }
+    }
+    return [pscustomobject]@{ Keys = $keys; Error = $null; Label = $Label }
 }
 
 # Prompt until a key passes -Accept (a scriptblock taking the candidate keys and
@@ -449,7 +495,7 @@ function Test-ApmManifestRestorable {
     .SYNOPSIS
         True when replacing a user APM manifest loses nothing the dotfiles repo can't recreate.
     .DESCRIPTION
-        That is the case for a file persona:apply generated (first line says so) and for a file
+        That is the case for a generated persona manifest (first line says so) and for a file
         byte-identical to the default (.apm/apm.yml) or a plaintext persona manifest
         (personas/*.apm.yml). Anything else may hold hand edits and gets backed up first.
     #>
@@ -460,7 +506,8 @@ function Test-ApmManifestRestorable {
         [Parameter(Mandatory)][string]$DotfilesDir
     )
     $firstLine = Get-Content -LiteralPath $Path -TotalCount 1 -ErrorAction SilentlyContinue
-    if ($firstLine -and $firstLine.StartsWith('# Generated by mise persona:apply')) { return $true }
+    if ($firstLine -and ($firstLine.StartsWith('# Generated by mise persona:apply') -or
+        $firstLine.StartsWith('# Generated by mise apm:configure-persona'))) { return $true }
     $hash = (Get-FileHash -LiteralPath $Path).Hash
     $tracked = @(Join-Path $DotfilesDir '.apm/apm.yml')
     $personasDir = Join-Path $DotfilesDir 'personas'
@@ -591,4 +638,88 @@ function Get-OnePasswordAgentConfigPath {
     }
     $configHome = if (-not $IsSyntheticHome -and $env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { Join-Path $HomeDir '.config' }
     return (Join-Path $configHome '1Password/ssh/agent.toml')
+}
+
+# --- Bitwarden item creation for persona:new (bw CLI only) -----------------
+# The session token travels in BW_SESSION and the key on stdin, never in argv.
+
+# Run bw with a session, returning its stdout lines; $LASTEXITCODE is bw's.
+function Invoke-BitwardenCli {
+    [CmdletBinding(PositionalBinding = $false)]
+    param([Parameter(Mandatory)][string]$Bw, [string]$Session, [Parameter(ValueFromPipeline)]$InputObject, [Parameter(ValueFromRemainingArguments)][string[]]$Arguments)
+    begin { $piped = [System.Collections.Generic.List[object]]::new() }
+    process { if ($null -ne $InputObject) { $piped.Add($InputObject) } }
+    end {
+        $previous = $env:BW_SESSION
+        try {
+            if ($Session) { $env:BW_SESSION = $Session }
+            # Always give bw a closed stdin so it can never sit waiting for input.
+            if ($piped.Count -gt 0) { $piped | & $Bw @Arguments 2>$null } else { $null | & $Bw @Arguments 2>$null }
+        } finally {
+            if ($null -eq $previous) { Remove-Item Env:\BW_SESSION -ErrorAction SilentlyContinue } else { $env:BW_SESSION = $previous }
+        }
+    }
+}
+
+# A usable session token: the one in the environment, or a fresh `bw unlock`
+# (bw asks for the master password itself).
+function Get-BitwardenSession {
+    param([Parameter(Mandatory)][string]$Bw)
+    foreach ($name in @('FNOX_BW_SESSION', 'BW_SESSION')) {
+        $value = [Environment]::GetEnvironmentVariable($name, 'Process')
+        if (-not [string]::IsNullOrWhiteSpace($value)) { return $value }
+    }
+    $status = $null
+    try { $status = (($null | & $Bw status 2>$null) -join "`n" | ConvertFrom-Json).status } catch { $status = $null }
+    if ($status -eq 'unauthenticated') { throw 'Bitwarden CLI is not logged in. Run `bw login`, then try again.' }
+    $session = ([string](& $Bw unlock --raw)).Trim()
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($session)) { throw 'Could not unlock the Bitwarden vault.' }
+    return $session
+}
+
+# Ids of the vault items whose name is exactly -Name (bw's search is a substring match).
+function Find-BitwardenItem {
+    param([Parameter(Mandatory)][string]$Bw, [Parameter(Mandatory)][string]$Session, [Parameter(Mandatory)][string]$Name)
+    $json = (Invoke-BitwardenCli -Bw $Bw -Session $Session list items --search $Name) -join "`n"
+    if ($LASTEXITCODE -ne 0) { throw "Could not search the Bitwarden vault for '$Name'." }
+    return @(($json | ConvertFrom-Json) | Where-Object { $_.name -ceq $Name } | ForEach-Object { [string]$_.id })
+}
+
+# Create a login item holding the age identity as its password, and read it
+# back. Refuses when an item of that name exists. Returns the new item's id.
+function New-BitwardenAgeKeyItem {
+    param(
+        [Parameter(Mandatory)][string]$Bw,
+        [Parameter(Mandatory)][string]$Session,
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][string]$PersonaName,
+        [Parameter(Mandatory)][string]$SecretKey
+    )
+    if ($Name -match '/') { throw "Bitwarden item name '$Name' must not contain '/' (fnox splits item/field there)." }
+    Invoke-BitwardenCli -Bw $Bw -Session $Session sync | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not sync the Bitwarden vault.' }
+    if ((Find-BitwardenItem -Bw $Bw -Session $Session -Name $Name).Count -gt 0) {
+        throw "Bitwarden item '$Name' already exists; refusing to add a second one."
+    }
+    $item = (Invoke-BitwardenCli -Bw $Bw -Session $Session get template item) -join "`n" | ConvertFrom-Json -AsHashtable
+    if ($LASTEXITCODE -ne 0 -or -not $item) { throw 'Could not read the Bitwarden item template.' }
+    $item.type = 1
+    $item.name = $Name
+    $item.notes = "age identity for the dotfiles persona '$PersonaName' (created by mise persona:new)"
+    $item.login = @{ username = $PersonaName; password = $SecretKey; uris = @(); totp = $null }
+    $item.Remove('secureNote'); $item.Remove('card'); $item.Remove('identity'); $item.Remove('sshKey')
+    $encoded = ($item | ConvertTo-Json -Depth 10 -Compress) | Invoke-BitwardenCli -Bw $Bw -Session $Session encode
+    $item = $null
+    if ($LASTEXITCODE -ne 0 -or -not $encoded) { throw 'bw could not encode the new item.' }
+    $created = ($encoded | Invoke-BitwardenCli -Bw $Bw -Session $Session create item) -join "`n"
+    $encoded = $null
+    if ($LASTEXITCODE -ne 0) { throw "bw could not create the item '$Name'." }
+    $id = [string]($created | ConvertFrom-Json).id
+    $created = $null
+    if ([string]::IsNullOrWhiteSpace($id)) { throw "bw did not report an id for the new item '$Name'." }
+    $stored = (Invoke-BitwardenCli -Bw $Bw -Session $Session get password $id) -join "`n"
+    if ($LASTEXITCODE -ne 0 -or $stored.Trim() -cne $SecretKey) {
+        throw "Could not verify the Bitwarden item '$Name' (id $id) after creating it."
+    }
+    return $id
 }
