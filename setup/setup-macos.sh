@@ -274,8 +274,8 @@ unlink_legacy_gitconfig() {
 # `mise trust`/`mise bootstrap` calls need to see the macOS-only
 # [bootstrap.packages]/[dotfiles] entries as well as the cross-platform ones.
 # `mise bootstrap --yes` covers packages (formulae, casks, App Store apps),
-# [dotfiles], [bootstrap.user], [tools], and [tasks.bootstrap] (applying
-# PERSONA if set). Private age keys are never stored inside ~/.config/mise;
+# [dotfiles], [bootstrap.user], [tools], the post-tools hook (applying
+# PERSONA if set), and [tasks.bootstrap] (APM). Private age keys are never stored inside ~/.config/mise;
 # persona bootstrap stores the age private key in the macOS Keychain via fnox.
 trust_and_bootstrap() {
 	export MISE_AUTO_ENV=1

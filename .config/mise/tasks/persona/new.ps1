@@ -101,7 +101,7 @@ function Get-ConfiguredBackend {
     Write-Host '  1) local'
     Write-Host '  2) gopass'
     Write-Host '  3) 1password (not yet supported by persona:new)'
-    Write-Host '  4) bitwarden (not yet supported by persona:new)'
+    Write-Host '  4) bitwarden'
     $choice = Read-Host 'Backend [local]'
     switch ($choice.Trim().ToLowerInvariant()) {
         '' { return 'local' }
@@ -238,7 +238,7 @@ try {
     }
 
     $backend = Get-ConfiguredBackend
-    if ($backend -in @('1password', 'bitwarden')) {
+    if ($backend -eq '1password') {
         throw "persona:new does not create $backend age-key items yet. Its safe, create-only CLI input/API contract is not verified; no persona files or keys were created. Use local or gopass, or create the vault item securely before using persona:apply."
     }
 
@@ -287,6 +287,18 @@ try {
         $gopassProbe = $null
         if ($gopassProbeExit -eq 0) {
             throw "gopass entry '$gopassReference' already exists; refusing to overwrite it."
+        }
+    }
+
+    $bitwardenItem = "persona-$Name-age-key"
+    $bitwardenCommand = $null
+    $bitwardenSession = $null
+    if ($backend -eq 'bitwarden') {
+        # Items are created with the official bw CLI; rbw can read them afterwards.
+        $bitwardenCommand = Get-Command bw -CommandType Application -ErrorAction Stop | Select-Object -First 1
+        $bitwardenSession = Get-BitwardenSession -Bw $bitwardenCommand.Source
+        if ((Find-BitwardenItem -Bw $bitwardenCommand.Source -Session $bitwardenSession -Name $bitwardenItem).Count -gt 0) {
+            throw "Bitwarden item '$bitwardenItem' already exists; refusing to add a second one."
         }
     }
 
@@ -349,13 +361,25 @@ AGE_IDENTITY = { provider = "keychain", value = $(ConvertTo-TomlString -Value $k
         $gopassOutput = $null
     }
 
+    if ($backend -eq 'bitwarden') {
+        try {
+            New-BitwardenAgeKeyItem -Bw $bitwardenCommand.Source -Session $bitwardenSession -Name $bitwardenItem -PersonaName $Name -SecretKey $ageSecretKey | Out-Null
+        } catch {
+            throw "$($_.Exception.Message) The age identity remains in the OS keychain. No persona files were created."
+        }
+    }
+
     $recipients = @($agePublicKey) + $adminRecipients | Select-Object -Unique
     Add-PersonaSopsRules -Path $sopsConfigPath -Text $sopsConfigText -PersonaName $Name -Recipients $recipients
 
     $yamlLines = [System.Collections.Generic.List[string]]::new()
     $yamlLines.Add("persona: $(ConvertTo-YamlString -Value $Name)")
     $yamlLines.Add("secret_backend: $(ConvertTo-YamlString -Value $backend)")
-    $secretReference = if ($backend -eq 'gopass') { $gopassReference } else { $keychainAccount }
+    $secretReference = switch ($backend) {
+        'gopass' { $gopassReference }
+        'bitwarden' { "$bitwardenItem/password" }
+        default { $keychainAccount }
+    }
     $yamlLines.Add("secret_key: $(ConvertTo-YamlString -Value $secretReference)")
     $yamlLines.Add('age:')
     $yamlLines.Add('  public_keys:')
@@ -372,7 +396,7 @@ AGE_IDENTITY = { provider = "keychain", value = $(ConvertTo-TomlString -Value $k
     $yamlLines.Add('      authorized: true')
     if ($sshKey.IdentityFile) {
         $yamlLines.Add("      identity_file: $(ConvertTo-YamlString -Value $sshKey.IdentityFile)")
-        if ($backend -eq 'gopass' -and $sshKey.Generated) {
+        if ($backend -in @('gopass', 'bitwarden') -and $sshKey.Generated) {
             $yamlLines.Add('      hosts:')
             $yamlLines.Add('        - "*"')
             $yamlLines.Add('      identities_only: true')
@@ -381,6 +405,8 @@ AGE_IDENTITY = { provider = "keychain", value = $(ConvertTo-TomlString -Value $k
     $yamlLines.Add('backend:')
     if ($backend -eq 'gopass') {
         $yamlLines.Add('  {}')
+    } elseif ($backend -eq 'bitwarden') {
+        $yamlLines.Add('  client: bw')
     } else {
         $yamlLines.Add('  ssh_dir: "~/.ssh"')
     }
@@ -403,13 +429,17 @@ AGE_IDENTITY = { provider = "keychain", value = $(ConvertTo-TomlString -Value $k
     if ($backend -eq 'gopass') {
         Write-Host "The same identity was also stored at gopass:$gopassReference."
     }
-    Write-Host "Run mise run persona:use $Name to configure this machine."
+    if ($backend -eq 'bitwarden') {
+        Write-Host "The same identity was also stored as the password of the Bitwarden item '$bitwardenItem'."
+    }
+    Write-Host "Run mise vars persona=$Name, then mise bootstrap, to configure this machine."
     Write-Host 'The shared persona template derives DOTFILES_ACTIVE_PERSONA from vars.persona and manages the persona fnox/APM links.'
 } finally {
     $ageSecretKey = $null
     $ageKeygenOutput = $null
     $storedKeyOutput = $null
     $gopassOutput = $null
+    $bitwardenSession = $null
     if ($keychainConfigPath -and (Test-Path -LiteralPath $keychainConfigPath)) {
         Remove-Item -LiteralPath $keychainConfigPath -Force -ErrorAction SilentlyContinue
     }

@@ -47,7 +47,7 @@ In order:
    installs `[bootstrap.packages]` (Homebrew formulae, `brew-cask:` GUI apps
    and `mas:` App Store apps), applies `[dotfiles]` (including
    `~/.config/mise/tasks` and `~/.config/mise/conf.d/backends`), installs
-   `[tools]`, and runs `[tasks.bootstrap]` (applying the selected persona). Sign
+   `[tools]`, and runs the `post-tools` hook (applying the selected persona) and `[tasks.bootstrap]` (APM). Sign
    in to the App Store first, or the `mas:` entries fail.
 
 Source: `setup/setup-macos.sh`.
@@ -71,8 +71,9 @@ GitHub Codespaces runs this automatically on container creation. In order:
    `config.linux.toml`, and workspace layer if detected) into `~/.config/mise`.
 3. Trusts explicit repo mise config paths and runs `mise bootstrap --yes --prompt-vars` —
    installs `[dotfiles]` (including `~/.config/mise/tasks` and
-   `~/.config/mise/conf.d/backends`), `[tools]`, and runs `[tasks.bootstrap]`
-   (decrypts the selected persona; no-op if no persona is selected).
+   `~/.config/mise/conf.d/backends`), `[tools]`, and runs the `post-tools` hook
+   (decrypts the selected persona; no-op if no persona is selected) and
+   `[tasks.bootstrap]` (APM).
 4. Checks (never triggers) `gh` auth: logs whether `gh` is already
    authenticated, has `GITHUB_TOKEN`/`GH_TOKEN` available, or needs
    `gh auth login` run by hand later. It never calls `gh auth login` itself
@@ -128,8 +129,8 @@ In order:
 6. Clears out an old `~/.gitconfig` link (or a copy of `git/gitconfig`,
    kept as a `.bak`) so mise can seed the machine-owned file, trusts explicit
    config paths, and runs `mise bootstrap --yes --prompt-vars` — applying dotfiles,
-   installing pinned tools, and running `[tasks.bootstrap]` (which applies
-   the selected persona if set). Before running it, the script makes mise's .NET SDK root
+   installing pinned tools, and running the `post-tools` hook (which applies
+   the selected persona if set) and `[tasks.bootstrap]` (APM). Before running it, the script makes mise's .NET SDK root
    the active `dotnet` host so the dotnet backend can verify its installation.
 7. Installs the winget package list at the bottom of the script — GUI apps
    and platform pieces mise/aqua has no backend for (1Password, VS Code,
@@ -153,8 +154,8 @@ composable layers driven by `mise`, `fnox`, and `SOPS + age`:
    `bitwarden`, `gopass`, and `local`.
 4. **Persona layer (`personas/<name>.yaml`)** — SOPS + age encrypted YAML files
    with strict one-way recipient rules in `.sops.yaml`, managed by PowerShell
-   file tasks in `.config/mise/tasks/persona/` (`persona:use`,
-   `persona:apply`, `persona:status`).
+   file tasks in `.config/mise/tasks/persona/` (`persona:new`,
+   `persona:status`) and `.config/mise/scripts/persona-apply.ps1`.
 
 Each persona also has a persistent fnox store at
 `personas/<name>.fnox.toml`. mise links the active store to
@@ -173,8 +174,9 @@ Common persona commands:
 # Apply a persona once per machine (also invoked automatically by `mise bootstrap`)
 PERSONA=neo mise bootstrap --yes
 
-# Re-apply a persona (also stores its age key in the OS keychain)
-PERSONA=neo mise run persona:apply
+# Switch or re-apply a persona (also stores its age key in the OS keychain)
+mise vars persona=neo
+mise bootstrap --yes
 
 # Inspect active persona and generated files
 mise run persona:status
@@ -184,10 +186,12 @@ SOPS_AGE_KEY_FILE=~/.config/fnox/age.txt sops personas/commander-lock.yaml
 
 ```
 
-Run the isolated end-to-end test suite with:
+Run the persona tests (each uses a throwaway home and throwaway keys) with:
 
 ```powershell
-pwsh -NoProfile -File tests\persona.ps1
+mise exec -- pwsh -NoProfile -File tests/persona-apply.ps1      # the apply script end to end
+mise exec -- pwsh -NoProfile -File tests/persona-templates.ps1  # the rendered git, SSH and fnox files
+mise exec -- pwsh -NoProfile -File tests/persona-bitwarden.ps1  # Bitwarden item creation, against a fake bw
 ```
 
 See [`personas/README.md`](personas/README.md) for the full schema, reserved

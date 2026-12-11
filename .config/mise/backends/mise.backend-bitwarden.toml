@@ -1,9 +1,47 @@
 # Secret-backend mise layer: Bitwarden.
 # Selected by a persona environment set.
 
+# Where the Bitwarden desktop app puts its SSH agent socket on this machine
+# (https://bitwarden.com/help/ssh-agent/). A persona can pin it with
+# backend.ssh_auth_sock; otherwise the first socket that exists wins, then the
+# first install that has left its data directory, then the plain install path.
+[vars]
+bitwarden_ssh_auth_sock = '''
+{%- if os() == "windows" -%}
+\\.\pipe\openssh-ssh-agent
+{%- elif env.WSL_DISTRO_NAME is defined and env.WSL_DISTRO_NAME != "" -%}
+{{ env.HOME }}/.ssh/agent.sock
+{%- else -%}
+{%- set home = env.HOME -%}
+{%- set name = ".bitwarden-ssh-agent.sock" -%}
+{%- if os() == "macos" -%}
+{%- set dirs = [home ~ "/Library/Containers/com.bitwarden.desktop/Data", home] -%}
+{%- else -%}
+{%- set dirs = [home ~ "/snap/bitwarden/current", home ~ "/.var/app/com.bitwarden.desktop/data", home] -%}
+{%- endif -%}
+{%- set sock = "" -%}
+{%- set data_file = home ~ "/.local/state/dotfiles/persona.json" -%}
+{%- if data_file is file -%}
+{%- set p = read_json(path=data_file) -%}
+{%- if p.backend is defined and p.backend and p.backend.ssh_auth_sock is defined and p.backend.ssh_auth_sock is string and p.backend.ssh_auth_sock | trim != "" -%}
+{%- set sock = p.backend.ssh_auth_sock | trim -%}
+{%- if sock is starting_with(pat="~/") -%}{%- set sock = home ~ "/" ~ sock | trim_start_matches(pat="~/") -%}{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- for dir in dirs -%}
+{%- set candidate = dir ~ "/" ~ name -%}
+{%- if sock == "" and candidate is exists -%}{%- set_global sock = candidate -%}{%- endif -%}
+{%- endfor -%}
+{%- for dir in dirs -%}
+{%- if sock == "" and dir is dir -%}{%- set_global sock = dir ~ "/" ~ name -%}{%- endif -%}
+{%- endfor -%}
+{{ sock }}
+{%- endif -%}
+'''
+
 [env]
 PERSONA_SECRET_BACKEND = "bitwarden"
-SSH_AUTH_SOCK = '{% if os() == "windows" %}\\.\pipe\openssh-ssh-agent{% elif env.WSL_DISTRO_NAME is defined and env.WSL_DISTRO_NAME != "" %}{{ env.HOME }}/.ssh/agent.sock{% else %}{{ env.HOME }}/.bitwarden-ssh-agent.sock{% endif %}'
+SSH_AUTH_SOCK = "{{ vars.bitwarden_ssh_auth_sock }}"
 PERSONA_WSL_SSH_RELAY = '{% if os() == "linux" and env.WSL_DISTRO_NAME is defined and env.WSL_DISTRO_NAME != "" %}1{% else %}0{% endif %}'
 
 [dotfiles]
@@ -11,7 +49,7 @@ PERSONA_WSL_SSH_RELAY = '{% if os() == "linux" and env.WSL_DISTRO_NAME is define
 
 [bootstrap.macos.launchd.agents.persona-ssh-agent]
 program = "/bin/launchctl"
-args = ["setenv", "SSH_AUTH_SOCK", "{{ env.HOME }}/.bitwarden-ssh-agent.sock"]
+args = ["setenv", "SSH_AUTH_SOCK", "{{ vars.bitwarden_ssh_auth_sock }}"]
 run_at_load = true
 
 [tools]

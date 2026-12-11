@@ -106,10 +106,11 @@ postinstall = [{ task = "apm:sync-global" }]
 # Per-OS overrides (windows / macos / linux / wsl), chosen by the template.
 "~/.gitconfig.local" = { source = "~/dotfiles/git/gitconfig.local.tera", mode = "template" }
 "~/.config/fnox/backends" = { source = "~/dotfiles/.config/fnox/backends" }
-"~/.config/fnox/config.toml" = { content = "#:schema https://fnox.jdx.dev/schema.json\n\nimport = [\"./config.global.toml\", \"./config.local.toml\"]\n", create_if_missing = true }
+"~/.config/fnox/config.toml" = { content = "#:schema https://fnox.jdx.dev/schema.json\n\nimport = [\"./providers.local.toml\", \"./config.global.toml\", \"./config.local.toml\"]\n", create_if_missing = true }
 "~/.config/fnox/config.global.toml" = { source = "~/dotfiles/.config/fnox/config.toml" }
 "~/.config/fnox/config.local.toml" = { content = "#:schema https://fnox.jdx.dev/schema.json\n\n# No persona selected.\n", create_if_missing = true }
-"~/.config/fnox/providers.local.toml" = { content = "#:schema https://fnox.jdx.dev/schema.json\n\n# Machine-local fnox providers (managed by persona bootstrap).\n", create_if_missing = true }
+# This persona's fnox providers; a stub until a persona has been applied.
+"~/.config/fnox/providers.local.toml" = { source = "~/dotfiles/personas/templates/fnox-providers.local.toml.tera", mode = "template" }
 "~/.config/fnox/backend.local.toml" = { source = "~/dotfiles/.config/fnox/backends/local.toml", mode = "symlink" }
 # Manage ~/.ssh/config via Include entries instead of symlinking ~/.ssh so
 # machine-local keys and ~/.ssh/config.persona are preserved cleanly.
@@ -122,37 +123,46 @@ postinstall = [{ task = "apm:sync-global" }]
 "~/.config/mise/scripts" = { source = "~/dotfiles/.config/mise/scripts", mode = "symlink-each" }
 "~/.config/mise/tasks" = { source = "~/dotfiles/.config/mise/tasks", mode = "symlink-each" }
 "~/.config/mise/conf.d/backends" = { source = "~/dotfiles/.config/mise/backends" }
-"~/.config/mise/conf.d/persona/persona.generated.local.toml" = { source = "~/dotfiles/.config/mise/persona.toml.tera", mode = "template", remove_empty = true }
+# mise loads a conf.d fragment only under this file name.
+"~/.config/mise/conf.d/persona/mise.local.toml" = { source = "~/dotfiles/.config/mise/persona.toml.tera", mode = "template", remove_empty = true }
+# Persona identity files, rendered from the decrypted persona that
+# scripts/persona-apply.ps1 leaves in ~/.local/state/dotfiles/persona.json.
+# Each renders empty (and is removed) until a persona has been applied.
+"~/.gitconfig.machine" = { source = "~/dotfiles/personas/templates/gitconfig.machine.tera", mode = "template", remove_empty = true }
+"~/.ssh/allowed_signers" = { source = "~/dotfiles/personas/templates/allowed_signers.tera", mode = "template", remove_empty = true }
+"~/.ssh/authorized_keys" = { source = "~/dotfiles/personas/templates/authorized_keys.tera", mode = "template", permissions = "0600", remove_empty = true }
+"~/.ssh/config.persona" = { source = "~/dotfiles/personas/templates/ssh-config.persona.tera", mode = "template", permissions = "0600", remove_empty = true }
 
 # Per-machine persona answer, saved in $MISE_STATE_DIR/vars.toml (never in dotfiles).
-# Set with `mise vars persona=<name>`; re-ask with `mise vars unset persona`.
+# Set with `mise vars persona=<name>`, then `mise bootstrap` to apply it;
+# re-ask with `mise vars unset persona`.
 [vars.persona]
 default = ""
 prompt = "Persona (neo, commander-lock, seraph; blank for none)"
 
+# Persona setup runs once the pinned tools (pwsh, sops, yq, fnox, the vault
+# CLI) exist. Hooks keep the terminal, so vault clients can still prompt to
+# unlock. `MISE_NO_HOOKS=1 mise bootstrap` skips it. The script applies the
+# persona saved with `mise vars persona=<name>` (PERSONA in the environment
+# overrides it for one run) and does nothing when none is selected.
+[bootstrap.hooks]
+post-tools = { run = 'mise exec -- pwsh -NoProfile -File "{{ mise_config_dir }}/scripts/persona-apply.ps1"', description = "Apply the selected persona" }
+
 [tasks.bootstrap]
-description = "Apply the selected persona after dotfiles and tools are installed"
-raw = true # vault clients may prompt to unlock
+description = "Configure APM for the persona the post-tools hook applied"
 shell = "pwsh -NoProfile -Command"
 run = '''
 $ErrorActionPreference = 'Stop'
-if (-not [string]::IsNullOrWhiteSpace($env:PERSONA)) {
-    $persona = $env:PERSONA.Trim()
-    & mise vars "persona=$persona"
+$persona = if ($env:PERSONA) { $env:PERSONA.Trim() } else { '' }
+if ([string]::IsNullOrWhiteSpace($persona)) {
+    $persona = ([string](& mise vars persona)).Trim()
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-} else {
-    $persona = [string](& mise vars persona)
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    $persona = $persona.Trim()
 }
 if ([string]::IsNullOrWhiteSpace($persona)) {
     Write-Output '[bootstrap] No PERSONA selected; base bootstrap complete.'
     exit 0
 }
-Write-Output "[bootstrap] Applying persona '$persona'..."
 $env:PERSONA = $persona
-& mise run persona:use $persona
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $env:MISE_ENV = 'computer'
 & mise run apm:configure-persona $persona
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

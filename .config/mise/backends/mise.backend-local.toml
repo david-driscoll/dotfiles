@@ -1,5 +1,5 @@
 # Secret-backend mise layer: local (age-only, user-directory secrets).
-# Selected in ~/.config/mise/miserc.local.toml by `mise run persona:apply`.
+# Selected in ~/.config/mise/miserc.local.toml by `mise bootstrap`.
 # Uses native ssh-agent (no external vault CLI or SSH_AUTH_SOCK override).
 
 [env]

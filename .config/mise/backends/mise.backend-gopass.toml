@@ -1,5 +1,5 @@
 # Secret-backend mise layer: gopass.
-# Selected in ~/.config/mise/miserc.local.toml by `mise run persona:apply`.
+# Selected in ~/.config/mise/miserc.local.toml by `mise bootstrap`.
 # Uses native ssh-agent (no vault SSH_AUTH_SOCK override).
 
 [env]
