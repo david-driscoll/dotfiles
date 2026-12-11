@@ -46,6 +46,52 @@ url = "https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-wi
 url_api = "https://api.github.com/repos/FiloSottile/age/releases/assets/817765409"
 provenance = "github-attestations"
 
+[[tools.age-plugin-yubikey]]
+version = "0.6.0"
+backend = "github:str4d/age-plugin-yubikey"
+
+[tools.age-plugin-yubikey."platforms.linux-arm64"]
+checksum = "sha256:893d6faac66113ece23fc6e491baf3b74d72eb7cd8dc0e98493e800570d7bd28"
+url = "https://github.com/str4d/age-plugin-yubikey/releases/download/v0.6.0/age-plugin-yubikey-v0.6.0-arm64-linux.tar.gz"
+url_api = "https://api.github.com/repos/str4d/age-plugin-yubikey/releases/assets/825554141"
+provenance = "github-attestations"
+
+[tools.age-plugin-yubikey."platforms.linux-arm64-musl"]
+checksum = "sha256:893d6faac66113ece23fc6e491baf3b74d72eb7cd8dc0e98493e800570d7bd28"
+url = "https://github.com/str4d/age-plugin-yubikey/releases/download/v0.6.0/age-plugin-yubikey-v0.6.0-arm64-linux.tar.gz"
+url_api = "https://api.github.com/repos/str4d/age-plugin-yubikey/releases/assets/825554141"
+provenance = "github-attestations"
+
+[tools.age-plugin-yubikey."platforms.linux-x64"]
+checksum = "sha256:dfe9977e0f66933860b744f1ba5b486fa25bb169805a9cfd00897164e5673656"
+url = "https://github.com/str4d/age-plugin-yubikey/releases/download/v0.6.0/age-plugin-yubikey-v0.6.0-x86_64-linux.tar.gz"
+url_api = "https://api.github.com/repos/str4d/age-plugin-yubikey/releases/assets/825554501"
+provenance = "github-attestations"
+
+[tools.age-plugin-yubikey."platforms.linux-x64-musl"]
+checksum = "sha256:dfe9977e0f66933860b744f1ba5b486fa25bb169805a9cfd00897164e5673656"
+url = "https://github.com/str4d/age-plugin-yubikey/releases/download/v0.6.0/age-plugin-yubikey-v0.6.0-x86_64-linux.tar.gz"
+url_api = "https://api.github.com/repos/str4d/age-plugin-yubikey/releases/assets/825554501"
+provenance = "github-attestations"
+
+[tools.age-plugin-yubikey."platforms.macos-arm64"]
+checksum = "sha256:263b4e0275d7b43eca1d5f799f2fcb9e46a0f6c91370b3c916d24c25fdda044e"
+url = "https://github.com/str4d/age-plugin-yubikey/releases/download/v0.6.0/age-plugin-yubikey-v0.6.0-arm64-darwin.tar.gz"
+url_api = "https://api.github.com/repos/str4d/age-plugin-yubikey/releases/assets/825554666"
+provenance = "github-attestations"
+
+[tools.age-plugin-yubikey."platforms.macos-x64"]
+checksum = "sha256:35f71a97fbcbb10d406ca750b439f67614afd5107afdd7fc64a60fcde3e5eefa"
+url = "https://github.com/str4d/age-plugin-yubikey/releases/download/v0.6.0/age-plugin-yubikey-v0.6.0-x86_64-darwin.tar.gz"
+url_api = "https://api.github.com/repos/str4d/age-plugin-yubikey/releases/assets/825558340"
+provenance = "github-attestations"
+
+[tools.age-plugin-yubikey."platforms.windows-x64"]
+checksum = "sha256:686b80d92aeb83b73bc04b634dce2bcf3c5e41f01b139952f94620b6b297a71a"
+url = "https://github.com/str4d/age-plugin-yubikey/releases/download/v0.6.0/age-plugin-yubikey-v0.6.0-x86_64-windows.zip"
+url_api = "https://api.github.com/repos/str4d/age-plugin-yubikey/releases/assets/825556794"
+provenance = "github-attestations"
+
 [[tools.biome]]
 version = "2.5.5"
 backend = "aqua:biomejs/biome"
@@ -531,6 +577,7 @@ url = "https://dl.google.com/go/go1.27.5.windows-amd64.zip"
 [[tools.hk]]
 version = "2.16.0"
 backend = "packslip:github.com/jdx/hk"
+unsupported_platforms = ["macos-x64"]
 
 [tools.hk."platforms.linux-arm64"]
 checksum = "sha256:9085cf9a8eaaf9b29044490c61f496042fda8d154520c738e169d98b1f04bdd1"
