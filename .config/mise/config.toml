@@ -23,7 +23,7 @@ SOPS_AGE_KEY_CMD = "fnox get SOPS_AGE_KEY"
 # _.path = ["{{config_root}}/.cache/bin"]
 
 [tools]
-go = "1.27.4"
+go = "1.27.5"
 hk = "2.16.0"
 gitleaks = "8.30.1"
 shellcheck = "0.12.0"
