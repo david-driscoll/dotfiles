@@ -2,12 +2,17 @@ if ((Test-Path -LiteralPath '/proc/version') -and ((Get-Content -LiteralPath '/p
     $env:WINDOWS_USER = (& /mnt/c/Windows/System32/cmd.exe /c 'echo %USERNAME%' 2>$null | Out-String).Trim()
 
     $wslRelayEnabled = ($env:PERSONA_WSL_SSH_RELAY -eq '1')
-    if (-not $wslRelayEnabled) {
-        $miseConfigDir = if ($env:MISE_CONFIG_DIR) { $env:MISE_CONFIG_DIR } else { Join-Path $HOME '.config/mise' }
-        $personaConf = Join-Path $miseConfigDir 'conf.d/persona.local.toml'
-        if ((Test-Path -LiteralPath $personaConf) -and ((Get-Content -LiteralPath $personaConf -Raw) -match '(?m)^\s*PERSONA_WSL_SSH_RELAY\s*=\s*"1"')) {
-            $env:PERSONA_WSL_SSH_RELAY = '1'
-            $wslRelayEnabled = $true
+    if (-not $env:PERSONA_WSL_SSH_RELAY -and (Get-Command mise -ErrorAction SilentlyContinue)) {
+        $miseEnv = & mise env --json 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            $miseValues = ($miseEnv -join "`n") | ConvertFrom-Json
+            if ($miseValues.PERSONA_WSL_SSH_RELAY -eq '1') {
+                $env:PERSONA_WSL_SSH_RELAY = '1'
+                $env:SSH_AUTH_SOCK = $miseValues.SSH_AUTH_SOCK
+                $wslRelayEnabled = $true
+            }
+        } else {
+            Write-Warning 'Could not load the mise environment for the WSL SSH relay.'
         }
     }
 

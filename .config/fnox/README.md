@@ -4,7 +4,7 @@ The repository pins fnox **v1.50.0**, the current baseline/latest stable reviewe
 
 ## Persona stores and secret sync
 
-`mise run persona:apply` prepares the selected persona and declares these links in
+`mise bootstrap` prepares the selected persona and declares these links in
 `~/.config/mise/conf.d/persona/mise.local.toml`. **mise dotfiles creates the links**;
 on Windows the task defers that step to an administrator's `mise dot apply`.
 Generated fnox TOML files include `#:schema https://fnox.jdx.dev/schema.json`
@@ -15,7 +15,7 @@ for editor completion and validation.
 | `~/.config/fnox/config.toml` | Generated machine-owned write target: backend defaults, persona providers, age identities, saved secrets and sync caches |
 | `~/.config/fnox/config.global.toml` | Symlink to shared `.config/fnox/config.toml` |
 | `~/.config/fnox/config.local.toml` | Symlink to curated `personas/<persona>.fnox.toml` |
-| `~/.config/fnox/providers.local.toml` | Generated persona provider input to the machine-owned root |
+| `~/.config/fnox/providers.local.toml` | This persona's providers, rendered by mise from `personas/templates/fnox-providers.local.toml.tera`; the machine-owned root imports it first |
 | `~/.config/fnox/backend.local.toml` | Symlink to `.config/fnox/backends/<backend>.toml` |
 
 The machine-owned root directly imports `config.global.toml` and `config.local.toml`:

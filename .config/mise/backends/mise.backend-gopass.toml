@@ -1,9 +1,12 @@
 # Secret-backend mise layer: gopass.
-# Selected in ~/.config/mise/miserc.local.toml by `mise run persona:apply`.
+# Selected in ~/.config/mise/miserc.local.toml by `mise bootstrap`.
 # Uses native ssh-agent (no vault SSH_AUTH_SOCK override).
 
 [env]
 PERSONA_SECRET_BACKEND = "gopass"
+
+[dotfiles]
+"~/.config/fnox/backend.local.toml" = { source = "~/dotfiles/.config/fnox/backends/gopass.toml", mode = "symlink" }
 
 [tools]
 gopass = "1.17.7"

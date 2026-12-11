@@ -10,10 +10,12 @@
 persona: trinity
 secret_backend: 1password # one of: 1password | bitwarden | gopass | local
 # Where secret_backend holds this persona's age private key (fnox reference:
-# 1Password "item/field", Bitwarden "item" or "item/field", gopass "path").
+# 1Password "op://vault/item/field", Bitwarden "item" or "item/field", gopass
+# "path"). For 1Password the full op:// form names the vault, which is needed
+# to fetch the key before anything is decrypted.
 # persona, secret_backend and secret_key stay plaintext (see .sops.yaml) so
 # persona:apply can fetch the key before decrypting the rest.
-secret_key: age.key/credential
+secret_key: op://Development/age.key/credential
 
 age:
   # Public age recipient(s) owned by this persona (never put private keys here).
@@ -67,6 +69,7 @@ ssh:
 
 # Example 1: secret_backend: 1password
 backend:
+  # Required unless secret_key is an op://vault/item/field reference.
   vault: Development
   # account: my.1password.com
   # Vaults written into ~/.config/1Password/ssh/agent.toml
@@ -76,6 +79,9 @@ backend:
 # Example 2: secret_backend: bitwarden
 # backend:
 #   client: bw            # bw | rbw
+#   # Only to override detection: mise finds the Bitwarden desktop SSH agent
+#   # socket for .dmg, App Store, Snap and Flatpak installs on its own.
+#   # ssh_auth_sock: ~/.bitwarden-ssh-agent.sock
 #   # folder: Development
 #   # profile: Main
 #   # organization_id: ""
@@ -94,7 +100,8 @@ backend:
 #   # No external vault CLI or SSH_AUTH_SOCK override is configured.
 
 # ---------------------------------------------------------------------------
-# Optional fnox customization (merged into machine-owned ~/.config/fnox/config.toml)
+# Optional fnox customization: providers render into ~/.config/fnox/providers.local.toml;
+# secrets are merged into the machine-owned ~/.config/fnox/config.toml.
 # Native saves and sync caches stay local; manually curate shared references in
 # personas/<persona>.fnox.toml, linked as ~/.config/fnox/config.local.toml.
 # SOPS_AGE_KEY is configured automatically from secret_backend + secret_key;

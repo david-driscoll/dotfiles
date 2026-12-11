@@ -1,0 +1,240 @@
+{#-
+  ~/.config/fnox/providers.local.toml: this persona's fnox providers.
+
+  Rendered by mise ([dotfiles], mode = "template"). ~/.config/fnox/config.toml
+  imports this file first, and fnox takes a provider (and default_provider)
+  from the first import that defines it, so every table here must be complete:
+  fnox never merges two files' definitions of one provider.
+
+  Inputs, both written by .config/mise/scripts/persona-apply.ps1:
+    ~/.local/state/dotfiles/persona.json          the decrypted persona
+    ~/.local/state/dotfiles/persona-machine.json  what only a run can know:
+      keychain_service, keychain_account, touch_id, keychain_ready (the age
+      key is in the OS keychain), age_file_identity / age_file_path (a usable
+      ~/.config/fnox/age.txt), sops_provider / sops_reference (where
+      secret_backend + secret_key say the age key lives).
+
+  Before a persona has been applied there is nothing decrypted to read, so a
+  first stage is rendered from the plaintext header of personas/<name>.yaml
+  (persona, secret_backend, secret_key): just the vault provider and a
+  SOPS_AGE_KEY reference, enough for `fnox get SOPS_AGE_KEY` to fetch the age
+  key that decrypts the rest. The persona is PERSONA, else vars.persona. The
+  vault settings the header cannot carry come from an op://vault/item/field
+  secret_key or PERSONA_OP_VAULT, PERSONA_BW_CLIENT and PERSONA_GOPASS_MOUNT.
+
+  Machine-local secret values are not here: they stay in ~/.config/fnox/config.toml.
+-#}
+{%- if os() == "windows" and env.USERPROFILE is defined -%}{%- set home = env.USERPROFILE -%}{%- else -%}{%- set home = env.HOME -%}{%- endif -%}
+{%- set data_file = [home, ".local", "state", "dotfiles", "persona.json"] | join_path -%}
+{%- set machine_file = [home, ".local", "state", "dotfiles", "persona-machine.json"] | join_path -%}
+#:schema https://fnox.jdx.dev/schema.json
+
+{% set selected = "" -%}
+{%- if env.PERSONA is defined and env.PERSONA | trim != "" -%}{%- set selected = env.PERSONA | trim -%}
+{%- elif vars.persona is defined and vars.persona is string -%}{%- set selected = vars.persona | trim -%}
+{%- endif -%}
+{%- if env.PERSONA_DOTFILES_DIR is defined and env.PERSONA_DOTFILES_DIR != "" -%}{%- set dotfiles = env.PERSONA_DOTFILES_DIR -%}{%- else -%}{%- set dotfiles = [home, "dotfiles"] | join_path -%}{%- endif -%}
+{#- Second stage only for the persona that is selected now. -#}
+{%- set applied = false -%}
+{%- if data_file is file and machine_file is file -%}
+{%- set p = read_json(path=data_file) -%}
+{%- set m = read_json(path=machine_file) -%}
+{%- if selected == "" or p.persona == selected -%}{%- set applied = true -%}{%- endif -%}
+{%- endif -%}
+{#- First stage: the plaintext header of the selected persona's file. -#}
+{%- set header_backend = "" -%}
+{%- set header_key = "" -%}
+{%- if not applied and selected is matching(pat="^[a-z0-9][a-z0-9-]*$") -%}
+{%- set header_file = [dotfiles, "personas", selected ~ ".yaml"] | join_path -%}
+{%- if header_file is file -%}
+{%- set h = read_yaml(path=header_file) -%}
+{%- if h.persona is defined and h.persona == selected and h.secret_backend is defined and h.secret_backend in ["1password", "bitwarden", "gopass"] and h.secret_key is defined and h.secret_key is string and h.secret_key | trim != "" and h.secret_key is not starting_with(pat="ENC[") -%}
+{%- set header_backend = h.secret_backend -%}
+{%- set header_key = h.secret_key | trim -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{%- if applied -%}
+{%- set backend = p.secret_backend -%}
+
+{#- The persona's own settings for its secret backend (vault, client, mount...). -#}
+{%- set has_backend_config = false -%}
+{%- if p.backend is defined and p.backend -%}{%- set has_backend_config = true -%}{%- endif -%}
+
+{#- Where else the age key can be fetched from, as a named age identity. -#}
+{%- set key_source_identity = "" -%}
+{%- set key_source_value = "" -%}
+{%- if backend != "local" and m.sops_reference != "" -%}
+{%- set key_source_identity = m.sops_provider -%}
+{%- set key_source_value = m.sops_reference -%}
+{%- elif p.age.key_source is defined and p.age.key_source and p.age.key_source.provider is defined and p.age.key_source.provider is string and p.age.key_source.value is defined and p.age.key_source.value is string -%}
+{%- if p.age.key_source.provider | trim != "" and p.age.key_source.provider != "file" and p.age.key_source.value | trim != "" -%}
+{%- set key_source_identity = p.age.key_source.provider -%}
+{%- set key_source_value = p.age.key_source.value -%}
+{%- endif -%}
+{%- endif -%}
+
+{#- Default to an identity that is defined below. -#}
+{%- if m.keychain_ready -%}{%- set default_identity = "keychain" -%}
+{%- elif m.age_file_identity -%}{%- set default_identity = "file" -%}
+{%- elif key_source_identity != "" -%}{%- set default_identity = key_source_identity -%}
+{%- else -%}{%- set default_identity = "keychain" -%}
+{%- endif -%}
+
+{#- Recipients: the persona's keys, then the admin (neo) keys it does not already list. -#}
+{%- set persona_keys = p.age.public_keys | unique -%}
+{%- set admin_keys = [] -%}
+{%- if p.persona != "neo" -%}
+{%- set neo = read_yaml(path=[dotfiles, "personas", "neo.yaml"] | join_path) -%}
+{%- for entry in neo.sops.age -%}
+{%- if entry.recipient not in persona_keys -%}{%- set_global admin_keys = [...admin_keys, entry.recipient] -%}{%- endif -%}
+{%- endfor -%}
+{%- endif -%}
+{#- age cannot mix post-quantum (age1pq1...) and classic recipients in one
+    ciphertext, so once any post-quantum key exists only those are used. -#}
+{%- set has_pq = false -%}
+{%- for key in [...persona_keys, ...admin_keys] -%}
+{%- if key is string and key is starting_with(pat="age1pq1") -%}{%- set_global has_pq = true -%}{%- endif -%}
+{%- endfor -%}
+# Generated by mise persona:apply ({{ p.persona }} / {{ backend }}) — do not edit by hand.
+{%- if p.fnox is defined and p.fnox and p.fnox.default_provider is defined and p.fnox.default_provider is string and p.fnox.default_provider | trim != "" %}
+default_provider = {{ p.fnox.default_provider | json_encode }}
+{%- else %}
+default_provider = "age"
+{%- endif %}
+
+# Separate from the shared keychain provider in config.global.toml.
+[providers.persona-keychain]
+type = "keychain"
+service = {{ m.keychain_service | json_encode }}
+{%- if m.touch_id %}
+touch_id = true
+{%- endif %}
+{#- The vault comes from the persona: backend.vault, else the vault in an op://vault/item/field secret_key. -#}
+{%- set op_vault = "" -%}
+{%- if p.backend is defined and p.backend and p.backend.vault is defined and p.backend.vault is string and p.backend.vault | trim != "" -%}
+{%- set op_vault = p.backend.vault | trim -%}
+{%- elif p.secret_key is defined and p.secret_key is string and p.secret_key is starting_with(pat="op://") -%}
+{%- set op_vault = p.secret_key | trim_start_matches(pat="op://") | split(pat="/") | first -%}
+{%- endif -%}
+{%- if backend == "1password" %}
+
+[providers.op]
+type = "1password"
+{%- if op_vault != "" %}
+vault = {{ op_vault | json_encode }}
+{%- endif %}
+{%- if has_backend_config and p.backend.account is defined and p.backend.account is string and p.backend.account | trim != "" %}
+account = {{ p.backend.account | json_encode }}
+{%- endif %}
+{%- elif backend == "bitwarden" %}
+{%- set bw_client = "bw" %}
+{%- if has_backend_config and p.backend.client is defined and p.backend.client is string and p.backend.client | trim != "" %}{% set bw_client = p.backend.client %}{% endif %}
+
+[providers.bitwarden]
+type = "bitwarden"
+backend = {{ bw_client | json_encode }}
+{%- if bw_client == "rbw" %}
+auth_command = "rbw unlock"
+{%- endif %}
+{%- if has_backend_config %}
+{%- for field in ["folder", "profile", "organization_id", "collection"] %}
+{%- if p.backend[field] is defined and p.backend[field] is string and p.backend[field] | trim != "" %}
+{{ field }} = {{ p.backend[field] | json_encode }}
+{%- endif %}
+{%- endfor %}
+{%- endif %}
+{%- elif backend == "gopass" %}
+
+[providers.gopass]
+type = "gopass"
+{%- if has_backend_config and p.backend.mount is defined and p.backend.mount is string and p.backend.mount | trim != "" %}
+mount = {{ p.backend.mount | json_encode }}
+{%- endif %}
+{%- endif %}
+
+[providers.age]
+type = "age"
+default_identity = {{ default_identity | json_encode }}
+
+[providers.age.recipients]
+{%- set persona_index = 0 %}
+{%- for key in persona_keys %}
+{%- if key is string and key | trim != "" %}
+{%- if persona_index == 0 %}{% set label = p.persona %}{% else %}{% set label = p.persona ~ "-" ~ persona_index %}{% endif %}
+{%- set_global persona_index = persona_index + 1 %}
+{%- if not has_pq or key is starting_with(pat="age1pq1") %}
+{{ label }} = {{ key | json_encode }}
+{%- endif %}
+{%- endif %}
+{%- endfor %}
+{%- for key in admin_keys %}
+{%- if loop.index0 == 0 %}{% set label = "neo" %}{% else %}{% set label = "neo-" ~ loop.index0 %}{% endif %}
+{%- if not has_pq or key is starting_with(pat="age1pq1") %}
+{{ label }} = {{ key | json_encode }}
+{%- endif %}
+{%- endfor %}
+
+[providers.age.identities]
+keychain = { provider = "persona-keychain", value = {{ m.keychain_account | json_encode }} }
+{%- if m.age_file_identity %}
+file = {{ m.age_file_path | json_encode }}
+{%- endif %}
+{%- if key_source_identity != "" %}
+{{ key_source_identity }} = { provider = {{ key_source_identity | json_encode }}, value = {{ key_source_value | json_encode }} }
+{%- endif %}
+{%- if p.fnox is defined and p.fnox and p.fnox.providers is defined and p.fnox.providers %}
+{%- for name, fields in p.fnox.providers %}
+
+[providers.{{ name | json_encode }}]
+{%- for field, value in fields %}
+{{ field }} = {{ value | json_encode }}
+{%- endfor %}
+{%- endfor %}
+{%- endif %}
+{%- if backend != "local" and m.sops_reference != "" %}
+
+# Where this persona's age key lives.
+[secrets]
+SOPS_AGE_KEY = { provider = {{ m.sops_provider | json_encode }}, value = {{ m.sops_reference | json_encode }} }
+{%- endif %}
+{% elif header_backend != "" -%}
+# Generated by mise for persona {{ selected }} ({{ header_backend }}) — first stage: only where the
+# age key lives. `mise bootstrap` replaces this once the persona is applied.
+{%- if header_backend == "1password" %}
+{%- set provider = "op" %}
+{%- set op_vault = "" %}
+{%- if header_key is starting_with(pat="op://") %}{% set op_vault = header_key | trim_start_matches(pat="op://") | split(pat="/") | first %}
+{%- elif env.PERSONA_OP_VAULT is defined and env.PERSONA_OP_VAULT | trim != "" %}{% set op_vault = env.PERSONA_OP_VAULT | trim %}{% endif %}
+
+[providers.op]
+type = "1password"
+{%- if op_vault != "" %}
+vault = {{ op_vault | json_encode }}
+{%- endif %}
+{%- elif header_backend == "bitwarden" %}
+{%- set provider = "bitwarden" %}
+{%- set bw_client = "bw" %}
+{%- if env.PERSONA_BW_CLIENT is defined and env.PERSONA_BW_CLIENT | trim != "" %}{% set bw_client = env.PERSONA_BW_CLIENT | trim %}{% endif %}
+
+[providers.bitwarden]
+type = "bitwarden"
+backend = {{ bw_client | json_encode }}
+{%- if bw_client == "rbw" %}
+auth_command = "rbw unlock"
+{%- endif %}
+{%- else %}
+{%- set provider = "gopass" %}
+
+[providers.gopass]
+type = "gopass"
+{%- if env.PERSONA_GOPASS_MOUNT is defined and env.PERSONA_GOPASS_MOUNT | trim != "" %}
+mount = {{ env.PERSONA_GOPASS_MOUNT | trim | json_encode }}
+{%- endif %}
+{%- endif %}
+
+[secrets]
+SOPS_AGE_KEY = { provider = {{ provider | json_encode }}, value = {{ header_key | json_encode }} }
+{% else -%}
+# Machine-local fnox providers: none until a persona has been applied.
+{% endif -%}

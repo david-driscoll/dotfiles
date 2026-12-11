@@ -13,7 +13,7 @@ $fnoxConfigDir = if ($env:FNOX_CONFIG_DIR -and -not $env:FNOX_CONFIG_DIR.StartsW
 
 $activePersona = if ($env:DOTFILES_ACTIVE_PERSONA) { $env:DOTFILES_ACTIVE_PERSONA } elseif ($env:PERSONA) { $env:PERSONA } else { '(none)' }
 Write-Output ("PERSONA:               {0}" -f $activePersona)
-Write-Output ("PERSONA_BACKEND:       {0}" -f $(if ($env:PERSONA_BACKEND) { $env:PERSONA_BACKEND } else { '(none)' }))
+Write-Output ("PERSONA_SECRET_BACKEND: {0}" -f $(if ($env:PERSONA_SECRET_BACKEND) { $env:PERSONA_SECRET_BACKEND } else { '(none)' }))
 Write-Output ("fnox --global target:  {0}" -f (Join-Path $fnoxConfigDir 'config.toml'))
 Write-Output ("SSH_AUTH_SOCK:         {0}" -f $(if ($env:SSH_AUTH_SOCK) { $env:SSH_AUTH_SOCK } else { '(unset / native ssh-agent)' }))
 Write-Output ("PERSONA_WSL_SSH_RELAY: {0}" -f $(if ($env:PERSONA_WSL_SSH_RELAY) { $env:PERSONA_WSL_SSH_RELAY } else { '(unset)' }))
@@ -29,7 +29,6 @@ $paths = [ordered]@{
     '~/.config/fnox/providers.local.toml' = Join-Path $fnoxConfigDir 'providers.local.toml'
     '~/.config/fnox/backend.local.toml'   = Join-Path $fnoxConfigDir 'backend.local.toml'
     '~/.apm/apm.yml'                      = Join-Path $homeDir '.apm/apm.yml'
-    '~/.config/apm/persona.apm.yml'       = Join-Path $homeDir '.config/apm/persona.apm.yml'
     '~/.config/mise/conf.d/persona/mise.local.toml' = Join-Path $miseConfigDir 'conf.d/persona/mise.local.toml'
     '~/.config/mise/miserc.local.toml'    = Join-Path $miseConfigDir 'miserc.local.toml'
 }

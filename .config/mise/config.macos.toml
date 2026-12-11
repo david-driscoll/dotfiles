@@ -2,7 +2,7 @@
 # SSH_AUTH_SOCK, 1Password agent.toml, and fnox backend config are intentionally
 # NOT hardcoded here — they live in the secret-backend layer and machine-local
 # ~/.config/mise/conf.d/persona/mise.local.toml (applied by `mise bootstrap` /
-# `mise run persona:apply`).
+# `mise bootstrap`).
 
 [tools]
 terraform = "1.17.3" # aqua:hashicorp/terraform

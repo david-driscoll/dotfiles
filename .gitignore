@@ -50,7 +50,7 @@ age.txt
 # Machine-local mise and fnox persona layers (never commit — ~/.config/mise is
 # junctioned directly to .config/mise on Windows)
 .config/mise/conf.d/*.local.toml
-.config/mise/conf.d/persona/mise.local.toml
+.config/mise/conf.d/persona/*.local.toml
 .config/mise/conf.d/backends
 .config/mise/miserc.local.toml
 .config/mise/config.local.toml

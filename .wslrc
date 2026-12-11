@@ -11,14 +11,6 @@ export WINDOWS_USER
 # the active persona explicitly enables it (1password / bitwarden on WSL).
 # Personas using gopass / local (or base bootstrap without a persona) leave
 # PERSONA_WSL_SSH_RELAY unset and use the native Linux ssh-agent instead.
-if [ "${PERSONA_WSL_SSH_RELAY:-}" != "1" ]; then
-	_persona_conf="${MISE_CONFIG_DIR:-$HOME/.config/mise}/conf.d/persona.local.toml"
-	if [ -f "$_persona_conf" ] && grep -qE '^[[:space:]]*PERSONA_WSL_SSH_RELAY[[:space:]]*=[[:space:]]*"1"' "$_persona_conf"; then
-		export PERSONA_WSL_SSH_RELAY=1
-	fi
-	unset _persona_conf
-fi
-
 if [ "${PERSONA_WSL_SSH_RELAY:-0}" = "1" ]; then
 	export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-$HOME/.ssh/agent.sock}"
 	if command -v socat >/dev/null 2>&1 && command -v npiperelay.exe >/dev/null 2>&1; then

@@ -215,7 +215,7 @@ link_mise_config() {
 	# config.toml + this platform's layer + the workspace layer, if one was
 	# detected; config.macos*.toml has no business in a Linux home.
 	# Secret-backend layers are deployed via ~/.config/mise/conf.d/backends.
-	for cfg in "$source/config.toml" "$source/config.linux.toml" ${WORKSPACE_ENV:+"$source/config.$WORKSPACE_ENV.toml"}; do
+	for cfg in "$source/config.toml" "$source/config.linux.toml" "$source/miserc.toml" ${WORKSPACE_ENV:+"$source/config.$WORKSPACE_ENV.toml"}; do
 		[ -f "$cfg" ] || continue
 		name="$(basename -- "$cfg")"
 		link="$target/$name"
@@ -494,8 +494,6 @@ trust_and_bootstrap() {
 	if [ -n "${PERSONA:-}" ]; then
 		export PERSONA
 		log "persona selected: $PERSONA"
-	else
-		log "no PERSONA set — running base bootstrap"
 	fi
 
 	# Trust each config by explicit path -- NOT `mise trust --all`. `--all`
@@ -516,7 +514,13 @@ trust_and_bootstrap() {
 			die "mise trust failed for $cfg — see output above"
 	done
 
-	log "running mise bootstrap --yes (packages, dotfiles, tools, bootstrap task)"
+	if [ -n "${PERSONA:-}" ]; then
+		mise vars "persona=$PERSONA" || die "could not save persona"
+	elif [ "$WORKSPACE_ENV" = "coder" ]; then
+		mise vars persona=seraph || die "could not save Coder persona"
+	fi
+
+	log "running mise bootstrap --yes --prompt-vars (packages, dotfiles, tools, bootstrap task)"
 	run_bootstrap_with_retry
 }
 
@@ -540,7 +544,7 @@ run_bootstrap_with_retry() {
 
 	local attempt=1
 	while :; do
-		if mise bootstrap --yes --force-dotfiles; then
+		if mise bootstrap --yes --prompt-vars --force-dotfiles; then
 			if [ "$attempt" -gt 1 ]; then
 				log "mise bootstrap succeeded on retry (attempt $attempt/$max_attempts)"
 			fi

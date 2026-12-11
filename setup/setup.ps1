@@ -319,11 +319,13 @@ foreach ($CfgPath in $MiseConfigsToTrust) {
 
 if (-not [string]::IsNullOrWhiteSpace($env:PERSONA)) {
     Write-Host "Bootstrapping with persona '$($env:PERSONA)'..."
-} else {
-    Write-Host 'No PERSONA set -- running base bootstrap.'
+    mise vars "persona=$($env:PERSONA)"
+    if ($LASTEXITCODE -ne 0) {
+        throw "mise vars failed with exit code $LASTEXITCODE."
+    }
 }
 
-mise bootstrap --yes
+mise bootstrap --yes --prompt-vars
 if ($LASTEXITCODE -ne 0) {
     throw "mise bootstrap failed with exit code $LASTEXITCODE."
 }
