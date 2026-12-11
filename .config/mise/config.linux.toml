@@ -42,7 +42,7 @@ terraform = "1.17.3" # aqua:hashicorp/terraform
 pulumi = "3.280.0" # aqua:pulumi/pulumi
 helm = "4.3.3" # aqua:helm/helm
 helmfile = "1.8.7" # aqua:helmfile/helmfile
-talosctl = "1.14.7" # aqua:siderolabs/talos
+talosctl = "1.14.8" # aqua:siderolabs/talos
 talhelper = "3.1.17" # aqua:budimanjojo/talhelper
 # .zshrc's oh-my-zsh direnv and eza plugins need these; same pins as
 # config.macos.toml, which only installs them on the Macs.
