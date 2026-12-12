@@ -11,6 +11,8 @@ $fnoxConfigDir = if ($env:FNOX_CONFIG_DIR -and -not $env:FNOX_CONFIG_DIR.StartsW
     Join-Path $homeDir '.config/fnox'
 }
 
+$oneMcpConfigDir = if ($IsWindows -and $env:APPDATA -and -not $env:PERSONA_HOME) { Join-Path $env:APPDATA '1mcp' } else { Join-Path $homeDir '.config/1mcp' }
+
 $activePersona = if ($env:DOTFILES_ACTIVE_PERSONA) { $env:DOTFILES_ACTIVE_PERSONA } elseif ($env:PERSONA) { $env:PERSONA } else { '(none)' }
 Write-Output ("PERSONA:               {0}" -f $activePersona)
 Write-Output ("PERSONA_SECRET_BACKEND: {0}" -f $(if ($env:PERSONA_SECRET_BACKEND) { $env:PERSONA_SECRET_BACKEND } else { '(none)' }))
@@ -29,6 +31,7 @@ $paths = [ordered]@{
     '~/.config/fnox/providers.local.toml' = Join-Path $fnoxConfigDir 'providers.local.toml'
     '~/.config/fnox/backend.local.toml'   = Join-Path $fnoxConfigDir 'backend.local.toml'
     '~/.apm/apm.yml'                      = Join-Path $homeDir '.apm/apm.yml'
+    '1MCP hub mcp.json (mise run mcp:status)' = Join-Path $oneMcpConfigDir 'mcp.json'
     '~/.config/mise/conf.d/persona/mise.local.toml' = Join-Path $miseConfigDir 'conf.d/persona/mise.local.toml'
     '~/.config/mise/miserc.local.toml'    = Join-Path $miseConfigDir 'miserc.local.toml'
 }

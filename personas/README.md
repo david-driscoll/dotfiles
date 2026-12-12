@@ -15,6 +15,13 @@ Machine setup composes four clean layers managed natively by **mise** and **fnox
    - `local` — user-directory secrets (`~/.ssh/`, `~/.config/`, age-only, no external vault)
 4. **Persona layer (`personas/<name>.yaml`)** — one SOPS + age encrypted YAML file per persona holding Git identity (`name`, `email`, `signing_key`, optional `extra`), SSH public keys (`allowed_signers`, `authorized_keys`, optional per-host `IdentityFile`/`IdentitiesOnly` routing), secret backend selection + backend settings, age public key(s), and optional fnox providers/secrets.
 
+## MCP servers
+
+A persona may also have `personas/<name>.mcp.json`: MCP servers only that
+persona gets from the 1MCP hub. Unlike the other persona files it is
+plaintext. It holds no secrets, only `${NAME}` references that persona apply
+resolves from fnox. See [`mcp/README.md`](../mcp/README.md).
+
 ## Reserved Matrix persona names
 
 Keep committed persona names neutral — never label personas as "work" or "personal".

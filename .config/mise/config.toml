@@ -56,6 +56,9 @@ python = "3.15.3"
 kubelogin = "1.36.5"
 claude = "2.1.345"
 age-plugin-yubikey = "0.6.0"
+# The 1MCP hub (mcp/README.md). The release binary, not the npm package: only
+# the binary can relaunch itself for `1mcp serve --background`.
+"github:1mcp-app/agent" = { version = "v0.40.2", bin = "1mcp" }
 
 # fnox from its GitHub release, so each platform gets a named asset. On macOS
 # that is the Touch ID build: mise puts Fnox.app/Contents/MacOS/fnox on PATH,
