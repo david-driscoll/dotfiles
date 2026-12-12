@@ -24,6 +24,11 @@
       "url": "https://learn.microsoft.com/api/mcp",
       "tags": ["docs", "dotnet", "azure"]
     },
+    "mermaid": {
+      "type": "http",
+      "url": "https://mcp.mermaidchart.com/mcp",
+      "tags": ["diagrams"]
+    },
     "duckduckgo": {
       "type": "stdio",
       "command": "npx",
@@ -44,6 +49,13 @@
       "command": "npx",
       "args": ["-y", "kubernetes-mcp-server@0.2.0"],
       "tags": ["k8s", "infra", "write"],
+      "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
+    },
+    "azure": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@azure/mcp@3.0.3", "server", "start"],
+      "tags": ["azure", "infra", "write"],
       "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
     },
     "nuget": {
