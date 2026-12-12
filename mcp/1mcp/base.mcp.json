@@ -11,6 +11,14 @@
     "envFilter": ["*", "!*TOKEN*", "!*SECRET*", "!*PASSWORD*", "!*API_KEY*", "!*_KEY", "!SOPS_*", "!FNOX_*"]
   },
   "mcpServers": {
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": {
+        "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
+      },
+      "tags": ["docs"]
+    },
     "microsoft-learn": {
       "type": "http",
       "url": "https://learn.microsoft.com/api/mcp",

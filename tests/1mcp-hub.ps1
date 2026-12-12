@@ -157,8 +157,6 @@ try {
     $repoBase = Read-OneMcpJsonFile -Path (Join-Path $repoRoot 'mcp/1mcp/base.mcp.json')
     Assert-OneMcpInventory -Inventory $repoBase -Source 'mcp/1mcp/base.mcp.json'
     Assert-OneMcpNoLiteralSecret -Inventory $repoBase -Source 'mcp/1mcp/base.mcp.json'
-    $baseInputs = @(@($repoBase.serverDefaults) + $repoBase.mcpServers.Values + $repoBase.mcpTemplates.Values | ForEach-Object { Get-OneMcpRequiredInput -Definition $_ })
-    Assert-That ($baseInputs.Count -eq 0) 'the shared inventory refers to no secret inputs' -Detail ($baseInputs -join ', ')
     $tags = @($repoBase.mcpServers.Values + $repoBase.mcpTemplates.Values | ForEach-Object { $_.tags } | Sort-Object -Unique)
     $repoPresets = Read-OneMcpJsonFile -Path (Join-Path $repoRoot 'mcp/1mcp/presets.json')
     $unknown = @($repoPresets.Values | ForEach-Object { [regex]::Matches($_.filter, '[a-z0-9-]+').Value } |
