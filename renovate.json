@@ -102,10 +102,11 @@
       "currentValueTemplate": "main"
     },
     {
-      "description": "npm packages the 1MCP hub runs with npx, pinned as `name@version` in the shared inventory (mcp/1mcp/base.mcp.json).",
+      "description": "npm packages the 1MCP hub runs with npx, pinned as `name@version` in the shared inventory (mcp/1mcp/base.mcp.json) and the persona inventories (personas/<name>.mcp.json).",
       "customType": "regex",
       "managerFilePatterns": [
-        "/(^|/)mcp/1mcp/base\\.mcp\\.json$/"
+        "/(^|/)mcp/1mcp/base\\.mcp\\.json$/",
+        "/(^|/)personas/[^/]+\\.mcp\\.json$/"
       ],
       "matchStrings": [
         "\"(?<depName>(?:@[\\w.-]+/)?[\\w.-]+)@(?<currentValue>\\d+\\.\\d+\\.\\d+[^\"]*)\""
