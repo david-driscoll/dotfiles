@@ -21,11 +21,6 @@
       "url": "https://learn.microsoft.com/api/mcp",
       "tags": ["docs", "dotnet", "azure"]
     },
-    "exa": {
-      "type": "http",
-      "url": "https://mcp.exa.ai/mcp",
-      "tags": ["search", "web"]
-    },
     "duckduckgo": {
       "type": "stdio",
       "command": "npx",
