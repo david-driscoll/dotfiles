@@ -102,15 +102,17 @@ function Write-OneMcpDeployment {
         ONE_MCP_HOST = '0.0.0.0'
         ONE_MCP_PORT = '3050'
         ONE_MCP_EXTERNAL_URL = 'http://127.0.0.1:3050'
-        ONE_MCP_ALLOW_UNAUTHENTICATED_NETWORK = 'true'
         ONE_MCP_ENABLE_ENV_SUBSTITUTION = 'true'
+        ONE_MCP_ENABLE_LAZY_LOADING = 'true'
+        ONE_MCP_ENABLE_ASYNC_LOADING = 'true'
+        ONE_MCP_ENABLE_AUTH = 'true'
     }
     foreach ($key in $Plan.RequiredEnv) { $environment[$key] = '${' + $key + ':?Resolve this input with the persona fnox store}' }
     $compose = [ordered]@{
         services = @{
             '1mcp' = [ordered]@{
                 image = 'ghcr.io/1mcp-app/agent:latest'
-                command = @('node', 'index.js', 'serve', '--allow-unauthenticated-network')
+                command = @('node', 'index.js', 'serve')
                 container_name = 'dotfiles-1mcp'
                 restart = 'unless-stopped'
                 environment = $environment

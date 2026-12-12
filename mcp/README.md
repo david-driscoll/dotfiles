@@ -77,8 +77,10 @@ environment:
   ONE_MCP_HOST: 0.0.0.0
   ONE_MCP_PORT: "3050"
   ONE_MCP_EXTERNAL_URL: http://127.0.0.1:3050
-  ONE_MCP_ALLOW_UNAUTHENTICATED_NETWORK: "true"
   ONE_MCP_ENABLE_ENV_SUBSTITUTION: "true"
+  ONE_MCP_ENABLE_LAZY_LOADING: "true"
+  ONE_MCP_ENABLE_ASYNC_LOADING: "true"
+  ONE_MCP_ENABLE_AUTH: "true"
 ports:
   - "127.0.0.1:3050:3050"
 volumes:
@@ -91,11 +93,18 @@ home. The service has its own project bridge network; it is not attached to
 the legacy gateway or other service networks. Outbound network access is
 necessary for remote backends and package downloads.
 
-This listener is deliberately unauthenticated: **loopback is not
-authorization**. Other local users, Docker administrators, and any containers
-attached to its network can access it. Only use it on a trusted local machine
-with trusted backends. Do not share/forward port 3050 or attach untrusted peers
-to its network. A separate authentication design is needed for remote use.
+Authentication enables OAuth 2.1 bearer protection for MCP and API requests.
+Create an admin account and authorize clients as described in the
+[1MCP authentication guide](https://docs.1mcp.app/guide/advanced/authentication).
+Clients must authenticate after reapplying the persona. Health and OAuth
+discovery endpoints remain accessible without a bearer token. Lazy loading
+exposes discovery meta-tools rather than individual backend tools; asynchronous
+loading allows backends to connect after startup.
+
+**Loopback is not authorization**: other local users, Docker administrators,
+and containers attached to the service network can reach the listener. Only
+use it on a trusted local machine with trusted backends. Do not share or forward
+port 3050 or attach untrusted peers to its network.
 
 Inventory values use 1MCP's `$NAME` / `${NAME}` substitution, e.g.
 `"CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"` in the Context7 HTTP headers.

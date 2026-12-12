@@ -462,6 +462,11 @@ fnox:
                 $service.image -eq 'ghcr.io/1mcp-app/agent:latest' -and
                 $service.environment.ONE_MCP_PRODUCT_TELEMETRY -eq 'false' -and
                 $service.environment.ONE_MCP_CONFIG -eq '/config/mcp.json' -and
+                $service.environment.ONE_MCP_ENABLE_LAZY_LOADING -eq 'true' -and
+                $service.environment.ONE_MCP_ENABLE_ASYNC_LOADING -eq 'true' -and
+                $service.environment.ONE_MCP_ENABLE_AUTH -eq 'true' -and
+                -not $service.environment.ONE_MCP_ALLOW_UNAUTHENTICATED_NETWORK -and
+                $service.command -notcontains '--allow-unauthenticated-network' -and
                 $service.ports[0] -eq '127.0.0.1:3050:3050' -and
                 $service.volumes.Count -eq 1 -and $service.volumes[0] -eq "$($mcpDirectory.Replace('\', '/')):/config" -and
                 $service.networks[0] -eq 'persona') "Actual $backend apply renders the selected inventory and isolated 1MCP service"
