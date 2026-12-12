@@ -21,7 +21,7 @@
   },
   "gitops": {
     "description": "Task: cluster and infrastructure work",
-    "filter": "gitops or k8s or infra"
+    "filter": "k8s or infra"
   },
   "research": {
     "description": "Task: read-only web and documentation research",

@@ -11,11 +11,6 @@
     "envFilter": ["*", "!*TOKEN*", "!*SECRET*", "!*PASSWORD*", "!*API_KEY*", "!*_KEY", "!SOPS_*", "!FNOX_*"]
   },
   "mcpServers": {
-    "flux-schema-catalog": {
-      "type": "http",
-      "url": "https://schemas.fluxoperator.dev/mcp",
-      "tags": ["docs", "gitops", "k8s"]
-    },
     "microsoft-learn": {
       "type": "http",
       "url": "https://learn.microsoft.com/api/mcp",
