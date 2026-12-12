@@ -262,7 +262,7 @@ case "`$*" in *age/morpheus*) cat '$morpheusKeyFile' ;; *) echo 'entry not found
     $hubDir = Join-Path $testHome '.config/1mcp'
     $hubState = Get-Content -LiteralPath (Join-Path $hubDir 'dotfiles-state.json') -Raw | ConvertFrom-Json
     $hubConfig = Get-Content -LiteralPath (Join-Path $hubDir 'mcp.json') -Raw | ConvertFrom-Json -AsHashtable
-    Assert-That ($run.Output -match '\[1mcp\] Rendered' -and $hubState.persona -eq 'trinity' -and $hubConfig.mcpServers.Contains('microsoft-learn') -and $hubConfig.mcpTemplates.Contains('mise')) 'the 1MCP hub is rendered from the shared inventory for the persona' $run.Output
+    Assert-That ($run.Output -match '\[1mcp\] Rendered' -and $hubState.persona -eq 'trinity' -and $hubConfig.mcpServers.Contains('microsoft-learn') -and $hubConfig.mcpTemplates.Contains('mise')) 'the 1MCP hub is rendered from the shared inventory for the persona' -Detail $run.Output
     $miserc = Get-Content -LiteralPath (Join-Path $testHome '.config/mise/miserc.local.toml') -Raw
     Assert-That ($miserc -match 'computer = \["trinity", "backend-local"\]') 'miserc.local.toml selects the persona and its backend layer' $miserc
     $miseEnv = Invoke-Mise env --json | ConvertFrom-Json
@@ -274,7 +274,7 @@ case "`$*" in *age/morpheus*) cat '$morpheusKeyFile' ;; *) echo 'entry not found
     Assert-That ((Get-Content -LiteralPath (Join-Path $dotfiles 'personas/trinity.fnox.toml') -Raw) -notmatch 'DEMO_SECRET') 'and not to the persona store in the repository'
     # The way the 1MCP hub stores its generated admin password: piped, never an argument.
     $result = 'piped-value' | Invoke-Fnox set --global PIPED_SECRET --description 'piped'
-    Assert-That ($LASTEXITCODE -eq 0 -and (Invoke-Fnox get PIPED_SECRET).Trim() -eq 'piped-value') 'fnox set --global stores a value piped on stdin' $result
+    Assert-That ($LASTEXITCODE -eq 0 -and (Invoke-Fnox get PIPED_SECRET).Trim() -eq 'piped-value') 'fnox set --global stores a value piped on stdin' -Detail $result
     $run = Invoke-Apply -Persona ''
     Assert-That ($run.Code -eq 0 -and $run.Output -match "Applied persona 'trinity'") 'with no PERSONA the saved persona is applied again' $run.Output
     Assert-That ((Invoke-Fnox get DEMO_SECRET).Trim() -eq 'kept-value') 'a machine secret survives a re-apply'

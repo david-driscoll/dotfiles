@@ -65,6 +65,7 @@ function ConvertTo-OneMcpCanonical {
         Copy a JSON value with object keys sorted, so two definitions compare equal whatever order they were written in.
     #>
     [CmdletBinding()]
+    [OutputType([System.Collections.Specialized.OrderedDictionary], [object[]], [object])]
     param([Parameter(Mandatory)][AllowNull()]$Value)
 
     if ($Value -is [System.Collections.IDictionary]) {
@@ -247,12 +248,12 @@ function Get-OneMcpRequiredInput {
     [OutputType([string[]])]
     param([Parameter(Mandatory)][AllowNull()][System.Collections.IDictionary]$Definition)
 
-    if ($null -eq $Definition) { return @() }
+    if ($null -eq $Definition) { return [string[]]@() }
     $json = $Definition | ConvertTo-Json -Depth 50 -Compress
     $names = foreach ($match in [regex]::Matches($json, '\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))')) {
         if ($match.Groups[1].Success) { $match.Groups[1].Value } else { $match.Groups[2].Value }
     }
-    return @($names | Sort-Object -Unique)
+    return [string[]]@($names | Sort-Object -Unique)
 }
 
 function Read-OneMcpOverlay {
@@ -566,7 +567,7 @@ function Start-OneMcpHub {
     .PARAMETER OnlyIfStopped
         Leave a healthy runtime alone (what the login service wants).
     #>
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess)]
     param(
         [Parameter(Mandatory)][string]$Executable,
         [Parameter(Mandatory)][string]$Directory,
@@ -578,6 +579,7 @@ function Start-OneMcpHub {
     $status = Invoke-OneMcp -Executable $Executable -Directory $Directory -ArgumentList @('serve', '--status') -Quiet
     if ($status -eq 0 -and $OnlyIfStopped.IsPresent) { return }
     $action = if ($status -eq 3) { '--background' } else { '--restart' }
+    if (-not $PSCmdlet.ShouldProcess($Directory, "1mcp serve $action")) { return }
     $code = Invoke-OneMcp -Executable $Executable -Directory $Directory -ArgumentList (@('serve', $action) + $launch)
     if ($code -ne 0) {
         throw "1MCP did not start (serve $action exited $code). Check: 1mcp serve --status; log: $(Join-Path $Directory 'logs/server.log')"
@@ -589,7 +591,7 @@ function Stop-OneMcpHub {
     .SYNOPSIS
         Stop the background runtime if one is running.
     #>
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess)]
     param(
         [Parameter(Mandatory)][string]$Executable,
         [Parameter(Mandatory)][string]$Directory
@@ -597,6 +599,7 @@ function Stop-OneMcpHub {
 
     $status = Invoke-OneMcp -Executable $Executable -Directory $Directory -ArgumentList @('serve', '--status') -Quiet
     if ($status -eq 3) { return }
+    if (-not $PSCmdlet.ShouldProcess($Directory, '1mcp serve --stop')) { return }
     $code = Invoke-OneMcp -Executable $Executable -Directory $Directory -ArgumentList @('serve', '--stop')
     if ($code -ne 0) { throw "1MCP did not stop (exit $code). Check: 1mcp serve --status" }
 }
@@ -658,13 +661,14 @@ function Update-OneMcpAdmin {
     .SYNOPSIS
         Initialize-OneMcpAdmin with fnox as the secret store, reporting the outcome. A failure is a warning: the hub works without the account.
     #>
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess)]
     param(
         [Parameter(Mandatory)][string]$Executable,
         [Parameter(Mandatory)][string]$Directory,
         [Parameter(Mandatory)][string]$Name
     )
 
+    if (-not $PSCmdlet.ShouldProcess($Directory, "Set up the 1MCP admin account '$Name'")) { return }
     $fnox = Get-FnoxExecutable
     $read = {
         param([string]$SecretName)
@@ -702,7 +706,7 @@ function Update-OneMcpHub {
         imports the selected persona's store. PERSONA_SKIP_1MCP_RUNTIME=1
         renders the files and leaves the runtime alone (tests, CI).
     #>
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess)]
     param(
         [Parameter(Mandatory)][string]$HomeDir,
         [Parameter(Mandatory)][string]$DotfilesDir,
@@ -711,6 +715,7 @@ function Update-OneMcpHub {
     )
 
     $directory = Get-OneMcpConfigDirectory -HomeDir $HomeDir
+    if (-not $PSCmdlet.ShouldProcess($directory, "Render and restart the 1MCP hub for '$Name'")) { return }
     $fnox = Get-FnoxExecutable
     $resolver = {
         param([string]$InputName)
