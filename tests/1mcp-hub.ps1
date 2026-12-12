@@ -24,7 +24,7 @@ function Assert-Throws {
     param([scriptblock]$Action, [string]$Pattern, [string]$Message)
     $thrown = $null
     try { & $Action | Out-Null } catch { $thrown = $_.Exception.Message }
-    Assert-That ($thrown -and $thrown -match $Pattern) $Message "Threw: $thrown"
+    Assert-That ($thrown -and $thrown -match $Pattern) $Message -Detail "Threw: $thrown"
 }
 
 function Get-ThrowawayAgeKey {
