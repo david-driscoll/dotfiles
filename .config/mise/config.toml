@@ -54,7 +54,7 @@ python = "3.15.3"
 # "pipx:graphifyy" = "0.9.112"
 "dotnet:graphify-dotnet" = "0.7.0"
 kubelogin = "1.36.5"
-claude = "2.1.341"
+claude = "2.1.345"
 age-plugin-yubikey = "0.6.0"
 
 # fnox from its GitHub release, so each platform gets a named asset. On macOS
