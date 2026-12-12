@@ -1,0 +1,36 @@
+# 1MCP runtime settings, copied to the hub's config directory by
+# .config/mise/scripts/1mcp.ps1. Backends live in mcp.json, never here.
+# These are read at startup: the hub is restarted after this file changes.
+# Port, host and internal tools have no key here; the launch script passes them
+# as flags.
+
+# The listener answers before every backend has connected; slow or failed
+# backends are retried in the background.
+[asyncLoading]
+enabled = true
+batchNotifications = true
+batchDelay = 250
+maxConcurrentLoads = 5
+maxRetries = 3
+retryDelay = 2000
+
+[asyncLoading.backgroundRetry]
+enabled = true
+interval = 60000
+maxServersPerCycle = 3
+
+# Off on purpose: GUI clients get real tools through small presets, and coding
+# agents use CLI mode. 1MCP advises against combining this with async loading.
+[lazyLoading]
+enabled = false
+
+# Only 1MCP's own local clients (proxy, inspect, run and the CLI-mode hooks)
+# may supply the project path that mcpTemplates render from.
+[templateContext]
+trust = "verified"
+
+[templateSettings.pool]
+maxInstancesPerTemplate = 8
+maxTotalInstances = 24
+idleTimeout = 900000
+cleanupInterval = 30000

@@ -31,6 +31,20 @@ azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools
 "pipx:jupyterlab" = "4.6.7"
 age-plugin-se = "0.3.0"
 
+# Starts the 1MCP hub at login, then exits: 1MCP's own supervisor keeps it
+# running, so launchd must not restart it. Going through the pwsh shim from ~
+# gives the hub, and every stdio backend it launches, the global tool paths.
+# Does nothing until a persona has rendered the hub's config (mcp/README.md).
+# The command is not run through a shell and only a leading ~/ is expanded,
+# hence the script path relative to working_directory.
+[bootstrap.services.1mcp-hub]
+scope = "user"
+description = "Start the 1MCP hub (one endpoint for every MCP server)"
+command = "~/.local/share/mise/shims/pwsh -NoProfile -File .config/mise/scripts/1mcp-hub.ps1"
+working_directory = "~"
+requires_tools = true
+restart = "never"
+
 ## [bootstrap.packages] — everything Homebrew and the Mac App Store install on
 ## a Mac. One list for both Macs: `mise bootstrap` installs what is missing,
 ## `mise run mac:status` shows drift, and `mise run mac:inventory` reports

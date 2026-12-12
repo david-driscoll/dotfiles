@@ -1,12 +1,11 @@
 {
   "mcpServers": {
-    "flux-schema-catalog": {
+    "1mcp": {
       "type": "http",
-      "url": "https://schemas.fluxoperator.dev/mcp",
+      "url": "http://127.0.0.1:3050/mcp?preset=copilot",
       "tools": [
         "*"
-      ],
-      "id": ""
+      ]
     }
   }
 }

@@ -1,0 +1,30 @@
+{
+  "claude-desktop": {
+    "description": "Claude Desktop: reference and search; nothing that changes systems",
+    "filter": "(docs or search) and not write"
+  },
+  "vscode": {
+    "description": "VS Code / Copilot: reference, .NET, GitHub and search",
+    "filter": "docs or dotnet or vcs or search"
+  },
+  "cursor": {
+    "description": "Cursor: reference, .NET, GitHub and search",
+    "filter": "docs or dotnet or vcs or search"
+  },
+  "copilot": {
+    "description": "GitHub Copilot CLI: reference, .NET, GitHub and search",
+    "filter": "docs or dotnet or vcs or search"
+  },
+  "dotnet": {
+    "description": "Task: .NET work (docs, NuGet, binlogs)",
+    "filter": "dotnet or docs"
+  },
+  "gitops": {
+    "description": "Task: cluster and infrastructure work",
+    "filter": "k8s or infra"
+  },
+  "research": {
+    "description": "Task: read-only web and documentation research",
+    "filter": "(docs or search) and not write"
+  }
+}
