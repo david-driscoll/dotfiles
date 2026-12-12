@@ -140,9 +140,14 @@ disable, edit, reload) but not install or uninstall.
 
 ## Moving a machine over
 
-Once the hub runs on a machine, its harnesses still register the old servers
-directly. [`1mcp/cleanup-registrations.prompt.md`](1mcp/cleanup-registrations.prompt.md)
-is a prompt for an agent session that removes them.
+A machine's harnesses start out registering their servers directly. Two
+prompts, each for an agent session in the main checkout, move it to the hub:
+
+1. [`1mcp/import-registrations.prompt.md`](1mcp/import-registrations.prompt.md)
+   finds servers the hub does not have yet and adds the ones you approve to
+   the right layer.
+2. [`1mcp/cleanup-registrations.prompt.md`](1mcp/cleanup-registrations.prompt.md)
+   removes the direct registrations the hub now replaces.
 
 ## Tests
 

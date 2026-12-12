@@ -2,6 +2,8 @@
 
 Paste everything below the line into an agent session started in the main
 dotfiles checkout, once per machine, after the hub is running there.
+To bring servers the hub lacks into it first, use
+[`import-registrations.prompt.md`](import-registrations.prompt.md).
 
 ---
 
