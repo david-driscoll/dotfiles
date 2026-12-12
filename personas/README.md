@@ -17,11 +17,10 @@ Machine setup composes four clean layers managed natively by **mise** and **fnox
 
 ## MCP servers
 
-A persona may also have `personas/<name>.mcp.json`: its private MCP servers for
-the 1MCP hub, SOPS + age encrypted under the same recipient policy as its YAML
-file. Persona apply checks the recipients, decrypts it in memory, merges it
-over the shared inventory and (re)starts the hub. See
-[`mcp/README.md`](../mcp/README.md).
+A persona may also have `personas/<name>.mcp.json`: MCP servers only that
+persona gets from the 1MCP hub. Unlike the other persona files it is
+plaintext. It holds no secrets, only `${NAME}` references that persona apply
+resolves from fnox. See [`mcp/README.md`](../mcp/README.md).
 
 ## Reserved Matrix persona names
 

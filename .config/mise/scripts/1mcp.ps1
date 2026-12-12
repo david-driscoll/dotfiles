@@ -4,7 +4,7 @@
 # What it serves is rendered from three layers, later ones replacing whole
 # server definitions of the same name:
 #   1. mcp/1mcp/base.mcp.json           shared, plaintext, no secrets
-#   2. personas/<name>.mcp.json         per persona, SOPS + age encrypted (optional)
+#   2. personas/<name>.mcp.json         per persona, plaintext, no secrets (optional)
 #   3. <config dir>/local.<name>.mcp.json  this machine only, never in the repo
 # Layer 3 is filled in automatically: edits made to the running hub (`1mcp mcp
 # add`, the management tools agents see) land in the deployed mcp.json, and the
@@ -256,38 +256,64 @@ function Get-OneMcpRequiredInput {
     return [string[]]@($names | Sort-Object -Unique)
 }
 
+function Assert-OneMcpNoLiteralSecret {
+    <#
+    .SYNOPSIS
+        Refuse a committed inventory that holds a credential itself instead of a `${NAME}` reference.
+    .DESCRIPTION
+        Committed inventories are plaintext. A secret belongs in fnox, and the
+        inventory refers to it as `${NAME}`; apply resolves that into the .env
+        file. This catches the obvious slip: an env or header entry whose name
+        says credential (token, secret, password, key, authorization, cookie)
+        with a literal value, and a URL carrying credentials.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][System.Collections.IDictionary]$Inventory,
+        [Parameter(Mandatory)][string]$Source
+    )
+
+    foreach ($section in $script:OneMcpSections) {
+        if (-not $Inventory.Contains($section)) { continue }
+        foreach ($name in $Inventory[$section].Keys) {
+            $server = $Inventory[$section][$name]
+            foreach ($map in 'env', 'headers') {
+                if (-not $server.Contains($map) -or $server[$map] -isnot [System.Collections.IDictionary]) { continue }
+                foreach ($key in $server[$map].Keys) {
+                    $value = [string]$server[$map][$key]
+                    if ($key -match '(?i)token|secret|password|passwd|authorization|cookie|credential|(^|[_-])key$' -and
+                        $value -and $value -notmatch '\$\{?[A-Za-z_]') {
+                        throw "Server '$name' in $Source sets $map '$key' to a literal value. Store it in fnox and write `${NAME} instead."
+                    }
+                }
+            }
+            if ($server.Contains('url') -and [string]$server['url'] -match '(?i)://[^/@\s]+:[^/@\s]+@|[?&](token|key|api_key|apikey|secret|password|access_token)=(?!\$)') {
+                throw "Server '$name' in $Source has a credential in its URL. Store it in fnox and write `${NAME} instead."
+            }
+        }
+    }
+}
+
 function Read-OneMcpOverlay {
     <#
     .SYNOPSIS
-        Check the recipients of a persona's encrypted inventory, then decrypt it in memory.
+        Read a persona's own MCP servers (personas/<name>.mcp.json), if it has any.
     .DESCRIPTION
-        The overlay is optional: a persona with nothing private has no file.
-        When it exists it follows the persona policy: an admin key must be able
-        to read it, and nobody but the admin keys and this persona's own keys.
+        The file is optional and plaintext: it names servers and refers to
+        secrets as `${NAME}`, never holding one.
     .OUTPUTS
         The overlay as an ordered dictionary, or nothing when there is no file.
     #>
     [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)][string]$Path,
-        [Parameter(Mandatory)][string]$Name,
-        [Parameter(Mandatory)][string]$AgeKey,
-        [Parameter(Mandatory)][string[]]$AdminRecipient,
-        [Parameter()][string[]]$PersonaRecipient = @()
-    )
+    param([Parameter(Mandatory)][string]$Path)
 
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $null }
-    $recipients = @(Get-SopsAgeRecipients -Path $Path)
-    if ($recipients.Count -eq 0) { throw "$Path is not SOPS + age encrypted; a persona inventory may not be committed in plaintext." }
-    $allowed = if ($Name -eq 'neo') { @($AdminRecipient) } else { @($AdminRecipient) + @($PersonaRecipient) }
-    if (@($recipients | Where-Object { $_ -in $AdminRecipient }).Count -eq 0 -or
-        @($recipients | Where-Object { $_ -notin $allowed }).Count -gt 0) {
-        throw "Recipient policy violation in 1MCP inventory $Path."
+    $overlay = Read-OneMcpJsonFile -Path $Path
+    if (-not $overlay) { return $null }
+    if ($overlay.Contains('sops')) {
+        throw "$Path is SOPS-encrypted. Persona MCP inventories are plaintext now: decrypt it in place (sops decrypt -i) and keep secrets in fnox as `${NAME} references."
     }
-    $overlay = (Invoke-SopsDecrypt -Path $Path -AgeKey $AgeKey) | ConvertFrom-Json -AsHashtable
-    if ($overlay -isnot [System.Collections.IDictionary]) { throw "Expected a JSON object in $Path" }
-    $overlay.Remove('sops')
     Assert-OneMcpInventory -Inventory $overlay -Source $Path
+    Assert-OneMcpNoLiteralSecret -Inventory $overlay -Source $Path
     return $overlay
 }
 
@@ -360,7 +386,11 @@ function Publish-OneMcpInventory {
     $base = Read-OneMcpJsonFile -Path $basePath
     if (-not $base) { throw "Shared 1MCP inventory not found: $basePath" }
     Assert-OneMcpInventory -Inventory $base -Source $basePath
-    if ($Overlay) { Assert-OneMcpInventory -Inventory $Overlay -Source "personas/$Name.mcp.json" }
+    Assert-OneMcpNoLiteralSecret -Inventory $base -Source $basePath
+    if ($Overlay) {
+        Assert-OneMcpInventory -Inventory $Overlay -Source "personas/$Name.mcp.json"
+        Assert-OneMcpNoLiteralSecret -Inventory $Overlay -Source "personas/$Name.mcp.json"
+    }
 
     New-Item -ItemType Directory -Path $Directory -Force | Out-Null
     Protect-OneMcpPath -Path $Directory -Directory

@@ -17,8 +17,8 @@ whole server of the same name.
 
 | Layer | File | Holds |
 | --- | --- | --- |
-| Shared | [`1mcp/base.mcp.json`](1mcp/base.mcp.json) | Servers every persona gets. Plaintext, so no secrets and nothing private. |
-| Persona | `personas/<name>.mcp.json` | A persona's private servers. SOPS + age encrypted with the same recipients as `personas/<name>.yaml`. Optional. |
+| Shared | [`1mcp/base.mcp.json`](1mcp/base.mcp.json) | Servers every persona gets. Plaintext, so no secrets. |
+| Persona | `personas/<name>.mcp.json` | Servers only that persona gets. Plaintext, so no secrets. Optional. |
 | Machine | `<config dir>/local.<name>.mcp.json` | Changes made on this machine. Never in the repository. |
 
 The config directory is `~/.config/1mcp` (`%APPDATA%\1mcp` on Windows), 1MCP's
@@ -26,11 +26,11 @@ default, so the `1mcp` CLI needs no flags.
 
 To add a server for everyone, edit `1mcp/base.mcp.json`. Pin npm packages as
 `name@version`; Renovate bumps them. Give it tags, which is how presets choose
-it. For a persona only:
+it. For one persona only, put it in `personas/<name>.mcp.json` instead.
 
-```sh
-sops personas/<name>.mcp.json     # edit in place; creates it under the .sops.yaml rule
-```
+Both files are committed in plaintext: anyone who can read the repository
+sees which servers a persona uses and their URLs. Keep a server you would
+rather not publish in the machine layer.
 
 Then apply:
 
@@ -59,7 +59,8 @@ the shared or persona file and delete it from the local one.
 
 ## Secrets
 
-A server refers to a secret as `${NAME}`. At apply, each name is read with
+No inventory file holds a secret. A server refers to one as `${NAME}`, in
+`env`, `headers` or its URL. At apply, each name is read with
 `fnox get NAME` and written to `<config dir>/.env` (mode 0600), which 1MCP
 reads beside `mcp.json`. So the secret has to exist in fnox: the persona's
 store (`personas/<name>.fnox.toml`) or the machine's (`fnox set --global`).
@@ -69,6 +70,8 @@ store (`personas/<name>.fnox.toml`) or the machine's (`fnox set --global`).
 - If a name cannot be read (vault locked, secret missing), only the servers
   that need it are written disabled, with a warning; the next apply enables
   them.
+- Apply refuses a committed inventory with a literal value under a
+  credential-looking `env` or header name, or a credential in a URL.
 - Names starting `ONE_MCP_`, `FNOX_`, `SOPS_`, `MISE_` or `DOCKER_` are refused.
 - stdio servers inherit the hub's environment minus anything that looks like a
   credential (`serverDefaults.envFilter`). A server that needs one names it in

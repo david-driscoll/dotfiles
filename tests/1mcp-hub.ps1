@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 # Exercises .config/mise/scripts/1mcp.ps1 in a throwaway directory: layering,
-# keeping live edits, input resolution, the .env file, and the recipient policy
-# of an encrypted persona inventory (real sops and age, throwaway keys).
+# keeping live edits, input resolution, the .env file, and the rule that a
+# committed inventory refers to secrets and never holds one.
 #
 # With the 1mcp binary installed it also starts a real hub on a spare port from
 # the repository's own base inventory (every backend disabled) and stops it again; without it that part
@@ -25,15 +25,6 @@ function Assert-Throws {
     $thrown = $null
     try { & $Action | Out-Null } catch { $thrown = $_.Exception.Message }
     Assert-That ($thrown -and $thrown -match $Pattern) $Message -Detail "Threw: $thrown"
-}
-
-function Get-ThrowawayAgeKey {
-    $text = (& age-keygen -pq=false 2>&1) -join "`n"
-    if ($LASTEXITCODE -ne 0) { throw "age-keygen failed: $text" }
-    return [pscustomobject]@{
-        PublicKey = [regex]::Match($text, '(?m)^#\s*public key:\s*(age1[a-z0-9]+)\s*$').Groups[1].Value
-        SecretKey = [regex]::Match($text, '(?m)^(AGE-SECRET-KEY-1[A-Z0-9]+)\s*$').Groups[1].Value
-    }
 }
 
 function Read-Json {
@@ -136,35 +127,36 @@ try {
             -Overlay @{ mcpServers = @{ bad = @{ type = 'carrier-pigeon'; url = 'https://x.example.test' } } } } 'unsupported type' -Message 'an unknown transport is refused'
     Assert-Throws { ConvertTo-OneMcpDotEnv -Value @{ A = "line1`nline2" } } 'several lines' -Message 'a multi-line input is refused'
 
-    # --- encrypted persona inventory: recipient policy with real sops + age ---
-    $admin = Get-ThrowawayAgeKey; $persona = Get-ThrowawayAgeKey; $stranger = Get-ThrowawayAgeKey
-    $plain = '{"mcpServers":{"private":{"type":"http","url":"https://private.example.test/mcp","headers":{"X-Key":"${PRIVATE_KEY_REF}"}}}}'
-    function Protect-TestInventory {
-        param([string]$FileName, [string[]]$Recipient)
+    # --- persona inventory files: plaintext, references only ---
+    function Set-TestOverlay {
+        param([string]$FileName, [string]$Json)
         $path = Join-Path $dotfiles "personas/$FileName"
-        Set-Content -LiteralPath $path -Value $plain
-        $null = & sops encrypt --config (Join-Path $testRoot 'no-sops.yaml') --age ($Recipient -join ',') -i $path 2>&1
-        if ($LASTEXITCODE -ne 0) { throw "sops encrypt failed for $FileName" }
+        Set-Content -LiteralPath $path -Value $Json
         return $path
     }
-    Set-Content -LiteralPath (Join-Path $testRoot 'no-sops.yaml') -Value 'creation_rules: []'
-    $good = Protect-TestInventory -FileName 'alpha.mcp.json' -Recipient @($admin.PublicKey, $persona.PublicKey)
-    $read = Read-OneMcpOverlay -Path $good -Name 'alpha' -AgeKey $persona.SecretKey -AdminRecipient @($admin.PublicKey) -PersonaRecipient @($persona.PublicKey)
-    Assert-That ($read.mcpServers.private.url -eq 'https://private.example.test/mcp' -and -not $read.Contains('sops')) 'an encrypted persona inventory is decrypted in memory'
-    Assert-That ((Get-Content -LiteralPath $good -Raw) -notmatch 'private\.example\.test') 'the committed file holds no plaintext URL'
-    Assert-That ($null -eq (Read-OneMcpOverlay -Path (Join-Path $dotfiles 'personas/none.mcp.json') -Name 'none' -AgeKey $persona.SecretKey -AdminRecipient @($admin.PublicKey))) 'a persona without an inventory file is fine'
-    $leaky = Protect-TestInventory -FileName 'leaky.mcp.json' -Recipient @($admin.PublicKey, $persona.PublicKey, $stranger.PublicKey)
-    Assert-Throws { Read-OneMcpOverlay -Path $leaky -Name 'leaky' -AgeKey $persona.SecretKey -AdminRecipient @($admin.PublicKey) -PersonaRecipient @($persona.PublicKey) } 'Recipient policy violation' -Message 'an extra recipient is refused'
-    $noAdmin = Protect-TestInventory -FileName 'solo.mcp.json' -Recipient @($persona.PublicKey)
-    Assert-Throws { Read-OneMcpOverlay -Path $noAdmin -Name 'solo' -AgeKey $persona.SecretKey -AdminRecipient @($admin.PublicKey) -PersonaRecipient @($persona.PublicKey) } 'Recipient policy violation' -Message 'an inventory the admin cannot read is refused'
-    $neoShared = Protect-TestInventory -FileName 'neo.mcp.json' -Recipient @($admin.PublicKey, $persona.PublicKey)
-    Assert-Throws { Read-OneMcpOverlay -Path $neoShared -Name 'neo' -AgeKey $admin.SecretKey -AdminRecipient @($admin.PublicKey) -PersonaRecipient @($persona.PublicKey) } 'Recipient policy violation' -Message 'neo''s inventory may only be readable by the admin keys'
-    Set-Content -LiteralPath (Join-Path $dotfiles 'personas/plain.mcp.json') -Value $plain
-    Assert-Throws { Read-OneMcpOverlay -Path (Join-Path $dotfiles 'personas/plain.mcp.json') -Name 'plain' -AgeKey $persona.SecretKey -AdminRecipient @($admin.PublicKey) } 'not SOPS' -Message 'a plaintext persona inventory is refused'
+    $good = Set-TestOverlay -FileName 'alpha.mcp.json' -Json '{"mcpServers":{"private":{"type":"http","url":"https://private.example.test/mcp","headers":{"Authorization":"Bearer ${PRIVATE_TOKEN}"},"env":{"FEATURE_FLAG":"1","API_KEY":"$PRIVATE_KEY"}}}}'
+    $read = Read-OneMcpOverlay -Path $good
+    Assert-That ($read.mcpServers.private.headers.Authorization -eq 'Bearer ${PRIVATE_TOKEN}') 'a persona inventory with secret references is read as written'
+    Assert-That ($null -eq (Read-OneMcpOverlay -Path (Join-Path $dotfiles 'personas/none.mcp.json'))) 'a persona without an inventory file is fine'
+    $literalHeader = Set-TestOverlay -FileName 'h.mcp.json' -Json '{"mcpServers":{"x":{"type":"http","url":"https://x.example.test/mcp","headers":{"X-Api-Key":"abc123"}}}}'
+    Assert-Throws { Read-OneMcpOverlay -Path $literalHeader } 'literal value' -Message 'a literal credential in a header is refused'
+    $literalEnv = Set-TestOverlay -FileName 'e.mcp.json' -Json '{"mcpServers":{"x":{"type":"stdio","command":"tool","env":{"GITHUB_TOKEN":"abc123"}}}}'
+    Assert-Throws { Read-OneMcpOverlay -Path $literalEnv } 'literal value' -Message 'a literal credential in env is refused'
+    $literalUrl = Set-TestOverlay -FileName 'u.mcp.json' -Json '{"mcpServers":{"x":{"type":"http","url":"https://x.example.test/mcp?token=abc123"}}}'
+    Assert-Throws { Read-OneMcpOverlay -Path $literalUrl } 'credential in its URL' -Message 'a credential in a URL is refused'
+    $referenceUrl = Set-TestOverlay -FileName 'r.mcp.json' -Json '{"mcpServers":{"x":{"type":"http","url":"https://x.example.test/mcp?token=${X_TOKEN}"}}}'
+    Assert-That ($null -ne (Read-OneMcpOverlay -Path $referenceUrl)) 'a URL that refers to its credential is accepted'
+    $encrypted = Set-TestOverlay -FileName 's.mcp.json' -Json '{"mcpServers":{"x":{"type":"ENC[AES256_GCM,data:x]"}},"sops":{"age":[]}}'
+    Assert-Throws { Read-OneMcpOverlay -Path $encrypted } 'SOPS-encrypted' -Message 'a still-encrypted persona inventory is refused with the way to fix it'
+    foreach ($file in Get-ChildItem -LiteralPath (Join-Path $repoRoot 'personas') -Filter '*.mcp.json') {
+        $null = Read-OneMcpOverlay -Path $file.FullName
+        Write-Output "ok - personas/$($file.Name) is plaintext and holds no literal credential"
+    }
 
     # --- the repository's own files ---
     $repoBase = Read-OneMcpJsonFile -Path (Join-Path $repoRoot 'mcp/1mcp/base.mcp.json')
     Assert-OneMcpInventory -Inventory $repoBase -Source 'mcp/1mcp/base.mcp.json'
+    Assert-OneMcpNoLiteralSecret -Inventory $repoBase -Source 'mcp/1mcp/base.mcp.json'
     $baseInputs = @(@($repoBase.serverDefaults) + $repoBase.mcpServers.Values + $repoBase.mcpTemplates.Values | ForEach-Object { Get-OneMcpRequiredInput -Definition $_ })
     Assert-That ($baseInputs.Count -eq 0) 'the shared inventory refers to no secret inputs' -Detail ($baseInputs -join ', ')
     $tags = @($repoBase.mcpServers.Values + $repoBase.mcpTemplates.Values | ForEach-Object { $_.tags } | Sort-Object -Unique)

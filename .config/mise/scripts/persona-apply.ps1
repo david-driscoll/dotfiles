@@ -279,10 +279,9 @@ if ($extraRecipients.Count -gt 0) {
     throw "Recipient policy violation in ${personaFile}: unauthorized SOPS recipient(s): $($extraRecipients -join ', ')"
 }
 
-# The persona's private 1MCP servers (optional). Check and decrypt them now, so
-# a recipient-policy violation stops the run before any machine file changes.
-$oneMcpOverlay = Read-OneMcpOverlay -Path (Join-Path $dotfilesDir "personas/$personaName.mcp.json") `
-    -Name $personaName -AgeKey $ageSecretKey -AdminRecipient $adminKeys -PersonaRecipient $personaAgeKeys
+# The persona's own 1MCP servers (optional). Read them now, so a malformed
+# file stops the run before any machine file changes.
+$oneMcpOverlay = Read-OneMcpOverlay -Path (Join-Path $dotfilesDir "personas/$personaName.mcp.json")
 
 # 5. Bootstrap OS keychain with the verified age private key
 $keychainReady = $keyFromKeychain
