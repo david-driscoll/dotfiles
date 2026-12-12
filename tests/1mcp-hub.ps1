@@ -200,6 +200,18 @@ try {
             Assert-That ($code -eq 0) '1MCP accepts the repository inventory and config.toml, starts in the background and reports ready' "serve --status exited $code"
             $health = Invoke-RestMethod -Uri 'http://127.0.0.1:3987/health' -TimeoutSec 10
             Assert-That ($health.version -and $health.configuration.authEnabled -eq $false) 'the hub answers on loopback without inbound authentication' ($health | ConvertTo-Json -Depth 5 -Compress)
+            $vault = @{}
+            $readVault = { param($SecretName) $vault[$SecretName] }.GetNewClosure()
+            $writeVault = { param($SecretName, $Value) $vault[$SecretName] = $Value }.GetNewClosure()
+            $outcome = Initialize-OneMcpAdmin -Executable $executable -Directory $liveDir -Name 'livetest' -SecretResolver $readVault -SecretWriter $writeVault
+            $generated = [string]$vault['HUB_ADMIN_PASSWORD']
+            Assert-That ($outcome -eq 'Created' -and $generated.Length -ge 40 -and @(Get-ChildItem -LiteralPath (Join-Path $liveDir 'admin') -File -Filter 'admin-state*').Count -gt 0) 'a missing admin password is generated, stored, and the account created' "outcome=$outcome"
+            $outcome = Initialize-OneMcpAdmin -Executable $executable -Directory $liveDir -Name 'livetest' -SecretResolver $readVault -SecretWriter $writeVault
+            Assert-That ($outcome -eq 'Exists' -and $vault['HUB_ADMIN_PASSWORD'] -ceq $generated) 'an existing admin account and its password are left alone'
+            $vault.Clear()
+            $outcome = Initialize-OneMcpAdmin -Executable $executable -Directory $liveDir -Name 'livetest' -SecretResolver $readVault -SecretWriter $writeVault
+            Assert-That ($outcome -eq 'PasswordMissing' -and $vault.Count -eq 0) 'an account whose password is gone is reported, not given a new password'
+            Assert-Throws { Initialize-OneMcpAdmin -Executable $executable -Directory (Join-Path $testRoot 'no-hub') -Name 'x' -SecretResolver { $null } -SecretWriter { } } 'did not keep' 'no account is created when the password could not be stored'
             Start-OneMcpHub -Executable $executable -Directory $liveDir -OnlyIfStopped
             Start-OneMcpHub -Executable $executable -Directory $liveDir
             $code = Invoke-OneMcp -Executable $executable -Directory $liveDir -ArgumentList @('serve', '--status') -Quiet

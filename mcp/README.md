@@ -78,15 +78,24 @@ store (`personas/<name>.fnox.toml`) or the machine's (`fnox set --global`).
 
 | When | What happens |
 | --- | --- |
-| `mise bootstrap` (persona apply) or `mise run mcp:apply` | Render, sync presets, then start the hub or replace the running one after in-flight calls drain. |
+| `mise bootstrap` (persona apply) or `mise run mcp:apply` | Render, sync presets, start the hub or replace the running one after in-flight calls drain, and create the admin account if there is none. |
 | Login (macOS) | The `1mcp-hub` user service starts the hub if it is not running. 1MCP's own supervisor keeps it up after that. |
 | `mise run mcp:status` | Runtime state, servers, machine-local changes. |
 | `1mcp serve --stop` | Stop it. |
 
 The hub listens on loopback only and takes no inbound authentication. The
 Admin Console (`http://127.0.0.1:3050/admin`) and `1mcp mcp restart` still need
-an admin account: store `HUB_ADMIN_PASSWORD` in fnox and run
-`mise run mcp:admin` once.
+an admin account, so the first apply creates one, named after the persona. Its
+password is a random value stored in the machine's fnox config:
+
+```sh
+fnox get HUB_ADMIN_PASSWORD
+```
+
+Set `HUB_ADMIN_PASSWORD` in fnox before the first apply to choose your own.
+`mise run mcp:admin` retries the step. A machine's fnox secrets do not follow
+a switch to another persona, while the account stays with the hub; apply then
+warns that the password is gone and says how to start over.
 
 Runtime settings live in [`1mcp/config.toml`](1mcp/config.toml) and are read at
 start, so they change with an apply, not live. Product telemetry is switched
@@ -125,6 +134,12 @@ not get them.
 
 Agents can see the hub's discovery and management tools (search, enable,
 disable, edit, reload) but not install or uninstall.
+
+## Moving a machine over
+
+Once the hub runs on a machine, its harnesses still register the old servers
+directly. [`1mcp/cleanup-registrations.prompt.md`](1mcp/cleanup-registrations.prompt.md)
+is a prompt for an agent session that removes them.
 
 ## Tests
 

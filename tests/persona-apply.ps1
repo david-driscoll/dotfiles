@@ -272,6 +272,9 @@ case "`$*" in *age/morpheus*) cat '$morpheusKeyFile' ;; *) echo 'entry not found
     $result = 'kept-value' | Invoke-Fnox set --global DEMO_SECRET
     Assert-That ($LASTEXITCODE -eq 0 -and (Get-Content -LiteralPath (Join-Path $fnoxDir 'config.toml') -Raw) -match 'DEMO_SECRET') 'fnox set --global writes to the machine config' $result
     Assert-That ((Get-Content -LiteralPath (Join-Path $dotfiles 'personas/trinity.fnox.toml') -Raw) -notmatch 'DEMO_SECRET') 'and not to the persona store in the repository'
+    # The way the 1MCP hub stores its generated admin password: piped, never an argument.
+    $result = 'piped-value' | Invoke-Fnox set --global PIPED_SECRET --description 'piped'
+    Assert-That ($LASTEXITCODE -eq 0 -and (Invoke-Fnox get PIPED_SECRET).Trim() -eq 'piped-value') 'fnox set --global stores a value piped on stdin' $result
     $run = Invoke-Apply -Persona ''
     Assert-That ($run.Code -eq 0 -and $run.Output -match "Applied persona 'trinity'") 'with no PERSONA the saved persona is applied again' $run.Output
     Assert-That ((Invoke-Fnox get DEMO_SECRET).Trim() -eq 'kept-value') 'a machine secret survives a re-apply'
