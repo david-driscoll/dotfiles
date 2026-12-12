@@ -3,7 +3,7 @@
 
 # CLI mode keeps the hub's tools out of a coding agent's context: the agent
 # finds them with `1mcp inspect` and calls them with `1mcp run`. It is also the
-# only way the project-scoped template servers (mise, aspire, agentic-workflows)
+# only way the project-scoped template servers (such as mise and aspire)
 # learn which project they are for. Run once per machine, and again after a
 # 1MCP upgrade.
 

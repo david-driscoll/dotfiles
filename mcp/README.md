@@ -130,7 +130,7 @@ mise run mcp:cli-setup     # once per machine; writes hooks and skills under ~/.
 
 The agent then finds tools with `1mcp inspect` and calls them with `1mcp run`.
 
-**Project-scoped servers** (`mise`, `aspire`, `agentic-workflows`) are
+**Project-scoped servers** (such as `mise` and `aspire`) are
 templates: one instance per project, started in that project's directory. Only
 CLI mode tells the hub which project a session belongs to, so HTTP clients do
 not get them.

@@ -8,5 +8,15 @@
       },
       "tags": ["docs"]
     }
+  },
+  "mcpTemplates": {
+    "agentic-workflows": {
+      "type": "stdio",
+      "command": "gh",
+      "args": ["aw", "mcp-server"],
+      "cwd": "{{project.path}}",
+      "tags": ["github", "project", "write"],
+      "template": { "maxInstances": 4, "idleTimeout": 900000 }
+    }
   }
 }
