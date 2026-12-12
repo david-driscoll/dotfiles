@@ -128,25 +128,25 @@ try {
     Assert-Throws { ConvertTo-OneMcpDotEnv -Value @{ A = "line1`nline2" } } 'several lines' -Message 'a multi-line input is refused'
 
     # --- persona inventory files: plaintext, references only ---
-    function Set-TestOverlay {
+    function Write-TestOverlay {
         param([string]$FileName, [string]$Json)
         $path = Join-Path $dotfiles "personas/$FileName"
         Set-Content -LiteralPath $path -Value $Json
         return $path
     }
-    $good = Set-TestOverlay -FileName 'alpha.mcp.json' -Json '{"mcpServers":{"private":{"type":"http","url":"https://private.example.test/mcp","headers":{"Authorization":"Bearer ${PRIVATE_TOKEN}"},"env":{"FEATURE_FLAG":"1","API_KEY":"$PRIVATE_KEY"}}}}'
+    $good = Write-TestOverlay -FileName 'alpha.mcp.json' -Json '{"mcpServers":{"private":{"type":"http","url":"https://private.example.test/mcp","headers":{"Authorization":"Bearer ${PRIVATE_TOKEN}"},"env":{"FEATURE_FLAG":"1","API_KEY":"$PRIVATE_KEY"}}}}'
     $read = Read-OneMcpOverlay -Path $good
     Assert-That ($read.mcpServers.private.headers.Authorization -eq 'Bearer ${PRIVATE_TOKEN}') 'a persona inventory with secret references is read as written'
     Assert-That ($null -eq (Read-OneMcpOverlay -Path (Join-Path $dotfiles 'personas/none.mcp.json'))) 'a persona without an inventory file is fine'
-    $literalHeader = Set-TestOverlay -FileName 'h.mcp.json' -Json '{"mcpServers":{"x":{"type":"http","url":"https://x.example.test/mcp","headers":{"X-Api-Key":"abc123"}}}}'
+    $literalHeader = Write-TestOverlay -FileName 'h.mcp.json' -Json '{"mcpServers":{"x":{"type":"http","url":"https://x.example.test/mcp","headers":{"X-Api-Key":"abc123"}}}}'
     Assert-Throws { Read-OneMcpOverlay -Path $literalHeader } 'literal value' -Message 'a literal credential in a header is refused'
-    $literalEnv = Set-TestOverlay -FileName 'e.mcp.json' -Json '{"mcpServers":{"x":{"type":"stdio","command":"tool","env":{"GITHUB_TOKEN":"abc123"}}}}'
+    $literalEnv = Write-TestOverlay -FileName 'e.mcp.json' -Json '{"mcpServers":{"x":{"type":"stdio","command":"tool","env":{"GITHUB_TOKEN":"abc123"}}}}'
     Assert-Throws { Read-OneMcpOverlay -Path $literalEnv } 'literal value' -Message 'a literal credential in env is refused'
-    $literalUrl = Set-TestOverlay -FileName 'u.mcp.json' -Json '{"mcpServers":{"x":{"type":"http","url":"https://x.example.test/mcp?token=abc123"}}}'
+    $literalUrl = Write-TestOverlay -FileName 'u.mcp.json' -Json '{"mcpServers":{"x":{"type":"http","url":"https://x.example.test/mcp?token=abc123"}}}'
     Assert-Throws { Read-OneMcpOverlay -Path $literalUrl } 'credential in its URL' -Message 'a credential in a URL is refused'
-    $referenceUrl = Set-TestOverlay -FileName 'r.mcp.json' -Json '{"mcpServers":{"x":{"type":"http","url":"https://x.example.test/mcp?token=${X_TOKEN}"}}}'
+    $referenceUrl = Write-TestOverlay -FileName 'r.mcp.json' -Json '{"mcpServers":{"x":{"type":"http","url":"https://x.example.test/mcp?token=${X_TOKEN}"}}}'
     Assert-That ($null -ne (Read-OneMcpOverlay -Path $referenceUrl)) 'a URL that refers to its credential is accepted'
-    $encrypted = Set-TestOverlay -FileName 's.mcp.json' -Json '{"mcpServers":{"x":{"type":"ENC[AES256_GCM,data:x]"}},"sops":{"age":[]}}'
+    $encrypted = Write-TestOverlay -FileName 's.mcp.json' -Json '{"mcpServers":{"x":{"type":"ENC[AES256_GCM,data:x]"}},"sops":{"age":[]}}'
     Assert-Throws { Read-OneMcpOverlay -Path $encrypted } 'SOPS-encrypted' -Message 'a still-encrypted persona inventory is refused with the way to fix it'
     foreach ($file in Get-ChildItem -LiteralPath (Join-Path $repoRoot 'personas') -Filter '*.mcp.json') {
         $null = Read-OneMcpOverlay -Path $file.FullName
