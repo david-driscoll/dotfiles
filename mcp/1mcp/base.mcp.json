@@ -64,13 +64,15 @@
         "--add-source",
         "https://pkgs.dev.azure.com/dnceng/public/_packaging/dotnet-tools/nuget/v3/index.json"
       ],
-      "tags": ["dotnet", "build"]
+      "tags": ["dotnet", "build"],
+      "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
     },
     "playwright": {
       "type": "stdio",
       "command": "npx",
       "args": ["-y", "@playwright/mcp@0.0.69", "--extension"],
-      "tags": ["browser", "write"]
+      "tags": ["browser", "write"],
+      "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
     }
   },
   "mcpTemplates": {
