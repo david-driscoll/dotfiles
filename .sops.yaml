@@ -8,7 +8,8 @@
 #   neo, commander-lock, seraph, trinity, morpheus, agent-smith, the-oracle
 #
 # personas/<name>.apm.yaml (the persona's APM user manifest) follows the same
-# recipients as personas/<name>.yaml and is fully encrypted.
+# recipients as personas/<name>.yaml and is fully encrypted. So does
+# personas/<name>.mcp.json, the persona's private 1MCP servers (optional).
 #
 # `persona`, `secret_backend` and `secret_key` stay in plaintext so
 # persona:apply can tell which secret manager holds the age key (and where)
@@ -24,6 +25,9 @@ creation_rules:
   - path_regex: (^|[/\\])personas[/\\]neo\.apm\.yaml$
     key_groups: *neo
 
+  - path_regex: (^|[/\\])personas[/\\]neo\.mcp\.json$
+    key_groups: *neo
+
   - path_regex: (^|[/\\])personas[/\\]commander-lock\.yaml$
     unencrypted_regex: ^(persona|secret_backend|secret_key)$
     key_groups: &commander_lock
@@ -34,6 +38,9 @@ creation_rules:
   - path_regex: (^|[/\\])personas[/\\]commander-lock\.apm\.yaml$
     key_groups: *commander_lock
 
+  - path_regex: (^|[/\\])personas[/\\]commander-lock\.mcp\.json$
+    key_groups: *commander_lock
+
   - path_regex: (^|[/\\])personas[/\\]seraph\.yaml$
     unencrypted_regex: ^(persona|secret_backend|secret_key)$
     key_groups: &seraph
@@ -42,6 +49,9 @@ creation_rules:
           - age1pq1qzwm323ck0tw4ryggpr2r9rmt9rpa96u0dx8kkpuc2rcf9d6meass9c8kyypr0vzxjqzhgnqqwvfuzkp9695qqelyss4jf5h9vg3t2fhdmxt30pc66t3vz4u943qmlv6rpg5s2837ah50vdartjxy7l25glgz4qxdyz94qsc94jzuqp2z92fvmems7evvv38j7dcrkghqgptzgqn6svcy9pxek467vx9vsd04tlmrqv5pq9c6t5gvevhflawvn4w5ajjszr4x2wv808rqlsjvqfuq3df3mxd9mtvavnxc8z559hgpd725vvqtffys5xq8dmnqny5yfe4wqyvhjevzewp98ryznr8aj4vdqvttppjsaletj05s3dnqg4prkr25j5q93gcnl7zjjaa2k5rfy57r0scykw3w6qfhwnlcqalkqkpve6tt47m8c7uknyjz92txj204qwv70zeecyd2kjrmr98pyr59taupj4v4t4wtvamlryyv5euyajf6l6kd9l6pr246el9v4msz42xzc26g4udhx8ygauyszmxpp94kthcwaxmvzstqkmse769v644xpwcfjkrsgp0lqtg54pmsze442tpfnuff8fmg5e79p9apyj47z4v9a7kwj0txclercdqehqkmcg3fvvz2rxuswundfphp36fn6smthv299gn2sjafgatt3m9cveggfj3ysrdsg2ekd4mms485cqp9jwague2uyzk6p4gx6suujap8atgv354sxd545m92y4k7zlcyrsjvkc0g3v9jzz38fd6un3tgmmtqzumm9qyekkdfharyg75ec8942ajrjvul9dfhznzuvzvgqp52esfc0pqaef23m5zch6nfe5ljeuttwyzlszprxncpmypdkf5klyjxfn7r5f0xs6s6n5qnqxe38rce2kapj33665p7rtxtskxe0ed67c6qwnp6jexuyryt5lmrj0ckptmalx8063rkfmrrqql5qxxg9derpy8gprmgvjh30ylnnfm77hpdmy25d4zj5sf9zkwsaesdsnn06vs6x7grt53pwlfzs6n8geaygpn4hwpznzrcmtzwg2klxgagv3x6u9jkwttjtwvtnyzj9kqv9gf4kthm4ah3g62qn82cx2fvcc6mjct6zdfcgdcr9a7gzp5vfqkyqjrvhsqjk6a5tfckeqyr5zrcqz4sdmht234evy96dxn9f96gkxgvsvcc8h8z4e6g5c6rvzvwzfneucvh9qqwnvu0yuvt9wv4dreq4ugw24qqk42wcaaww7yqd5zxqxhwr723we7jqq2ek3rdncfz5prtp4lsnf8q5g0tx3zhepgzyw8grehr3w2svaa3p4hkaqyzq0rqdwusc06vxrt3ec50zcj8pz9z9vunwq4d3pjr9z8eqggcedtrym9dy0398xy5pdv7qqq000kxxhrclgw5cwstc6ag52j57g32jzcg4zf3w9pq2ujtevn42cc90yeeg703y485xz6fupyrxjecyfm2ws2yur3mexrur5fnskmc8m65lj9qcnh4z7pacdzvk3jqtk5srw4axa0pdeyjxtfd2q2wcq8g4q9hy42mqtes5y6sjf60n0uejv4l9enf4p2khykq6nrqfsjd2amykwwpmr9pffcvwt9847sqdsw9xp704tj2v3hejmf9z53x6dkyq9p6wt3mcrfdjt5kpyf2mpyx69dsctprzrs253zx0tlevzdy9l2e093wugkmlmqwf4fylp97xzyrwsj459rvad2jn6wsv6j0zqq08qc5sujedvvccuyclaave633vfenjnhk2tc92el39w55g355nedh2quxzzx5ekmcy7gqj4vdum6gghyrst4wg7qnxcvc0hh03h6d55xyl5avt7rk3htd5jwuwhsmau2jz3khlamakxcjyk87z0r9ckpnlh0
 
   - path_regex: (^|[/\\])personas[/\\]seraph\.apm\.yaml$
+    key_groups: *seraph
+
+  - path_regex: (^|[/\\])personas[/\\]seraph\.mcp\.json$
     key_groups: *seraph
 
   # Default rule for any other encrypted files in this repository: admin keys (neo) only.

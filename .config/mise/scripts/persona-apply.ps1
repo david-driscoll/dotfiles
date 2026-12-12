@@ -18,6 +18,7 @@ if (-not (Test-Path -LiteralPath $helpersPath)) {
     throw "Shared helpers not found at $helpersPath (expected ~/.config/mise/scripts/helpers.ps1; re-run mise bootstrap to link it)."
 }
 . $helpersPath
+. (Join-Path $PSScriptRoot '1mcp.ps1')
 
 function Backup-PersonaFile {
     param([Parameter(Mandatory)][string]$Path)
@@ -277,6 +278,11 @@ $extraRecipients = @($sopsRecipients | Where-Object { $_ -notin $allowedRecipien
 if ($extraRecipients.Count -gt 0) {
     throw "Recipient policy violation in ${personaFile}: unauthorized SOPS recipient(s): $($extraRecipients -join ', ')"
 }
+
+# The persona's private 1MCP servers (optional). Check and decrypt them now, so
+# a recipient-policy violation stops the run before any machine file changes.
+$oneMcpOverlay = Read-OneMcpOverlay -Path (Join-Path $dotfilesDir "personas/$personaName.mcp.json") `
+    -Name $personaName -AgeKey $ageSecretKey -AdminRecipient $adminKeys -PersonaRecipient $personaAgeKeys
 
 # 5. Bootstrap OS keychain with the verified age private key
 $keychainReady = $keyFromKeychain
@@ -560,6 +566,15 @@ if ($backend -eq 'local' -and -not $keychainReady) {
         if ($null -ne $previousFnoxProfile) { $env:FNOX_PROFILE = $previousFnoxProfile } else { Remove-Item Env:\FNOX_PROFILE -ErrorAction SilentlyContinue }
         if (Test-Path -LiteralPath $temporaryFnoxDir) { Remove-Item -LiteralPath $temporaryFnoxDir -Recurse -Force }
     }
+}
+
+# 12b. Render the 1MCP hub for this persona and (re)start it. fnox can read the
+# persona's secrets by now. A hub that will not start is reported, not fatal:
+# git, SSH and fnox are already set up and `mise run mcp:apply` retries it.
+try {
+    Update-OneMcpHub -HomeDir $homeDir -DotfilesDir $dotfilesDir -Name $personaName -Overlay $oneMcpOverlay
+} catch {
+    Write-Warning "[persona:apply] The 1MCP hub was not updated: $($_.Exception.Message) Retry with: mise run mcp:apply"
 }
 
 # 13. On real macOS, load the LaunchAgent and set SSH_AUTH_SOCK immediately

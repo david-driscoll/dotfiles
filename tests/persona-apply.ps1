@@ -78,7 +78,7 @@ $managedEnv = @(
     'MISE_CONFIG_DIR', 'MISE_DATA_DIR', 'MISE_STATE_DIR', 'MISE_CACHE_DIR', 'MISE_GLOBAL_CONFIG_FILE', 'MISE_ENV', 'MISE_YES', 'MISE_AUTO_INSTALL',
     'FNOX_CONFIG_DIR', 'FNOX_PROFILE', 'FNOX_AGE_KEY', 'FNOX_AGE_KEY_FILE', 'SOPS_AGE_KEY', 'SOPS_AGE_KEY_FILE', 'SOPS_AGE_KEY_CMD', 'SOPS_AGE_RECIPIENTS',
     'PERSONA', 'PERSONA_HOME', 'PERSONA_DOTFILES_DIR', 'PERSONA_OS_OVERRIDE', 'PERSONA_SKIP_KEYCHAIN', 'PERSONA_NONINTERACTIVE', 'PERSONA_INTERACTIVE',
-    'PERSONA_KEYCHAIN_TOUCH_ID', 'PERSONA_KEYCHAIN_SERVICE', 'PERSONA_KEYCHAIN_ACCOUNT', 'PERSONA_KEY_PROVIDER', 'PERSONA_KEY_REF',
+    'PERSONA_SKIP_1MCP_RUNTIME', 'PERSONA_1MCP_EXECUTABLE', 'PERSONA_KEYCHAIN_TOUCH_ID', 'PERSONA_KEYCHAIN_SERVICE', 'PERSONA_KEYCHAIN_ACCOUNT', 'PERSONA_KEY_PROVIDER', 'PERSONA_KEY_REF',
     'PERSONA_OP_VAULT', 'PERSONA_BW_CLIENT', 'PERSONA_GOPASS_MOUNT', 'WSL_DISTRO_NAME', 'FAKE_GOPASS_FAIL', 'DOTFILES_ACTIVE_PERSONA', 'PERSONA_SECRET_BACKEND'
 )
 $savedEnv = @{}
@@ -119,6 +119,8 @@ try {
     Copy-Item -LiteralPath (Join-Path $repoRoot '.config/mise') -Destination (Join-Path $dotfiles '.config/mise') -Recurse
     Copy-Item -LiteralPath (Join-Path $repoRoot '.config/fnox') -Destination (Join-Path $dotfiles '.config/fnox') -Recurse
     Copy-Item -LiteralPath (Join-Path $repoRoot 'personas/templates') -Destination (Join-Path $dotfiles 'personas/templates') -Recurse
+    New-Item -ItemType Directory -Path (Join-Path $dotfiles 'mcp') -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'mcp/1mcp') -Destination (Join-Path $dotfiles 'mcp/1mcp') -Recurse
     Get-ChildItem -LiteralPath (Join-Path $dotfiles '.config/mise') -Force -Filter '*.local.toml' | Remove-Item -Force
     foreach ($name in @('config.toml', 'miserc.toml')) {
         Copy-Item -LiteralPath (Join-Path $dotfiles ".config/mise/$name") -Destination (Join-Path $testHome ".config/mise/$name")
@@ -138,6 +140,8 @@ try {
     $env:PERSONA_OS_OVERRIDE = 'linux'
     $env:PERSONA_SKIP_KEYCHAIN = '1'
     $env:PERSONA_NONINTERACTIVE = '1'
+    # Render the 1MCP hub's files but never start a hub from a test.
+    $env:PERSONA_SKIP_1MCP_RUNTIME = '1'
 
     # Throwaway keys and encrypted personas under a test recipient policy.
     $admin = New-AgeKeyPair; $morpheus = New-AgeKeyPair; $trinity = New-AgeKeyPair; $lock = New-AgeKeyPair; $stranger = New-AgeKeyPair
@@ -255,6 +259,10 @@ case "`$*" in *age/morpheus*) cat '$morpheusKeyFile' ;; *) echo 'entry not found
     Assert-That ($providerList -match '(?m)^age\b' -and $providerList -match '(?m)^persona-keychain\b') 'fnox loads the rendered providers' $providerList
 
     Assert-That ((Invoke-Mise vars persona).Trim() -eq 'trinity') 'the applied persona is saved in mise vars'
+    $hubDir = Join-Path $testHome '.config/1mcp'
+    $hubState = Get-Content -LiteralPath (Join-Path $hubDir 'dotfiles-state.json') -Raw | ConvertFrom-Json
+    $hubConfig = Get-Content -LiteralPath (Join-Path $hubDir 'mcp.json') -Raw | ConvertFrom-Json -AsHashtable
+    Assert-That ($run.Output -match '\[1mcp\] Rendered' -and $hubState.persona -eq 'trinity' -and $hubConfig.mcpServers.Contains('microsoft-learn') -and $hubConfig.mcpTemplates.Contains('mise')) 'the 1MCP hub is rendered from the shared inventory for the persona' $run.Output
     $miserc = Get-Content -LiteralPath (Join-Path $testHome '.config/mise/miserc.local.toml') -Raw
     Assert-That ($miserc -match 'computer = \["trinity", "backend-local"\]') 'miserc.local.toml selects the persona and its backend layer' $miserc
     $miseEnv = Invoke-Mise env --json | ConvertFrom-Json

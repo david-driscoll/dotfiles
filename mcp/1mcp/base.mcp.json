@@ -1,0 +1,128 @@
+{
+  "$schema": "https://docs.1mcp.app/schemas/v1.0.0/mcp-config.json",
+  "version": "1.0.0",
+  "serverDefaults": {
+    "connectionTimeout": 30000,
+    "requestTimeout": 120000,
+    "restartOnExit": true,
+    "maxRestarts": 5,
+    "restartDelay": 1000,
+    "inheritParentEnv": true,
+    "envFilter": ["*", "!*TOKEN*", "!*SECRET*", "!*PASSWORD*", "!*API_KEY*", "!*_KEY", "!SOPS_*", "!FNOX_*"]
+  },
+  "mcpServers": {
+    "flux-schema-catalog": {
+      "type": "http",
+      "url": "https://schemas.fluxoperator.dev/mcp",
+      "tags": ["docs", "gitops", "k8s"]
+    },
+    "microsoft-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp",
+      "tags": ["docs", "dotnet", "azure"]
+    },
+    "exa": {
+      "type": "http",
+      "url": "https://mcp.exa.ai/mcp",
+      "tags": ["search", "web"]
+    },
+    "duckduckgo": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "duckduckgo-mcp-server@0.1.2"],
+      "tags": ["search", "web"],
+      "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
+    },
+    "github": {
+      "type": "stdio",
+      "command": "gh",
+      "args": ["mcp"],
+      "env": { "GITHUB_DYNAMIC_TOOLSETS": "1" },
+      "tags": ["vcs", "github", "write"],
+      "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
+    },
+    "kubernetes": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "kubernetes-mcp-server@0.2.0"],
+      "tags": ["k8s", "infra", "write"],
+      "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
+    },
+    "pulumi": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@pulumi/mcp-server@0.2.0", "stdio"],
+      "tags": ["infra", "write"],
+      "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
+    },
+    "nuget": {
+      "type": "stdio",
+      "command": "dnx",
+      "args": ["NuGet.Mcp.Server", "--source", "https://api.nuget.org/v3/index.json", "--yes"],
+      "tags": ["dotnet", "packages"],
+      "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
+    },
+    "binlog": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": [
+        "dnx",
+        "Microsoft.AITools.BinlogMcp",
+        "--yes",
+        "--prerelease",
+        "--add-source",
+        "https://pkgs.dev.azure.com/dnceng/public/_packaging/dotnet-tools/nuget/v3/index.json"
+      ],
+      "tags": ["dotnet", "build"]
+    },
+    "memory": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory@2026.1.26"],
+      "tags": ["memory"]
+    },
+    "sequential-thinking": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking@2025.12.18"],
+      "tags": ["reasoning"]
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.69", "--extension"],
+      "tags": ["browser", "write"]
+    }
+  },
+  "mcpTemplates": {
+    "mise": {
+      "type": "stdio",
+      "command": "mise",
+      "args": ["mcp"],
+      "cwd": "{{project.path}}",
+      "env": { "MISE_EXPERIMENTAL": "1" },
+      "tags": ["tools", "project"],
+      "template": { "maxInstances": 8, "idleTimeout": 900000 }
+    },
+    "aspire": {
+      "type": "stdio",
+      "command": "aspire",
+      "args": ["agent", "mcp"],
+      "cwd": "{{project.path}}",
+      "tags": ["dotnet", "project"],
+      "template": { "maxInstances": 4, "idleTimeout": 900000 }
+    },
+    "agentic-workflows": {
+      "type": "stdio",
+      "command": "gh",
+      "args": ["aw", "mcp-server"],
+      "cwd": "{{project.path}}",
+      "tags": ["github", "project", "write"],
+      "template": { "maxInstances": 4, "idleTimeout": 900000 }
+    }
+  },
+  "templateSettings": {
+    "failureMode": "strict",
+    "cacheContext": true
+  }
+}
