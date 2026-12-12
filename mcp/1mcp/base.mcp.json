@@ -58,18 +58,6 @@
       ],
       "tags": ["dotnet", "build"]
     },
-    "memory": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-memory@2026.1.26"],
-      "tags": ["memory"]
-    },
-    "sequential-thinking": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking@2025.12.18"],
-      "tags": ["reasoning"]
-    },
     "playwright": {
       "type": "stdio",
       "command": "npx",
