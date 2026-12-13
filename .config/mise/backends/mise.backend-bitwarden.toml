@@ -55,4 +55,4 @@ run_at_load = true
 [tools]
 # npm:@bitwarden/cli works consistently across macOS, Linux, and Windows
 # (aqua:bitwarden/clients renamed release zip assets in 2026.11.x).
-"npm:@bitwarden/cli" = "2026.11.1"
+"npm:@bitwarden/cli" = "2026.11.2"
