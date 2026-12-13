@@ -7,6 +7,9 @@ FIDO2_KEYS_PIN = { provider = "op", value = "Fnox Fido2 Keys Yubikey/password", 
 FIDO2_DESK_CREDENTIAL_ID = { provider = "op", value = "Fnox Fido2 Desk Yubikey/username", env = false }
 FIDO2_DESK_SALT = { provider = "op", value = "Fnox Fido2 Desk Yubikey/salt", env = false }
 FIDO2_DESK_PIN = { provider = "op", value = "Fnox Fido2 Desk Yubikey/password", env = false }
+ROOT_DOMAIN = { provider = "op", value = "Homelab Domains/root", env = true }
+TAILSCALE_DOMAIN = { provider = "op", value = "Homelab Domains/tailscale", env = true }
+NETBIRD_DOMAIN = { provider = "op", value = "Homelab Domains/netbird", env = true }
 
 [providers.keys]
 type = "fido2"
