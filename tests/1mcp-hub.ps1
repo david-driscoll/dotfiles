@@ -51,21 +51,24 @@ try {
         mcpServers = [ordered]@{
             keyed  = [ordered]@{ type = 'http'; url = 'https://keyed.example.test/mcp'; headers = [ordered]@{ 'X-Key' = '${KEYED_TOKEN}' }; tags = @('docs') }
             locked = [ordered]@{ type = 'http'; url = 'https://locked.example.test/mcp'; headers = [ordered]@{ 'X-Key' = '$LOCKED_TOKEN' } }
+            lan    = [ordered]@{ type = 'http'; url = 'https://door.${LAN_DOMAIN}/mcp'; oauth = [ordered]@{ privateNetworkOrigins = @('https://door.${LAN_DOMAIN}') } }
             search = [ordered]@{ type = 'stdio'; command = 'npx'; args = @('-y', 'search@2.0.0'); tags = @('search') }
         }
     }
-    $secrets = @{ KEYED_TOKEN = "it's-a-`$ecret" }
+    $secrets = @{ KEYED_TOKEN = "it's-a-`$ecret"; LAN_DOMAIN = 'lan.example.test' }
     $resolver = { param($InputName) $secrets[$InputName] }.GetNewClosure()
 
     # --- first apply ---
     $result = Publish-OneMcpInventory -Directory $hubDir -DotfilesDir $dotfiles -Name 'alpha' -Overlay $overlay -SecretResolver $resolver
     $deployed = Read-Json (Join-Path $hubDir 'mcp.json')
-    Assert-That (($deployed.mcpServers.Keys | Sort-Object) -join ',' -eq 'docs,keyed,locked,search') 'base and persona servers are merged'
+    Assert-That (($deployed.mcpServers.Keys | Sort-Object) -join ',' -eq 'docs,keyed,lan,locked,search') 'base and persona servers are merged'
     Assert-That ($deployed.mcpServers.search.args[1] -eq 'search@2.0.0') 'the persona layer replaces a base server of the same name'
     Assert-That ($deployed.mcpTemplates.project.cwd -eq '{{project.path}}') 'templates pass through untouched'
     Assert-That ($deployed.serverDefaults.restartOnExit -eq $true) 'serverDefaults are kept'
     Assert-That ($deployed.mcpServers.locked.disabled -eq $true -and -not $deployed.mcpServers.keyed.Contains('disabled')) 'only the server whose input is missing is disabled'
     Assert-That ($result.Disabled -join ';' -match 'locked \(LOCKED_TOKEN\)') 'the missing input is reported'
+    Assert-That ($deployed.mcpServers.lan.oauth.privateNetworkOrigins[0] -eq 'https://door.lan.example.test' -and $deployed.mcpServers.lan.url -eq 'https://door.${LAN_DOMAIN}/mcp') 'an allowed private origin is written resolved, which 1MCP does not do itself; the url stays a reference'
+    Assert-That ($overlay.mcpServers.lan.oauth.privateNetworkOrigins[0] -eq 'https://door.${LAN_DOMAIN}') 'resolving an origin leaves the persona inventory as it was read'
     $envText = Get-Content -LiteralPath (Join-Path $hubDir '.env') -Raw
     Assert-That ($envText -match '(?m)^KEYED_TOKEN="it''s-a-\\\$ecret"$' -and $envText -notmatch 'LOCKED_TOKEN') 'the .env file holds only resolved inputs, quoted' -Detail $envText
     Assert-That ((Get-Content -LiteralPath (Join-Path $hubDir 'mcp.json') -Raw) -notmatch 'ecret') 'no secret value is written into mcp.json'
