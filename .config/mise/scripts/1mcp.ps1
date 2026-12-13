@@ -256,6 +256,54 @@ function Get-OneMcpRequiredInput {
     return [string[]]@($names | Sort-Object -Unique)
 }
 
+function Expand-OneMcpPrivateOrigin {
+    <#
+    .SYNOPSIS
+        Write resolved inputs into each server's oauth.privateNetworkOrigins.
+    .DESCRIPTION
+        1MCP substitutes `${NAME}` from .env in a server's url, env and
+        headers, but compares oauth.privateNetworkOrigins as written, so a
+        reference there never matches the origin it is meant to allow. Apply
+        fills those entries in itself. The value then sits in the deployed
+        mcp.json and the rendered copy, both private to the user, and never in
+        a committed inventory. A reference that is not resolved is left alone;
+        its server is written disabled anyway.
+    .OUTPUTS
+        None. The inventory is updated; a changed server is replaced by a copy.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][System.Collections.IDictionary]$Inventory,
+        [Parameter(Mandatory)][System.Collections.IDictionary]$Value
+    )
+
+    $pattern = '\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))'
+    $evaluator = [System.Text.RegularExpressions.MatchEvaluator] {
+        param($match)
+        $inputName = if ($match.Groups[1].Success) { $match.Groups[1].Value } else { $match.Groups[2].Value }
+        if ($Value.Contains($inputName)) { [string]$Value[$inputName] } else { $match.Value }
+    }
+    foreach ($section in $script:OneMcpSections) {
+        if (-not $Inventory.Contains($section)) { continue }
+        foreach ($serverName in @($Inventory[$section].Keys)) {
+            $server = $Inventory[$section][$serverName]
+            if ($server -isnot [System.Collections.IDictionary] -or -not $server.Contains('oauth')) { continue }
+            $oauth = $server['oauth']
+            if ($oauth -isnot [System.Collections.IDictionary] -or -not $oauth.Contains('privateNetworkOrigins')) { continue }
+            $origins = @($oauth['privateNetworkOrigins'])
+            $expanded = @(foreach ($origin in $origins) { [regex]::Replace([string]$origin, $pattern, $evaluator) })
+            if (($expanded -join "`n") -ceq ($origins -join "`n")) { continue }
+            $oauthCopy = [ordered]@{}
+            foreach ($key in $oauth.Keys) { $oauthCopy[$key] = $oauth[$key] }
+            $oauthCopy['privateNetworkOrigins'] = $expanded
+            $serverCopy = [ordered]@{}
+            foreach ($key in $server.Keys) { $serverCopy[$key] = $server[$key] }
+            $serverCopy['oauth'] = $oauthCopy
+            $Inventory[$section][$serverName] = $serverCopy
+        }
+    }
+}
+
 function Assert-OneMcpNoLiteralSecret {
     <#
     .SYNOPSIS
@@ -455,6 +503,10 @@ function Publish-OneMcpInventory {
             $disabled.Add("$serverName ($($missing -join ', '))")
         }
     }
+
+    # The rendered copy gets the same values, or the next apply would read them as a live edit.
+    Expand-OneMcpPrivateOrigin -Inventory $inventory -Value $resolved
+    Expand-OneMcpPrivateOrigin -Inventory $repoLayers -Value $resolved
 
     $files = [ordered]@{
         'mcp.json'                  = ($inventory | ConvertTo-Json -Depth 50) + "`n"
