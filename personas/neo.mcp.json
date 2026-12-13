@@ -10,31 +10,37 @@
     "toolport-infrastructure": {
       "type": "http",
       "url": "https://toolport-infrastructure.agents.${ROOT_DOMAIN}/mcp",
+      "oauth": { "privateNetworkOrigins": ["https://toolport-infrastructure.agents.${ROOT_DOMAIN}"] },
       "tags": ["infra", "k8s", "homelab", "write"]
     },
     "toolport-networking": {
       "type": "http",
       "url": "https://toolport-networking.agents.${ROOT_DOMAIN}/mcp",
+      "oauth": { "privateNetworkOrigins": ["https://toolport-networking.agents.${ROOT_DOMAIN}"] },
       "tags": ["infra", "homelab", "write"]
     },
     "toolport-home": {
       "type": "http",
       "url": "https://toolport-home.agents.${ROOT_DOMAIN}/mcp",
+      "oauth": { "privateNetworkOrigins": ["https://toolport-home.agents.${ROOT_DOMAIN}"] },
       "tags": ["homelab", "write"]
     },
     "toolport-media": {
       "type": "http",
       "url": "https://toolport-media.agents.${ROOT_DOMAIN}/mcp",
+      "oauth": { "privateNetworkOrigins": ["https://toolport-media.agents.${ROOT_DOMAIN}"] },
       "tags": ["homelab", "write"]
     },
     "toolport-postgres": {
       "type": "http",
       "url": "https://toolport-postgres.agents.${ROOT_DOMAIN}/mcp",
+      "oauth": { "privateNetworkOrigins": ["https://toolport-postgres.agents.${ROOT_DOMAIN}"] },
       "tags": ["infra", "homelab", "write"]
     },
     "toolport-research": {
       "type": "http",
       "url": "https://toolport-research.agents.${ROOT_DOMAIN}/mcp",
+      "oauth": { "privateNetworkOrigins": ["https://toolport-research.agents.${ROOT_DOMAIN}"] },
       "tags": ["docs", "search", "homelab"]
     }
   }
