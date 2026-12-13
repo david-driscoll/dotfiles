@@ -6,6 +6,36 @@
       "args": ["-y", "@pulumi/mcp-server@0.2.0", "stdio"],
       "tags": ["infra", "write"],
       "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
+    },
+    "toolport-infrastructure": {
+      "type": "http",
+      "url": "${TOOLPORT_INFRASTRUCTURE_URL}",
+      "tags": ["infra", "k8s", "homelab", "write"]
+    },
+    "toolport-networking": {
+      "type": "http",
+      "url": "${TOOLPORT_NETWORKING_URL}",
+      "tags": ["infra", "homelab", "write"]
+    },
+    "toolport-home": {
+      "type": "http",
+      "url": "${TOOLPORT_HOME_URL}",
+      "tags": ["homelab", "write"]
+    },
+    "toolport-media": {
+      "type": "http",
+      "url": "${TOOLPORT_MEDIA_URL}",
+      "tags": ["homelab", "write"]
+    },
+    "toolport-postgres": {
+      "type": "http",
+      "url": "${TOOLPORT_POSTGRES_URL}",
+      "tags": ["infra", "homelab", "write"]
+    },
+    "toolport-research": {
+      "type": "http",
+      "url": "${TOOLPORT_RESEARCH_URL}",
+      "tags": ["docs", "search", "homelab"]
     }
   }
 }
