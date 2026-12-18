@@ -28,7 +28,7 @@ usage = "7.6.0" # aqua:jdx/usage — mise's own shell completions use it
 # Moved from Homebrew formulae on CheeseSandwich (drift cleanup, 2026-11).
 azure-functions-core-tools = "4.17.0" # vfox:jdx/vfox-azure-functions-core-tools -> `func`
 "pipx:b2" = "5.0.4" # Backblaze B2 CLI (was brew b2-tools)
-"pipx:jupyterlab" = "4.6.7"
+"pipx:jupyterlab" = "4.7.0"
 age-plugin-se = "0.3.0"
 
 # Starts the 1MCP hub at login, then exits: 1MCP's own supervisor keeps it
