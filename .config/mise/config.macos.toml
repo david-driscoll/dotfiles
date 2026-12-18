@@ -196,6 +196,11 @@ restart = "never"
 ## also refuse. `mac:inventory` treats any `brew install --cask <name>` here as
 ## declared.
 ##
+## netbird-vnc.sh then turns on NetBird's VNC server (the dashboard's VNC
+## button) and checks the Screen Recording and Accessibility grants it needs.
+## macOS lets nothing but MDM grant those, so the script opens the pane for a
+## missing one. It does nothing once all three are in place.
+##
 ## pre-user: the login shell is mise's own pwsh (see [bootstrap.user] below),
 ## but bootstrap sets the login shell (step 15) BEFORE it installs [tools]
 ## (step 16). Installing powershell here, right before the user step, means
@@ -217,6 +222,7 @@ post-packages = [
         curl -fsSL https://pkgs.netbird.io/install.sh | sh
     fi
     ''',
+    "bash ~/dotfiles/.config/mise/scripts/netbird-vnc.sh", # after the install above
     "bash ~/dotfiles/.config/mise/scripts/install-mactap.sh", # MacTap has no cask
     # Default browser. mise has no setting for it, and macOS asks for a click
     # on every change, so this only calls `defaultbrowser` when the https
