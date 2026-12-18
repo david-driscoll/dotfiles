@@ -301,10 +301,10 @@ APM may skip targets that do not support user-scope installation.
 
 Global mise tasks work from any directory: `mise run apm:install`, `apm:update`,
 and `apm:compile` operate on the current project; add `-global` to operate on
-the APM user home (`$APM_HOME` or `~/.apm`). The global mise postinstall hook
-runs `apm:sync-global` after tool installs or upgrades: it installs the global
-dependencies, then compiles global context. It also runs when `mise install`
-finds all tools already installed.
+the APM user home (`$APM_HOME` or `~/.apm`). `mise bootstrap` runs
+`apm:sync-global` from its `bootstrap` task (after configuring the persona's
+manifest, if one is selected): it installs the global dependencies, then
+compiles global context. `mise install` does not touch APM.
 
 The sync applies manifest edits (added, removed or re-pinned entries) but keeps
 each dependency at the commit in that machine's `~/.apm/apm.lock.yaml`, so two
@@ -314,8 +314,8 @@ upstream versions, run `mise run apm:update-global`, then
 
 APM install and update can change or remove managed outputs, including skills.
 Preview individual operations with `mise run apm:install-global --dry-run` or
-`mise run apm:update-global --dry-run`. Set `MISE_NO_HOOKS=1` to skip automatic
-synchronization for a particular mise invocation. Native plugins may be parked
+`mise run apm:update-global --dry-run`. To skip the sync during one bootstrap,
+run `mise bootstrap --skip task`. Native plugins may be parked
 by the APM executable gate, and not every target supports global deployment.
 
 #### Agent config across machines
