@@ -81,9 +81,6 @@ builtin = "history-watch"
 [bootstrap.services.mise-tool-update]
 builtin = "tool-update"
 
-[hooks]
-postinstall = [{ task = "apm:sync-global" }]
-
 [dotfiles]
 "~/.zshrc" = {}
 "~/.zprofile" = {}
@@ -153,7 +150,7 @@ prompt = "Persona (neo, commander-lock, seraph; blank for none)"
 post-tools = { run = 'mise exec -- pwsh -NoProfile -File "{{ mise_config_dir }}/scripts/persona-apply.ps1"', description = "Apply the selected persona" }
 
 [tasks.bootstrap]
-description = "Configure APM for the persona the post-tools hook applied"
+description = "Configure APM for the persona the post-tools hook applied, then sync global APM"
 shell = "pwsh -NoProfile -Command"
 run = '''
 $ErrorActionPreference = 'Stop'
@@ -163,13 +160,15 @@ if ([string]::IsNullOrWhiteSpace($persona)) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 if ([string]::IsNullOrWhiteSpace($persona)) {
-    Write-Output '[bootstrap] No PERSONA selected; base bootstrap complete.'
-    exit 0
+    Write-Output '[bootstrap] No PERSONA selected; syncing the default APM manifest.'
+} else {
+    $env:PERSONA = $persona
+    $env:MISE_ENV = 'computer'
+    & mise run apm:configure-persona $persona
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
-$env:PERSONA = $persona
-$env:MISE_ENV = 'computer'
-& mise run apm:configure-persona $persona
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+# APM sync runs only here, not as a mise postinstall hook, so `mise install`
+# never reinstalls APM dependencies.
 & mise run apm:sync-global
 exit $LASTEXITCODE
 '''
