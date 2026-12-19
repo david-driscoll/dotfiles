@@ -337,55 +337,83 @@ apps = [
 ## - Autostarter: its list lives in a per-Mac ByHost plist inside its group
 ##   container (with the Mac's serial number), out of mise's reach.
 ## - Stats: not launched on CheeseSandwich yet, so nothing to capture.
-[bootstrap.settings.macos.defaults."com.henrikruscon.Alcove"]
-allowCalendarWidgetWhenLocked = true
-allowWeatherWidgetWhenLocked = true
-automaticMusicApp = true
-brightnessProgressStyle = "stylized"
-brightnessSpeed = "smooth"
-controlChoice = "copyLink"
-defaultTransportType = "drive"
-disableActivityDuringEvents = true
-disableAlbumArtFlip = false
-disableWaveform = false
-enableBrightness = true
-enableCalendar = true
-enableVolume = true
-expandNotchOnHover = true
-forceEnableActivity = false
-forceSimulatedNotch = true
-hideFromScreenCapture = false
-hideLabel = false
-hideSongTitleExtras = false
-hideVolumeLabel = false
-hideWhileInFullscreen = false
-hideWhileInMissionControl = true
-hideWhileSourceIsActive = false
-hoverDuration = 0.1
-idleActivity = "calendar"
-idleDuration = 10.0
-lowBatteryThreshold = 20.0
-mostRecentActivity = true
-musicApp = "system"
-naturalMovement = true
-notifyWhenTimeToLeave = true
-nowPlayingStyle = "clear"
-playSoundOnLowConnectBattery = true
-playSoundOnSleepFocus = false
-progressStyle = "gradient"
-showBrightnessPercentage = false
-showOnScreenSaver = true
-showVolumeControl = true
-showVolumePercentage = false
-showWeatherOnEmptyDay = true
-songTitleBadge = "explicit"
-timeToLeaveBuffer = 15.0
-useCalendarColor = true
-useClearArtwork = false
-volumeOutputDevice = "device"
-volumeProgressStyle = "stylized"
-volumeSpeed = "smooth"
-warnOnLowConnectBattery = true
+[bootstrap.settings.macos.defaults."com.dwarvesv.minimalbar"]
+alwaysHiddenSectionEnabled = true
+areSeparatorsHidden = true
+isAutoHide = true
+isShowPreferences = true
+legacyLoginItemReset = true
+newAppDefaultSection = 0
+numberOfSecondForAutoHide = 30.0
+pinnedDragLocks = ["com.1password.1password", "com.apple.backgroundtaskmanagement.agent", "com.apple.chronod", "com.apple.sharingd", "com.apple.wifi.WiFiAgent"]
+presentationModeActive = false
+rightClickAction = "showMenu"
+stealthExpandIconEnabled = false
+useFullStatusBarOnExpandEnabled = true
+
+[bootstrap.settings.macos.defaults."com.dwarvesv.minimalbar".nativeVisibilityLastSections]
+"com.1password.1password" = 1
+"com.anthropic.claudefordesktop" = 1
+"com.apple.backgroundtaskmanagement.agent" = 0
+"com.apple.calaccessd" = 0
+"com.apple.chronod" = 0
+"com.apple.controlcenter" = 0
+"com.apple.controlstrip" = 0
+"com.apple.passd" = 0
+"com.apple.photolibraryd" = 0
+"com.apple.sharingd" = 0
+"com.apple.systemuiserver" = 1
+"com.apple.UIKitSystemApp" = 0
+"com.apple.universalcontrol" = 0
+"com.apple.weather.menu" = 1
+"com.apple.wifi.WiFiAgent" = 0
+"com.crowdcafe.windowmagnet" = 0
+"com.displaylink.DisplayLinkUserAgent" = 0
+"com.electron.dockerdesktop" = 1
+"com.ethanbills.DockDoor" = 2
+"com.henrikruscon.Alcove" = 2
+"com.if.Amphetamine" = 2
+"com.jetbrains.app.daemon" = 0
+"com.jetbrains.toolbox" = 1
+"com.lujjjh.LinearMouse" = 2
+"company.thebrowser.browser.helper" = 0
+"dev.warp.Warp-Stable" = 0
+"io.netbird.client" = 1
+"io.tailscale.ipn.macsys" = 1
+"keybase.Electron" = 1
+"keybase.Installer2" = 0
+"nz.co.pixeleyes.AutoMounter" = 2
+"pro.betterdisplay.BetterDisplay" = 1
+
+[bootstrap.settings.macos.defaults."com.dwarvesv.minimalbar".pinnedSections]
+"com.1password.1password" = 0
+"com.anthropic.claudefordesktop" = 1
+"com.apple.backgroundtaskmanagement.agent" = 0
+"com.apple.calaccessd" = 0
+"com.apple.chronod" = 0
+"com.apple.controlcenter" = 1
+"com.apple.controlstrip" = 0
+"com.apple.passd" = 0
+"com.apple.photolibraryd" = 0
+"com.apple.sharingd" = 0
+"com.apple.systemuiserver" = 1
+"com.apple.UIKitSystemApp" = 0
+"com.apple.universalcontrol" = 0
+"com.apple.weather.menu" = 0
+"com.apple.wifi.WiFiAgent" = 0
+"com.crowdcafe.windowmagnet" = 0
+"com.electron.dockerdesktop" = 1
+"com.ethanbills.DockDoor" = 2
+"com.henrikruscon.Alcove" = 2
+"com.if.Amphetamine" = 2
+"com.jetbrains.app.daemon" = 0
+"com.jetbrains.toolbox" = 0
+"com.lujjjh.LinearMouse" = 2
+"dev.warp.Warp-Stable" = 0
+"io.netbird.client" = 0
+"io.tailscale.ipn.macsys" = 0
+"nz.co.pixeleyes.AutoMounter" = 2
+"pro.betterdisplay.BetterDisplay" = 1
 
 [bootstrap.settings.macos.defaults."com.ethanbills.DockDoor"]
 aeroShakeAction = "none"
@@ -462,21 +490,55 @@ windowSwitcherSortOrder = "recentlyUsed"
 windowSwitcherVerticalOffsetPercent = -17.184989959839356
 windowTitleVisibility = "alwaysVisible"
 
-[bootstrap.settings.macos.defaults."com.dwarvesv.minimalbar"]
-alwaysHiddenSectionEnabled = true
-areSeparatorsHidden = true
-isAutoHide = true
-isShowPreferences = true
-legacyLoginItemReset = true
-nativeVisibilityLastSections = { "com.1password.1password" = 1, "com.anthropic.claudefordesktop" = 1, "com.apple.backgroundtaskmanagement.agent" = 0, "com.apple.calaccessd" = 0, "com.apple.chronod" = 0, "com.apple.controlcenter" = 0, "com.apple.controlstrip" = 0, "com.apple.passd" = 0, "com.apple.photolibraryd" = 0, "com.apple.sharingd" = 0, "com.apple.systemuiserver" = 1, "com.apple.UIKitSystemApp" = 0, "com.apple.universalcontrol" = 0, "com.apple.weather.menu" = 1, "com.apple.wifi.WiFiAgent" = 0, "com.crowdcafe.windowmagnet" = 0, "com.displaylink.DisplayLinkUserAgent" = 0, "com.electron.dockerdesktop" = 1, "com.ethanbills.DockDoor" = 2, "com.henrikruscon.Alcove" = 2, "com.if.Amphetamine" = 2, "com.jetbrains.app.daemon" = 0, "com.jetbrains.toolbox" = 1, "com.lujjjh.LinearMouse" = 2, "company.thebrowser.browser.helper" = 0, "dev.warp.Warp-Stable" = 0, "io.netbird.client" = 1, "io.tailscale.ipn.macsys" = 1, "keybase.Electron" = 1, "keybase.Installer2" = 0, "nz.co.pixeleyes.AutoMounter" = 2, "pro.betterdisplay.BetterDisplay" = 1 }
-newAppDefaultSection = 0
-numberOfSecondForAutoHide = 30.0
-pinnedDragLocks = ["com.1password.1password", "com.apple.backgroundtaskmanagement.agent", "com.apple.chronod", "com.apple.sharingd", "com.apple.wifi.WiFiAgent"]
-pinnedSections = { "com.1password.1password" = 0, "com.anthropic.claudefordesktop" = 1, "com.apple.backgroundtaskmanagement.agent" = 0, "com.apple.calaccessd" = 0, "com.apple.chronod" = 0, "com.apple.controlcenter" = 1, "com.apple.controlstrip" = 0, "com.apple.passd" = 0, "com.apple.photolibraryd" = 0, "com.apple.sharingd" = 0, "com.apple.systemuiserver" = 1, "com.apple.UIKitSystemApp" = 0, "com.apple.universalcontrol" = 0, "com.apple.weather.menu" = 0, "com.apple.wifi.WiFiAgent" = 0, "com.crowdcafe.windowmagnet" = 0, "com.electron.dockerdesktop" = 1, "com.ethanbills.DockDoor" = 2, "com.henrikruscon.Alcove" = 2, "com.if.Amphetamine" = 2, "com.jetbrains.app.daemon" = 0, "com.jetbrains.toolbox" = 0, "com.lujjjh.LinearMouse" = 2, "dev.warp.Warp-Stable" = 0, "io.netbird.client" = 0, "io.tailscale.ipn.macsys" = 0, "nz.co.pixeleyes.AutoMounter" = 2, "pro.betterdisplay.BetterDisplay" = 1 }
-presentationModeActive = false
-rightClickAction = "showMenu"
-stealthExpandIconEnabled = false
-useFullStatusBarOnExpandEnabled = true
+[bootstrap.settings.macos.defaults."com.henrikruscon.Alcove"]
+allowCalendarWidgetWhenLocked = true
+allowWeatherWidgetWhenLocked = true
+automaticMusicApp = true
+brightnessProgressStyle = "stylized"
+brightnessSpeed = "smooth"
+controlChoice = "copyLink"
+defaultTransportType = "drive"
+disableActivityDuringEvents = true
+disableAlbumArtFlip = false
+disableWaveform = false
+enableBrightness = true
+enableCalendar = true
+enableVolume = true
+expandNotchOnHover = true
+forceEnableActivity = false
+forceSimulatedNotch = true
+hideFromScreenCapture = false
+hideLabel = false
+hideSongTitleExtras = false
+hideVolumeLabel = false
+hideWhileInFullscreen = false
+hideWhileInMissionControl = true
+hideWhileSourceIsActive = false
+hoverDuration = 0.1
+idleActivity = "calendar"
+idleDuration = 10.0
+lowBatteryThreshold = 20.0
+mostRecentActivity = true
+musicApp = "system"
+naturalMovement = true
+notifyWhenTimeToLeave = true
+nowPlayingStyle = "clear"
+playSoundOnLowConnectBattery = true
+playSoundOnSleepFocus = false
+progressStyle = "gradient"
+showBrightnessPercentage = false
+showOnScreenSaver = true
+showVolumeControl = true
+showVolumePercentage = false
+showWeatherOnEmptyDay = true
+songTitleBadge = "explicit"
+timeToLeaveBuffer = 15.0
+useCalendarColor = true
+useClearArtwork = false
+volumeOutputDevice = "device"
+volumeProgressStyle = "stylized"
+volumeSpeed = "smooth"
+warnOnLowConnectBattery = true
 
 [bootstrap.settings.macos.defaults."com.lujjjh.LinearMouse"]
 menuBarVisibilityMode = "\"always\""
@@ -588,6 +650,8 @@ defaults_entries = [
     { domain = "com.crowdcafe.windowmagnet", key = "NSStatusItem Preferred Position Item-0", value = 252.0 },
     { domain = "com.docker.docker", key = "NSStatusItem Preferred Position Item-0", value = 5579.0 },
     { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_expandcollapse", value = 499.0 },
+    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_separate", value = 521.0 },
+    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_terminate", value = 739.0 },
     { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem VisibleCC hiddenbar_separate", value = false },
     { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem VisibleCC hiddenbar_terminate", value = false },
     { domain = "com.ethanbills.DockDoor", key = "NSStatusItem Preferred Position Item-0", value = 849.0 },
