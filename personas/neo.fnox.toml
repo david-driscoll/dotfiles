@@ -24,3 +24,8 @@ credential_id = { secret = "FIDO2_DESK_CREDENTIAL_ID" }
 salt = { secret = "FIDO2_DESK_SALT" }
 pin = { secret = "FIDO2_DESK_PIN" }
 rp_id = "fnox.desk"
+
+[providers.age]
+type = "age"
+merge = true
+identity = { provider = "op", value = "age.pq.key/credential" }
