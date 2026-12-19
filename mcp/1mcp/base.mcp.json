@@ -82,7 +82,7 @@
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@0.0.87", "--extension"],
+      "args": ["-y", "@playwright/mcp@0.0.88", "--extension"],
       "tags": ["browser", "write"],
       "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
     }
