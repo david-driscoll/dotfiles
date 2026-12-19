@@ -14,7 +14,9 @@ current settings, and touches nothing else in the file. It never runs
 review. The daily dev.mise.capture-app-defaults agent runs this form. Apps
 whose plist isn't on this Mac keep their block as it is. Values keyed by app
 bundle id (PER_APP_KEYS, e.g. Hidden Bar's sections) are merged: this Mac
-updates the apps it has, and the other Mac's apps keep their entries.
+updates the apps it has, and the other Mac's apps keep their entries. The
+maps among them go in sub-tables after the block, one app per line. Blocks
+that sit next to each other are kept in bundle-id order, keys in key order.
 
 --write also regenerates the "menu bar layout" region (between the
 `## >>> menu bar layout` and `## <<< menu bar layout` lines): every menu-bar
@@ -138,7 +140,9 @@ def capture(domain: str):
 # Keys whose value is keyed by app bundle id, so each Mac only knows about the
 # apps installed on it. --write merges these instead of replacing them: this
 # Mac decides for apps it has, the config keeps entries for apps it doesn't,
-# and keys are sorted so both Macs write the same text.
+# and keys are sorted so both Macs write the same text. The maps among them are
+# written as sub-tables ([...defaults."<bundle-id>".<key>], one app per line)
+# after the block's own keys, so a diff shows the apps that changed.
 PER_APP_KEYS = {
     "com.dwarvesv.minimalbar": {
         "pinnedSections",  # Hidden Bar section per app: 0 shown, 1 hidden, 2 always hidden
@@ -171,10 +175,17 @@ def merge_per_app(domain: str, kept, old_lines: list[str]):
     keys = PER_APP_KEYS.get(domain)
     if not keys:
         return kept
-    old = {}
+    old, table = {}, None
     for line in old_lines[1:]:
+        sub = subtable_key(domain, line)
+        if sub is not None:
+            table = old[sub] = {} if sub in keys else None
+            continue
+        if table is not None:
+            table.update(_DICT_ITEM.findall(line))
+            continue
         m = re.match(r'^("?)([^"=]+?)\1 = (.+)$', line)
-        if m and m.group(2) in keys:
+        if m and m.group(2) in keys:  # also the inline form older versions wrote
             old[m.group(2)] = parse_per_app(m.group(3))
     running, present = running_bundle_ids(), {}
 
@@ -203,24 +214,73 @@ def merge_per_app(domain: str, kept, old_lines: list[str]):
     return sorted(merged, key=lambda e: e[0].lower())
 
 
+def subtable_key(domain: str, line: str):
+    """The key a `[...defaults."<domain>".<key>]` header line names, else None."""
+    prefix = f'[bootstrap.settings.macos.defaults."{domain}".'
+    if not (line.startswith(prefix) and line.endswith("]")):
+        return None
+    key = line[len(prefix) : -1]
+    return key[1:-1].replace('\\"', '"').replace("\\\\", "\\") if key.startswith('"') else key
+
+
+def block_end(lines: list[str], start: int, domain: str) -> int:
+    """Index just past a block: its header and keys up to the next blank
+    line, plus each sub-table of the same domain that follows one blank line."""
+    end = start
+    while True:
+        while end < len(lines) and lines[end].strip():
+            end += 1
+        if end + 1 < len(lines) and subtable_key(domain, lines[end + 1]) is not None:
+            end += 1
+        else:
+            return end
+
+
 def block(domain: str, kept) -> list[str]:
-    return [f'[bootstrap.settings.macos.defaults."{domain}"]'] + [f"{toml_key(k)} = {v}" for k, v in kept]
+    header = f'[bootstrap.settings.macos.defaults."{domain}"'
+    lines, tables = [header + "]"], []
+    for k, v in kept:
+        if k in PER_APP_KEYS.get(domain, ()) and v.startswith("{"):
+            tables += ["", f"{header}.{toml_key(k)}]"] + [f'"{a}" = {s}' for a, s in _DICT_ITEM.findall(v)]
+        else:
+            lines.append(f"{toml_key(k)} = {v}")
+    return lines + tables
+
+
+def sort_blocks(out: list[str], spans) -> bool:
+    """Put each run of per-app blocks (blocks with one blank line between
+    them) in bundle-id order, ignoring case. `spans` are (start, end, domain)
+    indexes into `out`; a sort moves lines only within a run."""
+    moved, i = False, 0
+    while i < len(spans):
+        j = i
+        while j + 1 < len(spans) and spans[j + 1][0] == spans[j][1] + 1 and out[spans[j][1]] == "":
+            j += 1
+        run = spans[i : j + 1]
+        ordered = sorted(run, key=lambda span: span[2].lower())
+        if ordered != run:
+            lines = []
+            for start, end, _ in ordered:
+                lines += out[start:end] + [""]
+            out[run[0][0] : run[-1][1]] = lines[:-1]
+            moved = True
+        i = j + 1
+    return moved
 
 
 def write(config: Path) -> None:
     """Refresh each per-app block in place. A block runs from its header to
-    the next blank line, which is how this script writes them."""
+    the next blank line (and on through its sub-tables, see block_end),
+    which is how this script writes them."""
     lines = config.read_text().split("\n")
-    out, changed, i = [], [], 0
+    out, changed, spans, i = [], [], [], 0
     while i < len(lines):
         m = HEADER.match(lines[i])
         if not m:
             out.append(lines[i])
             i += 1
             continue
-        end = i
-        while end < len(lines) and lines[end].strip():
-            end += 1
+        end = block_end(lines, i, m.group(1))
         old, result = lines[i:end], capture(m.group(1))
         new = block(m.group(1), merge_per_app(m.group(1), result[1], old)) if result else old
         if result and len(new) == 1 and len(old) > 1:
@@ -232,8 +292,11 @@ def write(config: Path) -> None:
             print(f"skip {m.group(1)}: no readable preferences (not installed here, or a sandboxed app under launchd)")
         elif new != old:
             changed.append(m.group(1))
+        spans.append((len(out), len(out) + len(new), m.group(1)))
         out += new
         i = end
+    if sort_blocks(out, spans):
+        changed.append("per-app block order")
     if DOCK_HEADER in out:
         a = out.index(DOCK_HEADER)
         b = a

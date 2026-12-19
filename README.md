@@ -155,7 +155,8 @@ composable layers driven by `mise`, `fnox`, and `SOPS + age`:
 4. **Persona layer (`personas/<name>.yaml`)** — SOPS + age encrypted YAML files
    with strict one-way recipient rules in `.sops.yaml`, managed by PowerShell
    file tasks in `.config/mise/tasks/persona/` (`persona:new`,
-   `persona:status`) and `.config/mise/scripts/persona-apply.ps1`.
+   `persona:status`, `persona:clean-backups`) and
+   `.config/mise/scripts/persona-apply.ps1`.
 
 Each persona also has a persistent fnox store at
 `personas/<name>.fnox.toml`. mise links the active store to
@@ -180,6 +181,11 @@ mise bootstrap --yes
 
 # Inspect active persona and generated files
 mise run persona:status
+
+# Delete the *.persona-backup-<id> copies persona:apply leaves behind
+# (-WhatIf lists them without deleting)
+mise run persona:clean-backups -- -WhatIf
+mise run persona:clean-backups
 
 # Edit / re-encrypt a persona with SOPS
 SOPS_AGE_KEY_FILE=~/.config/fnox/age.txt sops personas/commander-lock.yaml
