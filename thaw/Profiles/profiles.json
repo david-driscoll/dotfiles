@@ -2,7 +2,8 @@
   {
     "createdAt" : "2026-12-20T01:34:26Z",
     "id" : "BBEFD33E-D188-4DC5-BFD6-C2592BEFE03F",
-    "modifiedAt" : "2026-12-20T01:34:26Z",
-    "name" : "Default"
+    "modifiedAt" : "2026-12-20T02:02:54Z",
+    "name" : "Default",
+    "reappliesAtLaunchSetting" : true
   }
 ]
