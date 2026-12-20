@@ -74,9 +74,11 @@ SKIP = re.compile("|".join(SKIP_PATTERNS), re.IGNORECASE)
 DOMAIN_SKIP = {
     # Thaw: which section each menu bar item is in, the items and displays it
     # has seen, and onboarding state. Thaw's docs list these as per-Mac, and
-    # it rewrites them while running; its Profiles export is how they move.
+    # it rewrites them while running; its profiles are how they move (the
+    # Profiles folder is linked into this repo as thaw/Profiles).
     "com.stonerl.Thaw": re.compile(
-        r"^MenuBar|MenuBarItems$|Bookmark$|^Display|^KnownDisplays$|^dismissed|^OnboardingVersion$"
+        r"^MenuBar|^(Stranded|Unresponsive|CannotComplete)MenuBarItems$|Bookmark$|^Display|^KnownDisplays$"
+        r"|^dismissed|^OnboardingVersion$"
         r"|^RecordingAlertsReturned$|^SkippedModuleStandIns$"
     ),
 }
