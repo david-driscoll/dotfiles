@@ -428,7 +428,7 @@ link gets relinked, and a real directory in the way gets moved aside
 | `[tools]` (`config.toml`) | every platform | CLI tools mise/aqua can install directly — pinned versions |
 | `[dotfiles]` (`config.toml` + platform layers) | symlinks/copies from repo → `$HOME`, gated per-platform via the layering above | `.zshrc`, `~/.ssh`, `~/.gitconfig` (seeded once, then machine-owned), `.gitconfig.local` (template, every OS), `starship.toml`, `~/.config/powershell`, macOS-only entries (karabiner, linearmouse, 1Password SSH agent), Linux-only entries (`.wslrc`) |
 | `[bootstrap.packages]` (`config.macos.toml`) | macOS only | Homebrew **formulae** mise's registry can't provide, Homebrew **casks** (`brew-cask:`, GUI apps) and Mac App Store apps (`mas:`) |
-| `[bootstrap.settings.macos.*]` (`config.macos.toml`) | macOS only | Dock/Finder/keyboard/trackpad `defaults`, Open at Login items, per-app settings (Alcove, DockDoor, Hidden Bar, LinearMouse) and the menu bar layout (icon order, Hidden Bar sections, "Allow in the Menu Bar", Control Center modules) |
+| `[bootstrap.settings.macos.*]` (`config.macos.toml`) | macOS only | Dock/Finder/keyboard/trackpad `defaults`, Open at Login items, per-app settings (Alcove, DockDoor, Thaw, LinearMouse) and the menu bar layout (icon order, "Allow in the Menu Bar", Control Center modules) |
 | `[bootstrap.user]` (`config.macos.toml`) | macOS only | `login_shell` for `chsh` |
 
 ### Lockfile and version bumps
@@ -676,10 +676,13 @@ generated `menu bar layout` region in place (a launchd agent does it daily);
 it never commits, so review `git diff` before you do.
 
 **Apply settings and see them** — `mise bootstrap macos defaults apply` never
-restarts anything, and Hidden Bar, menu bar icons and the Dock only read
-their settings at launch. `mise run mac:defaults` applies them, then restarts
-Dock/Finder/Control Center and relaunches running menu bar apps whose values
-changed; other apps are listed for you to relaunch (`--dry-run` previews).
+stops or restarts anything. Thaw, menu bar icons and the Dock only read
+their settings at launch, and an app that is running while its settings change
+can write its old values back when it quits. `mise run mac:defaults` quits the
+running apps whose values will change, applies, reopens them, and restarts
+Dock/Finder/Control Center (`--dry-run` previews). Apps are asked to quit, not
+killed, so one with unsaved work may prompt; `--menu-bar-only` leaves apps
+with windows open and lists them instead.
 
 **Roll back the pwsh login shell** (macOS) back to zsh:
 
