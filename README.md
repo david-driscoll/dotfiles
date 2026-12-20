@@ -680,7 +680,13 @@ in, the bar's appearance and shortcuts aren't plain preferences, so they
 travel in Thaw's saved profiles: `~/Library/Application Support/Thaw/Profiles`
 is a link to `thaw/Profiles` in this repo. After changing them, save the
 profile in Thaw (Settings > Profiles) and commit. Bootstrap restores the
-files; `mise run mac:thaw-profile` then tells Thaw to apply the profile.
+files; `mise run mac:thaw-profile` then applies the profile, and
+`mise run mac:defaults` does the same at the end of its run when Thaw's
+layout or appearance differs from it. Both run a Shortcut named
+"Apply Thaw Profile", which you make once in Shortcuts: add Thaw's "Apply
+Menu Bar Profile" action and pick the profile. Without it `mac:defaults`
+reports what differs and you apply the profile in Thaw's Settings > Profiles.
+(Thaw's `thaw://apply-profile` link doesn't work from a shell.)
 
 **Apply settings and see them** — `mise bootstrap macos defaults apply` never
 stops or restarts anything. Thaw, menu bar icons and the Dock only read
