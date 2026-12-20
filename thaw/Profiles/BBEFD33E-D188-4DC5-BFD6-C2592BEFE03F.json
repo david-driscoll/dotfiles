@@ -572,6 +572,9 @@
     },
     "itemOrder" : {
       "alwaysHidden" : [
+        "com.virtualhere.vhusbd:Item-0",
+        "org.pqrs.Karabiner-Console-User-Server:menu",
+        "com.microsoft.teams2:Item-0",
         "com.anthropic.claudefordesktop:Item-0",
         "com.ethanbills.DockDoor:Item-0",
         "com.henrikruscon.Alcove:Alcove",
@@ -592,7 +595,7 @@
         "com.stonerl.Thaw:Thaw.ControlItem.Visible",
         "com.1password.1password:Item-0",
         "com.jetbrains.toolbox:Item-0",
-        "com.apple.TextInputMenuAgent:Show Emoji & Symbols",
+        "com.apple.TextInputMenuAgent:Item-0",
         "com.apple.systemuiserver:com.apple.menuextra.TimeMachine",
         "com.stonerl.Thaw.extra.timemachine:Thaw.Extra.TimeMachine",
         "com.apple.systemuiserver:Siri",
@@ -615,7 +618,7 @@
       "com.apple.MenuBarAgent:com.apple.menuextra.display" : "visible",
       "com.apple.MenuBarAgent:com.apple.menuextra.sound" : "visible",
       "com.apple.MenuBarAgent:com.apple.menuextra.wifi" : "visible",
-      "com.apple.TextInputMenuAgent:Show Emoji & Symbols" : "visible",
+      "com.apple.TextInputMenuAgent:Item-0" : "visible",
       "com.apple.systemuiserver:Siri" : "visible",
       "com.apple.systemuiserver:com.apple.menuextra.TimeMachine" : "visible",
       "com.apple.weather.menu:Weather" : "visible",
@@ -626,12 +629,15 @@
       "com.jetbrains.toolbox:Item-0" : "visible",
       "com.lujjjh.LinearMouse:Item-0" : "alwaysHidden",
       "com.microsoft.Headlamp:Item-0" : "hidden",
+      "com.microsoft.teams2:Item-0" : "alwaysHidden",
       "com.stonerl.Thaw.extra.timemachine:Thaw.Extra.TimeMachine" : "visible",
       "com.stonerl.Thaw.module.widgets:Thaw.Widget.Preview" : "hidden",
       "com.stonerl.Thaw:Thaw.ControlItem.Visible" : "visible",
+      "com.virtualhere.vhusbd:Item-0" : "alwaysHidden",
       "io.netbird.client:Item-0" : "visible",
       "io.tailscale.ipn.macsys:Item-0" : "visible",
       "nz.co.pixeleyes.AutoMounter:Item-0" : "alwaysHidden",
+      "org.pqrs.Karabiner-Console-User-Server:menu" : "alwaysHidden",
       "pro.betterdisplay.BetterDisplay:Item-0" : "hidden"
     },
     "newItemsPlacement" : {
@@ -646,6 +652,9 @@
     ],
     "savedSectionOrder" : {
       "alwaysHidden" : [
+        "com.virtualhere.vhusbd:Item-0",
+        "org.pqrs.Karabiner-Console-User-Server:menu",
+        "com.microsoft.teams2:Item-0",
         "com.anthropic.claudefordesktop:Item-0",
         "com.ethanbills.DockDoor:Item-0",
         "com.henrikruscon.Alcove:Alcove",
@@ -666,7 +675,7 @@
         "com.stonerl.Thaw:Thaw.ControlItem.Visible",
         "com.1password.1password:Item-0",
         "com.jetbrains.toolbox:Item-0",
-        "com.apple.TextInputMenuAgent:Show Emoji & Symbols",
+        "com.apple.TextInputMenuAgent:Item-0",
         "com.apple.systemuiserver:com.apple.menuextra.TimeMachine",
         "com.stonerl.Thaw.extra.timemachine:Thaw.Extra.TimeMachine",
         "com.apple.systemuiserver:Siri",
@@ -680,7 +689,7 @@
       ]
     }
   },
-  "modifiedAt" : "2026-12-20T01:34:26Z",
+  "modifiedAt" : "2026-12-20T02:02:54Z",
   "name" : "Default",
   "spacingApplyMode" : "relaunchApps",
   "storesAlwaysHiddenSection" : true,

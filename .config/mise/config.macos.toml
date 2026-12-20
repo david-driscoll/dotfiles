@@ -763,25 +763,21 @@ arg "[b]" help="Host folder name to compare against (default: the other one)"
 run = '~/dotfiles/setup/inventory/mac-inventory.sh diff "${usage_a:-}" "${usage_b:-}"'
 
 [tasks."mac:defaults"]
-description = "Apply [bootstrap.settings.macos]: quit the running apps whose settings change (Thaw, VLC, ...), apply, reopen them and restart the Dock — --dry-run previews, --menu-bar-only leaves apps with windows open"
+description = "Apply [bootstrap.settings.macos]: quit the running apps whose settings change (Thaw, VLC, ...), apply, reopen them and restart the Dock, then apply Thaw's saved profile (through the 'Apply Thaw Profile' Shortcut) if its layout or appearance differs — --dry-run previews, --menu-bar-only leaves apps with windows open"
 run = "~/dotfiles/setup/apply-macos-defaults.py"
 
 [tasks."mac:status"]
 description = "Show where this Mac differs from [bootstrap.packages] and [tools] (read-only)"
 run = "~/dotfiles/setup/inventory/mac-inventory.sh status"
 
-## Applies the Thaw profile stored in thaw/Profiles (the first one listed, or
-## the one named). Thaw must be running with Profiles turned on; it applies
-## the layout, appearance and settings the profile holds.
+## Applies the Thaw profile stored in thaw/Profiles by running the Shortcut
+## "Apply Thaw Profile": make it once in Shortcuts with Thaw's "Apply Menu Bar
+## Profile" action and pick the profile. Thaw must be running. (Thaw's
+## thaw://apply-profile link does nothing from a shell: Thaw can't identify
+## the sender, and it needs Settings URI on, which stays off here.)
 [tasks."mac:thaw-profile"]
-description = "Apply the Thaw profile stored in this repo (thaw/Profiles) to the running Thaw — pass a profile name to pick one"
-usage = 'arg "[name]" help="Profile name (default: the first one in profiles.json)"'
-run = '''
-id=$(/usr/bin/python3 -c 'import json,sys; ps=json.load(open(sys.argv[1])); n=sys.argv[2]; print(next((p["id"] for p in ps if not n or p["name"]==n),""))' ~/dotfiles/thaw/Profiles/profiles.json "${usage_name:-}")
-[ -n "$id" ] || { echo "no such Thaw profile: ${usage_name:-(none saved)}" >&2; exit 1; }
-open -g "thaw://apply-profile?profile-id=$id"
-echo "asked Thaw to apply profile $id"
-'''
+description = "Apply the Thaw profile stored in this repo (thaw/Profiles) to the running Thaw, through the Shortcut named 'Apply Thaw Profile'"
+run = 'shortcuts run "Apply Thaw Profile" && echo "Thaw applied the profile"'
 
 ## Same as the daily capture-app-defaults agent, run by hand. From Terminal it
 ## can also read sandboxed apps' settings, which the agent has to skip.
