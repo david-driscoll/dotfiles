@@ -202,6 +202,13 @@ restart = "never"
 ## macOS lets nothing but MDM grant those, so the script opens the pane for a
 ## missing one. It does nothing once all three are in place.
 ##
+## pre-dotfiles: [dotfiles] links Thaw's Profiles folder into this repo and
+## mise won't replace a real folder with a link. Thaw makes that folder the
+## first time it runs, so the hook clears the way: an empty one is removed,
+## one holding profiles is moved to "Profiles.before-dotfiles" beside it
+## (import those from Settings > Profiles if you want them). It does nothing
+## once the link is in place.
+##
 ## pre-user: the login shell is mise's own pwsh (see [bootstrap.user] below),
 ## but bootstrap sets the login shell (step 15) BEFORE it installs [tools]
 ## (step 16). Installing powershell here, right before the user step, means
@@ -250,6 +257,22 @@ post-packages = [
         defaultbrowser "$browser"
     else
         echo "defaultbrowser not installed; skipping default browser" >&2
+    fi
+    ''',
+]
+pre-dotfiles = [
+    '''
+    profiles="$HOME/Library/Application Support/Thaw/Profiles"
+    if [ -d "$profiles" ] && [ ! -L "$profiles" ]; then
+        if rmdir "$profiles" 2>/dev/null; then
+            :
+        elif [ -e "$profiles.before-dotfiles" ]; then
+            echo "thaw: $profiles and $profiles.before-dotfiles both exist; move one away and rerun" >&2
+            exit 1
+        else
+            mv "$profiles" "$profiles.before-dotfiles"
+            echo "thaw: moved this Mac's profiles to $profiles.before-dotfiles"
+        fi
     fi
     ''',
 ]
@@ -341,9 +364,12 @@ three_finger_drag = false
 ## here. Which section each icon sits in, the menu bar appearance and the
 ## Thaw Bar layout are per-Mac state or binary blobs in its plist, and Thaw
 ## rewrites them itself, so the capture script leaves them out
-## (DOMAIN_SKIP). Carry those between Macs with Thaw's own Settings >
-## Profiles > Save Current / Export Profiles... / Import Profiles... Its
-## Accessibility grant (and optional Screen Recording) is per Mac too.
+## (DOMAIN_SKIP). Those travel in Thaw's saved profiles instead: the
+## Profiles folder is linked into this repo (thaw/Profiles, see [dotfiles]).
+## After changing the layout or appearance, Settings > Profiles > Save
+## Current (or update the profile) puts it in the repo; on the other Mac,
+## `mise run mac:thaw-profile` applies it. Its Accessibility grant (and
+## optional Screen Recording) is per Mac too.
 ##
 ## Not here, on purpose:
 ## - Karabiner-Elements, LinearMouse: JSON config files, see [dotfiles].
@@ -486,12 +512,14 @@ menuBarVisibilityMode = "\"always\""
 showInMenuBar = true
 
 [bootstrap.settings.macos.defaults."com.stonerl.Thaw"]
+AlwaysUseAppIconForMenuBarItems = false
 AutoZenWhileSharingScreen = true
 EnableAlwaysHiddenSection = true
 EnabledModules = ["automation", "triggers"]
 EnableModuleStandIns = false
 EnableTextInputTakeover = false
 EnableTimeMachineTakeover = false
+SectionDividerStyle = 2
 SettingsAppearance = 3
 SettingsURIEnabled = false
 SimpleMode = false
@@ -510,7 +538,7 @@ VLCFullscreenAssociatedWindowRect = "{{0, 0}, {3840, 1600}}"
 
 ## Menu bar layout: which icons show and in what order. Which of Thaw's
 ## sections (visible, hidden, always hidden) an icon sits in is not here:
-## Thaw keeps that itself (see the per-app settings above). The entries are
+## Thaw keeps that in its profile (see the per-app settings above). The entries are
 ##   NSStatusItem Preferred Position <name>  icon order (points from the right)
 ##   NSStatusItem VisibleCC <name>           System Settings > Menu Bar >
 ##                                           "Allow in the Menu Bar"
@@ -619,6 +647,7 @@ defaults_entries = [
     { domain = "com.microsoft.rdc.macos", key = "NSStatusItem Preferred Position Item-0", value = 6079.0 },
     { domain = "com.microsoft.teams2", key = "NSStatusItem Preferred Position Item-0", value = 403.0 },
     { domain = "com.microsoft.teams2", key = "NSStatusItem VisibleCC Item-0", value = true },
+    { domain = "com.stonerl.Thaw", key = "NSStatusItem Visible Thaw.ControlItem.AlwaysHidden", value = true },
     { domain = "com.stonerl.Thaw", key = "NSStatusItem Visible Thaw.ControlItem.Hidden", value = true },
     { domain = "com.stonerl.Thaw", key = "NSStatusItem Visible Thaw.ControlItem.Visible", value = true },
     { domain = "com.stonerl.Thaw", key = "NSStatusItem VisibleCC Item-0", value = false },
@@ -704,6 +733,13 @@ login_shell = "{{env.HOME}}/.local/share/mise/installs/powershell/latest/pwsh"
 # so edits land in the repo. Devices match on vendor/product id only: the
 # MX Master serial number is left out of the committed copy.
 "~/.config/linearmouse/linearmouse.json" = { source = "~/dotfiles/linearmouse/linearmouse.json" }
+# Thaw's saved profiles: menu bar layout (which section each icon is in),
+# appearance, shortcuts and most settings. The whole folder is linked, so
+# Settings > Profiles > Save Current writes into the repo. Thaw's docs say
+# to quit it before replacing this folder, and a restored profile is only
+# listed, not applied: run `mise run mac:thaw-profile` (or Settings >
+# Profiles > Apply) after bootstrap.
+"~/Library/Application Support/Thaw/Profiles" = { source = "~/dotfiles/thaw/Profiles" }
 
 ## mac:* tasks — inventory and drift between this Mac, the other Mac, and the
 ## config above. All read-only. Snapshots list installed software, so they go
@@ -733,6 +769,19 @@ run = "~/dotfiles/setup/apply-macos-defaults.py"
 [tasks."mac:status"]
 description = "Show where this Mac differs from [bootstrap.packages] and [tools] (read-only)"
 run = "~/dotfiles/setup/inventory/mac-inventory.sh status"
+
+## Applies the Thaw profile stored in thaw/Profiles (the first one listed, or
+## the one named). Thaw must be running with Profiles turned on; it applies
+## the layout, appearance and settings the profile holds.
+[tasks."mac:thaw-profile"]
+description = "Apply the Thaw profile stored in this repo (thaw/Profiles) to the running Thaw — pass a profile name to pick one"
+usage = 'arg "[name]" help="Profile name (default: the first one in profiles.json)"'
+run = '''
+id=$(/usr/bin/python3 -c 'import json,sys; ps=json.load(open(sys.argv[1])); n=sys.argv[2]; print(next((p["id"] for p in ps if not n or p["name"]==n),""))' ~/dotfiles/thaw/Profiles/profiles.json "${usage_name:-}")
+[ -n "$id" ] || { echo "no such Thaw profile: ${usage_name:-(none saved)}" >&2; exit 1; }
+open -g "thaw://apply-profile?profile-id=$id"
+echo "asked Thaw to apply profile $id"
+'''
 
 ## Same as the daily capture-app-defaults agent, run by hand. From Terminal it
 ## can also read sandboxed apps' settings, which the agent has to skip.

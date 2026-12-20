@@ -675,6 +675,13 @@ repo is public.
 generated `menu bar layout` region in place (a launchd agent does it daily);
 it never commits, so review `git diff` before you do.
 
+**Thaw's layout and appearance** — which section each menu bar icon sits
+in, the bar's appearance and shortcuts aren't plain preferences, so they
+travel in Thaw's saved profiles: `~/Library/Application Support/Thaw/Profiles`
+is a link to `thaw/Profiles` in this repo. After changing them, save the
+profile in Thaw (Settings > Profiles) and commit. Bootstrap restores the
+files; `mise run mac:thaw-profile` then tells Thaw to apply the profile.
+
 **Apply settings and see them** — `mise bootstrap macos defaults apply` never
 stops or restarts anything. Thaw, menu bar icons and the Dock only read
 their settings at launch, and an app that is running while its settings change
