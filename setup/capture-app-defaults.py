@@ -13,15 +13,14 @@ current settings, and touches nothing else in the file. It never runs
 `defaults write` and never commits: the change waits in `git diff` for you to
 review. The daily dev.mise.capture-app-defaults agent runs this form. Apps
 whose plist isn't on this Mac keep their block as it is. Values keyed by app
-bundle id (PER_APP_KEYS, e.g. Hidden Bar's sections) are merged: this Mac
+bundle id (PER_APP_KEYS; none at present) are merged: this Mac
 updates the apps it has, and the other Mac's apps keep their entries. The
 maps among them go in sub-tables after the block, one app per line. Blocks
 that sit next to each other are kept in bundle-id order, keys in key order.
 
 --write also regenerates the "menu bar layout" region (between the
 `## >>> menu bar layout` and `## <<< menu bar layout` lines): every menu-bar
-icon's position (`NSStatusItem Preferred Position <name>`, which also decides
-which side of Hidden Bar's separators it sits on), its System Settings >
+icon's position (`NSStatusItem Preferred Position <name>`), its System Settings >
 Menu Bar "Allow in the Menu Bar" switch (`NSStatusItem VisibleCC <name>`),
 and Control Center's per-Mac module settings (Wi-Fi, Sound, Battery, ...,
 `-currentHost`), plus System Settings > Menu Bar itself (MENUBAR_SETTINGS:
@@ -71,6 +70,16 @@ SKIP_PATTERNS = [
     r"^MASConfirmations$|^PathAt",
 ]
 SKIP = re.compile("|".join(SKIP_PATTERNS), re.IGNORECASE)
+# Extra keys to leave out for one app (matched case-sensitively).
+DOMAIN_SKIP = {
+    # Thaw: which section each menu bar item is in, the items and displays it
+    # has seen, and onboarding state. Thaw's docs list these as per-Mac, and
+    # it rewrites them while running; its Profiles export is how they move.
+    "com.stonerl.Thaw": re.compile(
+        r"^MenuBar|MenuBarItems$|Bookmark$|^Display|^KnownDisplays$|^dismissed|^OnboardingVersion$"
+        r"|^RecordingAlertsReturned$|^SkippedModuleStandIns$"
+    ),
+}
 # Values holding UUIDs (calendar, device, window ids) are local to one Mac.
 UUID = re.compile(r"[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}", re.IGNORECASE)
 
@@ -130,7 +139,8 @@ def capture(domain: str):
         return None
     kept, dropped = [], []
     for k in sorted(prefs, key=str.lower):
-        v = toml_value(prefs[k]) if not SKIP.search(k) else None
+        skip = SKIP.search(k) or (domain in DOMAIN_SKIP and DOMAIN_SKIP[domain].search(k))
+        v = toml_value(prefs[k]) if not skip else None
         if v is not None and UUID.search(v):
             v = None
         (kept if v is not None else dropped).append((k, v))
@@ -143,12 +153,10 @@ def capture(domain: str):
 # and keys are sorted so both Macs write the same text. The maps among them are
 # written as sub-tables ([...defaults."<bundle-id>".<key>], one app per line)
 # after the block's own keys, so a diff shows the apps that changed.
-PER_APP_KEYS = {
-    "com.dwarvesv.minimalbar": {
-        "pinnedSections",  # Hidden Bar section per app: 0 shown, 1 hidden, 2 always hidden
-        "nativeVisibilityLastSections",
-        "pinnedDragLocks",  # apps locked to their section
-    },
+PER_APP_KEYS: dict[str, set[str]] = {
+    # Hidden Bar's pinnedSections / nativeVisibilityLastSections / pinnedDragLocks
+    # were the only ones; Thaw, which replaced it, keeps its layout out of reach
+    # (see DOMAIN_SKIP). Add "<bundle id>": {"<key>", ...} to use this again.
 }
 _DICT_ITEM = re.compile(r'"((?:[^"\\]|\\.)*)" = (-?\d+(?:\.\d+)?|true|false|"(?:[^"\\]|\\.)*")')
 _LIST_ITEM = re.compile(r'"((?:[^"\\]|\\.)*)"')

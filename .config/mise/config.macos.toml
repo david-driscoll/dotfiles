@@ -105,7 +105,7 @@ restart = "never"
 # --- Input, window & display utilities ---
 "brew-cask:karabiner-elements" = "latest"
 "brew-cask:linearmouse" = "latest"
-"brew-cask:hiddenbar" = "latest"
+"brew-cask:thaw" = "latest" # menu bar manager (replaced Hidden Bar); Thaw 3 needs macOS 27
 "brew-cask:alcove" = "latest"
 "brew-cask:dockdoor" = "latest"
 "brew-cask:betterdisplay" = "latest"
@@ -189,7 +189,8 @@ restart = "never"
 "brew-cask:font-cascadia-mono" = "latest"
 "brew-cask:font-cascadia-code" = "latest"
 
-## post-packages: apps installed outside [bootstrap.packages].
+## post-packages: apps installed outside [bootstrap.packages], and one
+## removed: the first hook uninstalls the Hidden Bar cask that Thaw replaced.
 ## NetBird uses its official installer, which refuses to run over an existing
 ## install, so the hook only runs it when NetBird's pkg isn't there; it first
 ## removes a Homebrew-installed netbird/netbird-ui, which the installer would
@@ -209,6 +210,15 @@ restart = "never"
 ## pinned version is installed, so it's cheap on every rerun.
 [bootstrap.hooks]
 post-packages = [
+    # Hidden Bar was replaced by Thaw (brew-cask:thaw above). mise installs what
+    # is declared but never uninstalls what was dropped, so remove the old cask
+    # here. Does nothing once it is gone; its preferences file is left alone.
+    '''
+    if brew list --cask hiddenbar >/dev/null 2>&1; then
+        pkill -x "Hidden Bar" 2>/dev/null || true
+        brew uninstall --cask hiddenbar
+    fi
+    ''',
     '''
     if brew list --cask netbird-ui >/dev/null 2>&1; then brew uninstall --cask netbird-ui; fi
     if brew list --formula netbird >/dev/null 2>&1; then
@@ -249,9 +259,10 @@ pre-user = [
 
 ## macOS settings. `mise bootstrap macos defaults status` shows drift and
 ## `... apply` writes it (also part of a plain `mise bootstrap`). mise only
-## ever writes the keys listed; it never deletes one, and it doesn't restart
-## apps, so quit an app before applying its block or it may write its old
-## in-memory values back. These use the [bootstrap.settings.macos.*]
+## ever writes the keys listed; it never deletes one, and it doesn't stop or
+## restart apps, so an app that is running when its block is applied may write
+## its old in-memory values back. `mise run mac:defaults` handles that: it
+## quits the running apps it changes, applies, and reopens them. These use the [bootstrap.settings.macos.*]
 ## spelling: the older [bootstrap.macos.dock|finder|...] names are
 ## deprecated (warnings from mise 2027.5, ignored from 2028.5).
 ##
@@ -308,9 +319,9 @@ apps = [
     "/Applications/AutoMounter.app",
     "/Applications/BetterDisplay.app",
     "/Applications/DockDoor.app",
-    "/Applications/Hidden Bar.app",
     "/Applications/LinearMouse.app",
     "/Applications/Magnet.app",
+    "/Applications/Thaw.app",
 ]
 
 [bootstrap.settings.macos.trackpad]
@@ -324,14 +335,15 @@ three_finger_drag = false
 ## `setup/capture-app-defaults.py <bundle-id>`, which leaves out window and
 ## menu-bar positions, updater state, licences, tokens, launch-at-login and
 ## Mac-local ids. The daily agent below refreshes these blocks; to do it now,
-## run `mise run mac:capture-defaults`. Hidden Bar can be sandboxed
-## (CheeseSandwich's 1.13.1 keeps its file under ~/Library/Containers,
-## Applejack's 1.13.4 doesn't), so launch it once on a new Mac before applying.
-## Its per-app maps (pinnedSections, nativeVisibilityLastSections,
-## pinnedDragLocks) are merged, not replaced: each Mac updates the apps it
-## has and keeps the other Mac's apps' sections as they are. The two maps are
-## sub-tables after the block ([...defaults."com.dwarvesv.minimalbar".<key>],
-## one app per line) so a diff shows which apps changed.
+## run `mise run mac:capture-defaults`.
+##
+## Thaw (menu bar manager, com.stonerl.Thaw): only its plain switches are
+## here. Which section each icon sits in, the menu bar appearance and the
+## Thaw Bar layout are per-Mac state or binary blobs in its plist, and Thaw
+## rewrites them itself, so the capture script leaves them out
+## (DOMAIN_SKIP). Carry those between Macs with Thaw's own Settings >
+## Profiles > Save Current / Export Profiles... / Import Profiles... Its
+## Accessibility grant (and optional Screen Recording) is per Mac too.
 ##
 ## Not here, on purpose:
 ## - Karabiner-Elements, LinearMouse: JSON config files, see [dotfiles].
@@ -344,102 +356,6 @@ three_finger_drag = false
 ## - Autostarter: its list lives in a per-Mac ByHost plist inside its group
 ##   container (with the Mac's serial number), out of mise's reach.
 ## - Stats: not launched on CheeseSandwich yet, so nothing to capture.
-[bootstrap.settings.macos.defaults."com.dwarvesv.minimalbar"]
-alwaysHiddenSectionEnabled = true
-areSeparatorsHidden = true
-isAutoHide = true
-isShowPreferences = true
-legacyLoginItemReset = true
-newAppDefaultSection = 0
-numberOfSecondForAutoHide = 30.0
-pinnedDragLocks = ["com.1password.1password", "com.apple.backgroundtaskmanagement.agent", "com.apple.chronod", "com.apple.sharingd", "com.apple.wifi.WiFiAgent"]
-presentationModeActive = false
-rightClickAction = "showMenu"
-stealthExpandIconEnabled = false
-useFullStatusBarOnExpandEnabled = true
-
-[bootstrap.settings.macos.defaults."com.dwarvesv.minimalbar".nativeVisibilityLastSections]
-"app.zen-browser.plugincontainer" = 0
-"app.zen-browser.zen-gpu-helper" = 0
-"com.1password.1password" = 1
-"com.anthropic.claudefordesktop" = 1
-"com.apple.backgroundtaskmanagement.agent" = 0
-"com.apple.calaccessd" = 0
-"com.apple.chronod" = 0
-"com.apple.controlcenter" = 2
-"com.apple.controlstrip" = 0
-"com.apple.news" = 0
-"com.apple.passd" = 0
-"com.apple.photolibraryd" = 0
-"com.apple.sharingd" = 0
-"com.apple.systemuiserver" = 1
-"com.apple.TelephonyUtilities" = 0
-"com.apple.TextInputMenuAgent" = 1
-"com.apple.UIKitSystemApp" = 0
-"com.apple.universalcontrol" = 0
-"com.apple.weather.menu" = 1
-"com.apple.wifi.WiFiAgent" = 0
-"com.crowdcafe.windowmagnet" = 0
-"com.displaylink.DisplayLinkUserAgent" = 0
-"com.docker.helper" = 0
-"com.electron.dockerdesktop" = 1
-"com.ethanbills.DockDoor" = 2
-"com.henrikruscon.Alcove" = 2
-"com.if.Amphetamine" = 2
-"com.jetbrains.app.daemon" = 0
-"com.jetbrains.toolbox" = 1
-"com.lujjjh.LinearMouse" = 2
-"com.microsoft.Headlamp" = 1
-"com.microsoft.VSCodeInsiders.helper" = 0
-"company.thebrowser.browser.helper" = 0
-"dev.warp.Warp-Stable" = 0
-"io.netbird.client" = 1
-"io.tailscale.ipn.macsys" = 1
-"keybase.Electron" = 1
-"keybase.Installer2" = 0
-"nz.co.pixeleyes.AutoMounter" = 0
-"pro.betterdisplay.BetterDisplay" = 1
-"sh.paseo.desktop.helper.Plugin" = 0
-
-[bootstrap.settings.macos.defaults."com.dwarvesv.minimalbar".pinnedSections]
-"app.zen-browser.plugincontainer" = 0
-"app.zen-browser.zen-gpu-helper" = 0
-"com.1password.1password" = 0
-"com.anthropic.claudefordesktop" = 1
-"com.apple.backgroundtaskmanagement.agent" = 0
-"com.apple.calaccessd" = 0
-"com.apple.chronod" = 0
-"com.apple.controlcenter" = 2
-"com.apple.controlstrip" = 0
-"com.apple.news" = 1
-"com.apple.passd" = 0
-"com.apple.photolibraryd" = 0
-"com.apple.sharingd" = 0
-"com.apple.systemuiserver" = 1
-"com.apple.TelephonyUtilities" = 0
-"com.apple.TextInputMenuAgent" = 1
-"com.apple.UIKitSystemApp" = 0
-"com.apple.universalcontrol" = 0
-"com.apple.weather.menu" = 0
-"com.apple.wifi.WiFiAgent" = 0
-"com.crowdcafe.windowmagnet" = 0
-"com.docker.helper" = 0
-"com.electron.dockerdesktop" = 1
-"com.ethanbills.DockDoor" = 2
-"com.henrikruscon.Alcove" = 2
-"com.if.Amphetamine" = 2
-"com.jetbrains.app.daemon" = 0
-"com.jetbrains.toolbox" = 0
-"com.lujjjh.LinearMouse" = 2
-"com.microsoft.Headlamp" = 0
-"com.microsoft.VSCodeInsiders.helper" = 0
-"dev.warp.Warp-Stable" = 0
-"io.netbird.client" = 0
-"io.tailscale.ipn.macsys" = 0
-"nz.co.pixeleyes.AutoMounter" = 2
-"pro.betterdisplay.BetterDisplay" = 1
-"sh.paseo.desktop.helper.Plugin" = 0
-
 [bootstrap.settings.macos.defaults."com.ethanbills.DockDoor"]
 aeroShakeAction = "none"
 allowDynamicImageSizing = true
@@ -569,6 +485,18 @@ warnOnLowConnectBattery = true
 menuBarVisibilityMode = "\"always\""
 showInMenuBar = true
 
+[bootstrap.settings.macos.defaults."com.stonerl.Thaw"]
+AutoZenWhileSharingScreen = true
+EnableAlwaysHiddenSection = true
+EnabledModules = ["automation", "triggers"]
+EnableModuleStandIns = false
+EnableTextInputTakeover = false
+EnableTimeMachineTakeover = false
+SettingsAppearance = 3
+SettingsURIEnabled = false
+SimpleMode = false
+ZenModeWhileRecording = true
+
 [bootstrap.settings.macos.defaults."io.getpurge.app"]
 "filter.appCaches" = "safe"
 hasCompletedOnboarding = true
@@ -580,9 +508,9 @@ language = "auto"
 VideoEffectSelectedProfile = 0
 VLCFullscreenAssociatedWindowRect = "{{0, 0}, {3840, 1600}}"
 
-## Menu bar layout: which icons show, in what order, and so which side of
-## Hidden Bar's separators they sit on (left of `hiddenbar_separate` hides on
-## collapse, left of `hiddenbar_terminate` is always hidden). The entries are
+## Menu bar layout: which icons show and in what order. Which of Thaw's
+## sections (visible, hidden, always hidden) an icon sits in is not here:
+## Thaw keeps that itself (see the per-app settings above). The entries are
 ##   NSStatusItem Preferred Position <name>  icon order (points from the right)
 ##   NSStatusItem VisibleCC <name>           System Settings > Menu Bar >
 ##                                           "Allow in the Menu Bar"
@@ -596,7 +524,7 @@ VLCFullscreenAssociatedWindowRect = "{{0, 0}, {3840, 1600}}"
 ## Only icons of apps installed or running on the capturing Mac (and Apple's)
 ## are taken. Apps and Control Center read these when they start, so after
 ## `mise bootstrap` log out and back in to see them. Generated: edit the
-## icons in the menu bar (Cmd-drag, Hidden Bar, System Settings) and let the
+## icons in the menu bar (Cmd-drag, Thaw, System Settings) and let the
 ## daily agent, or `mise run mac:capture-defaults`, rewrite this.
 ## >>> menu bar layout
 [bootstrap.settings.macos]
@@ -681,11 +609,6 @@ defaults_entries = [
     { domain = "com.apple.weather.menu", key = "NSStatusItem Preferred Position Item-0", value = 364.0 },
     { domain = "com.crowdcafe.windowmagnet", key = "NSStatusItem Preferred Position Item-0", value = 252.0 },
     { domain = "com.docker.docker", key = "NSStatusItem Preferred Position Item-0", value = 5579.0 },
-    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_expandcollapse", value = 499.0 },
-    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_separate", value = 521.0 },
-    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem Preferred Position hiddenbar_terminate", value = 739.0 },
-    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem VisibleCC hiddenbar_separate", value = false },
-    { domain = "com.dwarvesv.minimalbar", key = "NSStatusItem VisibleCC hiddenbar_terminate", value = true },
     { domain = "com.ethanbills.DockDoor", key = "NSStatusItem Preferred Position Item-0", value = 849.0 },
     { domain = "com.henrikruscon.Alcove", key = "NSStatusItem Preferred Position Alcove", value = 821.0 },
     { domain = "com.henrikruscon.Alcove", key = "NSStatusItem VisibleCC Alcove", value = true },
@@ -696,6 +619,12 @@ defaults_entries = [
     { domain = "com.microsoft.rdc.macos", key = "NSStatusItem Preferred Position Item-0", value = 6079.0 },
     { domain = "com.microsoft.teams2", key = "NSStatusItem Preferred Position Item-0", value = 403.0 },
     { domain = "com.microsoft.teams2", key = "NSStatusItem VisibleCC Item-0", value = true },
+    { domain = "com.stonerl.Thaw", key = "NSStatusItem Visible Thaw.ControlItem.Hidden", value = true },
+    { domain = "com.stonerl.Thaw", key = "NSStatusItem Visible Thaw.ControlItem.Visible", value = true },
+    { domain = "com.stonerl.Thaw", key = "NSStatusItem VisibleCC Item-0", value = false },
+    { domain = "com.stonerl.Thaw", key = "NSStatusItem VisibleCC Thaw.ControlItem.AlwaysHidden", value = true },
+    { domain = "com.stonerl.Thaw", key = "NSStatusItem VisibleCC Thaw.ControlItem.Hidden", value = true },
+    { domain = "com.stonerl.Thaw", key = "NSStatusItem VisibleCC Thaw.ControlItem.Visible", value = true },
     { domain = "com.typewhisper.mac", key = "NSStatusItem Preferred Position Item-0", value = 624.0 },
     { domain = "com.utmapp.UTM", key = "NSStatusItem VisibleCC Item-0", value = false },
     { domain = "eu.exelban.Stats", key = "NSStatusItem Visible Battery", value = false },
@@ -728,7 +657,7 @@ defaults_entries = [
 ## back: discard that hunk (`git restore -p`) rather than committing it.
 ## launchd gives agents no shell PATH, but the script needs only
 ## /usr/bin/python3 and osascript. macOS won't let a launchd agent read
-## another app's sandbox container, so Hidden Bar's block is skipped (and
+## another app's sandbox container, so a sandboxed app's block is skipped (and
 ## logged) by the agent: refresh it by running the script from Terminal.
 ## A block is never emptied, whatever the script can or can't read.
 ## Turn it off: delete this table, then `mise bootstrap services remove
@@ -798,7 +727,7 @@ arg "[b]" help="Host folder name to compare against (default: the other one)"
 run = '~/dotfiles/setup/inventory/mac-inventory.sh diff "${usage_a:-}" "${usage_b:-}"'
 
 [tasks."mac:defaults"]
-description = "Apply [bootstrap.settings.macos] and relaunch the apps whose settings changed (Hidden Bar, Dock, ...) — add --dry-run to preview"
+description = "Apply [bootstrap.settings.macos]: quit the running apps whose settings change (Thaw, VLC, ...), apply, reopen them and restart the Dock — --dry-run previews, --menu-bar-only leaves apps with windows open"
 run = "~/dotfiles/setup/apply-macos-defaults.py"
 
 [tasks."mac:status"]
@@ -806,7 +735,7 @@ description = "Show where this Mac differs from [bootstrap.packages] and [tools]
 run = "~/dotfiles/setup/inventory/mac-inventory.sh status"
 
 ## Same as the daily capture-app-defaults agent, run by hand. From Terminal it
-## can also read sandboxed apps (Hidden Bar) that the agent has to skip.
+## can also read sandboxed apps' settings, which the agent has to skip.
 [tasks."mac:capture-defaults"]
 description = "Refresh the per-app defaults blocks and menu bar layout in config.macos.toml from this Mac (never commits; review git diff)"
 run = "~/dotfiles/setup/capture-app-defaults.py --write"

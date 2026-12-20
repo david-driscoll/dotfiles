@@ -1,13 +1,20 @@
 #!/usr/bin/python3
-"""Apply [bootstrap.settings.macos] and relaunch what needs it to notice."""
-# `mise bootstrap macos defaults apply` writes preferences but never restarts
-# anything, and most apps (Hidden Bar, menu bar icon positions, the Dock) only
-# read them at launch. This asks mise which values differ, applies them, then:
+"""Apply [bootstrap.settings.macos], quitting the apps it changes first."""
+# `mise bootstrap macos defaults apply` writes preferences but never stops or
+# restarts anything. Most apps (Thaw, menu bar icon positions, the Dock)
+# only read them at launch, and an app that is running while its preferences
+# change can write its old in-memory values back when it quits. So this asks
+# mise which values differ, then:
 #
-#   - restarts Dock / Finder / ControlCenter / SystemUIServer if theirs changed
-#   - quits and reopens running menu bar (LSUIElement) apps whose values changed
-#   - lists any other running app that needs a relaunch, rather than closing
-#     its windows for you
+#   1. quits every running app whose values will change
+#   2. applies the settings
+#   3. reopens the apps it quit, and restarts Dock / Finder / ControlCenter /
+#      SystemUIServer if theirs changed
+#
+# Apps are asked to quit, never killed: one with unsaved work may ask about
+# it, and one that doesn't quit in time is left running and reported.
+# `--menu-bar-only` quits only menu bar (LSUIElement) apps and lists running
+# apps with windows instead, with a warning that they may undo their changes.
 #
 # Run it as `mise run mac:defaults`. `--dry-run` shows what would happen.
 from __future__ import annotations
@@ -104,12 +111,17 @@ def is_alive(pid: int) -> bool:
     return True
 
 
-def relaunch(bundle: str, pid: int) -> None:
-    """Quit an app politely, wait for it to exit, and reopen it in the background."""
+def quit_app(bundle: str, pid: int) -> bool:
+    """Quit an app politely and wait for it to exit; False if it is still running."""
     run([OSASCRIPT, "-e", f'tell application id "{bundle}" to quit'])
     deadline = time.monotonic() + QUIT_TIMEOUT_S
     while is_alive(pid) and time.monotonic() < deadline:
         time.sleep(0.1)
+    return not is_alive(pid)
+
+
+def reopen(bundle: str) -> None:
+    """Open an app in the background."""
     run([OPEN, "-g", "-b", bundle])
 
 
@@ -118,8 +130,9 @@ class Plan:
     """What each changed domain needs before the change shows."""
 
     restart: set[str] = field(default_factory=set)  # Apple processes to killall
-    relaunch: dict[str, str] = field(default_factory=dict)  # bundle id -> app name
-    manual: list[str] = field(default_factory=list)  # running apps left to the user
+    relaunch: dict[str, str] = field(default_factory=dict)  # bundle id -> app name, quit and reopened
+    manual: dict[str, str] = field(default_factory=dict)  # bundle id -> app name, left to the user
+    stuck: list[str] = field(default_factory=list)  # apps that didn't quit in time
     logout: list[str] = field(default_factory=list)  # domains read only at login
 
 
@@ -135,14 +148,18 @@ def classify(plan: Plan, domain: str, running: dict[str, int]) -> None:
         if path and is_menu_bar_app(path):
             plan.relaunch[domain] = name
         else:
-            plan.manual.append(name)
+            plan.manual[domain] = name
 
 
-def plan_for(domains: set[str], running: dict[str, int]) -> Plan:
-    """Sort changed domains by what it takes to make each one take effect."""
+def plan_for(domains: set[str], running: dict[str, int], quit_all: bool = True) -> Plan:
+    """Sort changed domains by what it takes to make each one take effect.
+    Without quit_all, running apps with windows are left to the user."""
     plan = Plan()
     for domain in sorted(domains):
         classify(plan, domain, running)
+    if quit_all:
+        plan.relaunch.update(plan.manual)
+        plan.manual = {}
     return plan
 
 
@@ -150,8 +167,12 @@ def report(plan: Plan, dry: bool) -> None:
     """Print what was (or, with --dry-run, would be) restarted."""
     lines = [
         ("would restart" if dry else "restarted", sorted(plan.restart)),
-        ("would relaunch" if dry else "relaunched", list(plan.relaunch.values())),
-        ("relaunch these yourself to see their changes", plan.manual),
+        ("would quit before applying, then reopen" if dry else "quit before applying, then reopened", [n for n in plan.relaunch.values() if n not in plan.stuck]),
+        ("did not quit in time, so may undo their changes (quit them and run this again)", plan.stuck),
+        (
+            "running, so may undo their changes: quit these and run this again",
+            list(plan.manual.values()),
+        ),
         ("log out and back in for", plan.logout),
     ]
     for label, items in lines:
@@ -160,7 +181,10 @@ def report(plan: Plan, dry: bool) -> None:
 
 
 def main(argv: list[str]) -> None:
-    """Apply the defaults mise reports as different, then relaunch what needs it."""
+    """Quit the apps whose defaults differ, apply them, then reopen and restart."""
+    unknown = [a for a in argv if a not in ("--dry-run", "--menu-bar-only")]
+    if unknown:
+        sys.exit(f"unknown argument: {' '.join(unknown)} (usage: mise run mac:defaults [--dry-run] [--menu-bar-only])")
     dry = "--dry-run" in argv
     mise = mise_path()
     domains = pending_domains(mise)
@@ -168,19 +192,26 @@ def main(argv: list[str]) -> None:
         print("all macOS defaults already set; nothing to apply or relaunch")
         return
     print("changing: " + ", ".join(sorted(domains)), flush=True)
-    if dry:
-        print("(dry run: not applying)", flush=True)
-    else:
-        applied = subprocess.run([mise, "bootstrap", "macos", "defaults", "apply"], check=False)  # nosec B603 # nosemgrep
-        if applied.returncode != 0:
-            sys.exit(applied.returncode)
     running = running_apps()
-    plan = plan_for(domains, running)
-    if not dry:
+    plan = plan_for(domains, running, quit_all="--menu-bar-only" not in argv)
+    if dry:
+        print("(dry run: not quitting or applying)", flush=True)
+        report(plan, dry)
+        return
+    for bundle, name in plan.relaunch.items():
+        print(f"quitting {name}", flush=True)
+        if not quit_app(bundle, running[bundle]):
+            plan.stuck.append(name)
+    try:
+        applied = subprocess.run([mise, "bootstrap", "macos", "defaults", "apply"], check=False)  # nosec B603 # nosemgrep
+    finally:
+        # Reopen what was quit even if the apply failed or was interrupted.
         for bundle in plan.relaunch:
-            relaunch(bundle, running[bundle])
-        for proc in sorted(plan.restart):
-            run([KILLALL, proc])
+            reopen(bundle)
+    if applied.returncode != 0:
+        sys.exit(applied.returncode)
+    for proc in sorted(plan.restart):
+        run([KILLALL, proc])
     report(plan, dry)
 
 
