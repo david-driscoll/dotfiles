@@ -11,7 +11,7 @@ service = "fnox-global"
 [daemon]
 enabled = true
 share_across_commands = true
-share_across_worktrees = true
+# share_across_worktrees = true
 socket_scope = "user"
 idle_timeout = "8h"
 cache_ttl = "30m"
