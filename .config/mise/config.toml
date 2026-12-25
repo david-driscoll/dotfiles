@@ -65,7 +65,7 @@ age-plugin-yubikey = "0.6.0"
 # and that signed app is what lets the keychain provider use `touch_id = true`.
 # (The packslip backend can't pick it: fnox doesn't declare it as a variant.)
 [tools."github:jdx/fnox"]
-version = "v1.53.0"
+version = "v1.54.0"
 
 [tools."github:jdx/fnox".platforms]
 macos-arm64 = { asset_pattern = "fnox-touch-id-aarch64-apple-darwin.zip" }
