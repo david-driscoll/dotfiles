@@ -182,7 +182,7 @@ clients may still prompt to unlock when a terminal is available.
 
 Every source is tried in order, and only a key whose public key is an actual SOPS recipient of the persona file is used, so an unrelated key in an earlier source does not block the rest.
 
-Once resolved and verified, the key is stored in the machine's OS keychain entry via `fnox` (replacing the cached key when it rotates). Supported keychains are macOS Keychain, Windows Credential Manager, and Linux Secret Service. If the keychain is unavailable, age identities fall back to a matching local key file or the external `secret_backend`/`secret_key` reference. A local-only persona instead stores `SOPS_AGE_KEY` as age ciphertext and still needs an independently available local identity to decrypt it.
+Once resolved and verified, the key is stored in the machine's OS keychain entry via `fnox` (replacing the cached key when it rotates). Supported keychains are macOS Keychain, Windows Credential Manager, and Linux Secret Service. fnox itself decrypts with the vault key that `secret_backend`/`secret_key` name; the keychain copy is its alternative when the vault is offline or locked (`FNOX_AGE_IDENTITY=keychain`). `local` personas default to the keychain, else a matching local key file. A local-only persona instead stores `SOPS_AGE_KEY` as age ciphertext and still needs an independently available local identity to decrypt it.
 
 The default entry is `fnox-global/age-key`. `PERSONA_KEYCHAIN_SERVICE` and
 `PERSONA_KEYCHAIN_ACCOUNT` override it for both creation and apply.

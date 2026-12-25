@@ -101,8 +101,10 @@ The daemon remains enabled with an 8-hour idle timeout. `cache_ttl = "30m"` is s
 
 Use fnox `[files]` only in the user-level global config and only for a file you explicitly intend to manage as an encrypted secret; do not put machine-local credentials in shared project config. `fnox files write` replaces whatever is at a target path, including a symlink (it does not follow the link). Back up the current target and confirm how to restore it before the first write; removing the fnox entry does not restore overwritten contents. [Files docs](https://fnox.jdx.dev/cli/files.html) · [write behavior](https://fnox.jdx.dev/cli/files/write.html)
 
-The persona age provider uses its bootstrapped OS keychain entry, a matching local
-identity file, or the persona's external key reference. Age-encrypted values
+The persona age provider decrypts with the age key `secret_key` names in the
+persona's vault. `local` personas use the bootstrapped OS keychain entry, else a
+matching local identity file. When the vault is offline or locked, set
+`FNOX_AGE_IDENTITY=keychain` to use the keychain copy. Age-encrypted values
 cannot bootstrap their own decryption; retain an independently available
 identity or recover the keychain entry first. Existing manual key files are not
 moved or deleted. [Age provider](https://fnox.jdx.dev/providers/age.html) · [Touch ID and sync](https://fnox.jdx.dev/guide/sync.html#touch-id-and-the-daemon)

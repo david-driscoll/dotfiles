@@ -514,11 +514,13 @@ showInMenuBar = true
 [bootstrap.settings.macos.defaults."com.stonerl.Thaw"]
 AlwaysUseAppIconForMenuBarItems = false
 AutoZenWhileSharingScreen = true
+ConfirmSpacingRelaunch = true
 EnableAlwaysHiddenSection = true
 EnabledModules = ["automation", "triggers"]
 EnableModuleStandIns = false
 EnableTextInputTakeover = false
 EnableTimeMachineTakeover = false
+Hotkeys = {  }
 SectionDividerStyle = 2
 SettingsAppearance = 3
 SettingsURIEnabled = false
@@ -631,9 +633,8 @@ defaults_entries = [
     { domain = "com.apple.systemuiserver", key = "NSStatusItem Preferred Position Siri", value = 66.0 },
     { domain = "com.apple.systemuiserver", key = "NSStatusItem VisibleCC com.apple.menuextra.TimeMachine", value = true },
     { domain = "com.apple.systemuiserver", key = "NSStatusItem VisibleCC Item-1", value = false },
-    { domain = "com.apple.TextInputMenu", key = "visible", value = true },
-    { domain = "com.apple.TextInputMenuAgent", key = "NSStatusItem Preferred Position Item-0", value = 280.0 },
-    { domain = "com.apple.TextInputMenuAgent", key = "NSStatusItem VisibleCC Item-0", value = true },
+    { domain = "com.apple.TextInputMenu", key = "visible", value = false },
+    { domain = "com.apple.TextInputMenuAgent", key = "NSStatusItem VisibleCC Item-0", value = false },
     { domain = "com.apple.weather.menu", key = "NSStatusItem Preferred Position Item-0", value = 364.0 },
     { domain = "com.crowdcafe.windowmagnet", key = "NSStatusItem Preferred Position Item-0", value = 252.0 },
     { domain = "com.docker.docker", key = "NSStatusItem Preferred Position Item-0", value = 5579.0 },
@@ -665,8 +666,8 @@ defaults_entries = [
     { domain = "io.tailscale.ipn.macsys", key = "NSStatusItem Preferred Position Item-0", value = 471.0 },
     { domain = "NSGlobalDomain", key = "_HIHideMenuBar", value = false },
     { domain = "NSGlobalDomain", key = "userMenuExtraStyle", value = 2 },
-    { domain = "NSGlobalDomain", key = "NSStatusItemSelectionPadding", host = "current", value = 6 },
-    { domain = "NSGlobalDomain", key = "NSStatusItemSpacing", host = "current", value = 6 },
+    { domain = "NSGlobalDomain", key = "NSStatusItemSelectionPadding", host = "current", value = 16 },
+    { domain = "NSGlobalDomain", key = "NSStatusItemSpacing", host = "current", value = 16 },
     { domain = "nz.co.pixeleyes.AutoMounter", key = "NSStatusItem Preferred Position Item-0", value = 684.0 },
     { domain = "org.videolan.vlc", key = "NSStatusItem Preferred Position statusBarItem", value = 6058.0 },
     { domain = "pro.betterdisplay.BetterDisplay", key = "NSStatusItem Preferred Position Item-0", value = 675.0 },

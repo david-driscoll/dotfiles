@@ -257,7 +257,7 @@ organization_id = "org-1"
 
 [providers.age]
 type = "age"
-default_identity = "keychain"
+default_identity = "bitwarden"
 
 [providers.age.recipients]
 trinity = "age1trinity"
@@ -284,7 +284,7 @@ bitwarden = { provider = "bitwarden", value = "age.key/notes" }
     Assert-That ($providers.Contains("default_provider = `"age`"`n") -and $providers -notmatch 'touch_id') 'default_provider is age and Touch ID is off unless set' $providers
     Assert-That ($providers.Contains("`n[providers.op]`ntype = `"1password`"`nvault = `"Zion`"`naccount = `"my.1password.com`"`n")) '1Password provider carries the persona vault and account' $providers
     Assert-That ($providers.Contains("`n[providers.age.recipients]`ntrinity-1 = `"age1pq1trinity`"`nneo = `"age1pq1admin`"`n`n")) 'only post-quantum recipients are kept once one exists, with their original labels' $providers
-    Assert-That ($providers.Contains("default_identity = `"op`"`n") -and $providers.Contains("`nop = { provider = `"op`", value = `"age.key/credential`" }`n")) 'without the keychain the vault identity is the default' $providers
+    Assert-That ($providers.Contains("default_identity = `"op`"`n") -and $providers.Contains("`nop = { provider = `"op`", value = `"age.key/credential`" }`n")) 'the vault identity is the default without the keychain' $providers
 
     Invoke-Render -Platform 'macos' -Machine (New-Machine -SopsProvider 'op' -SopsReference 'age.key/credential') -Persona (New-FnoxPersona -Name 'trinity' -Backend '1password' -AgeKeys @('age1trinity'))
     Assert-That ((Get-Content -LiteralPath $providersFile -Raw) -notmatch '(?m)^vault = ') '1Password provider has no default vault'
@@ -292,19 +292,23 @@ bitwarden = { provider = "bitwarden", value = "age.key/notes" }
     $opPersona.secret_key = 'op://Nebuchadnezzar/age.key/credential'
     Invoke-Render -Platform 'macos' -Machine (New-Machine -SopsProvider 'op' -SopsReference 'op://Nebuchadnezzar/age.key/credential') -Persona $opPersona
     Assert-That ((Get-Content -LiteralPath $providersFile -Raw) -match '(?m)^vault = "Nebuchadnezzar"$') '1Password provider takes the vault from an op:// secret_key'
+    Assert-That ((Get-Content -LiteralPath $providersFile -Raw) -match '(?m)^default_identity = "op"$') 'the vault identity is the default even when the keychain is ready'
 
-    # neo itself: no admin recipients added. gopass mount. A usable age.txt becomes the default identity.
+    # neo itself: no admin recipients added. gopass mount. A usable age.txt is listed, but the vault stays the default.
     Invoke-Render -Platform 'linux' -Machine (New-Machine -KeychainReady $false -AgeFile $true -SopsProvider 'gopass' -SopsReference 'age/neo') -Persona (
         New-FnoxPersona -Name 'neo' -Backend 'gopass' -AgeKeys @('age1neo') -BackendConfig @{ mount = 'team' })
     $providers = (Get-Content -LiteralPath $providersFile -Raw) -replace "`r`n", "`n"
     Assert-That ($providers.Contains("`n[providers.gopass]`ntype = `"gopass`"`nmount = `"team`"`n") -and $providers.Contains("`n[providers.age.recipients]`nneo = `"age1neo`"`n`n")) 'gopass provider with a mount; neo lists only its own keys' $providers
-    Assert-That ($providers.Contains("default_identity = `"file`"`n") -and $providers.Contains("`nfile = `"/home/t/.config/fnox/age.txt`"`ngopass = { provider = `"gopass`", value = `"age/neo`" }`n")) 'a usable age.txt is the default identity when the keychain is not ready' $providers
+    Assert-That ($providers.Contains("default_identity = `"gopass`"`n") -and $providers.Contains("`nfile = `"/home/t/.config/fnox/age.txt`"`ngopass = { provider = `"gopass`", value = `"age/neo`" }`n")) 'the vault identity is the default over a usable age.txt' $providers
 
     # local: no vault provider; a legacy key_source still becomes an identity.
     Invoke-Render -Platform 'linux' -Machine (New-Machine) -Persona (
         New-FnoxPersona -Name 'trinity' -Backend 'local' -AgeKeys @('age1trinity') -KeySource @{ provider = 'op'; value = 'legacy/key' })
     $providers = (Get-Content -LiteralPath $providersFile -Raw) -replace "`r`n", "`n"
     Assert-That ($providers -notmatch '\[providers\.(op|bitwarden|gopass)\]' -and $providers.Contains("`nkeychain = { provider = `"persona-keychain`", value = `"age-key`" }`nop = { provider = `"op`", value = `"legacy/key`" }`n")) 'local persona has no vault provider but keeps a legacy key_source identity' $providers
+    Assert-That ($providers.Contains("default_identity = `"keychain`"`n")) 'a local persona defaults to the keychain identity' $providers
+    Invoke-Render -Platform 'linux' -Machine (New-Machine -KeychainReady $false -AgeFile $true) -Persona (New-FnoxPersona -Name 'trinity' -Backend 'local' -AgeKeys @('age1trinity'))
+    Assert-That ((Get-Content -LiteralPath $providersFile -Raw) -match '(?m)^default_identity = "file"$') 'a local persona falls back to age.txt when the keychain is not ready'
 
     # First stage: before anything is decrypted, the plaintext header of the selected
     # persona's file is enough for fnox to fetch the age key.
