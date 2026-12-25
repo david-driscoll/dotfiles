@@ -74,8 +74,10 @@
 {%- endif -%}
 {%- endif -%}
 
-{#- Default to an identity that is defined below. -#}
-{%- if m.keychain_ready -%}{%- set default_identity = "keychain" -%}
+{#- Default to an identity that is defined below: the vault that secret_key names,
+    else the keychain copy, else age.txt. Local personas have no vault provider. -#}
+{%- if backend != "local" and m.sops_reference != "" -%}{%- set default_identity = m.sops_provider -%}
+{%- elif m.keychain_ready -%}{%- set default_identity = "keychain" -%}
 {%- elif m.age_file_identity -%}{%- set default_identity = "file" -%}
 {%- elif key_source_identity != "" -%}{%- set default_identity = key_source_identity -%}
 {%- else -%}{%- set default_identity = "keychain" -%}
