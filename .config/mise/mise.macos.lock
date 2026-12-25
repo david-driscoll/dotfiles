@@ -87,50 +87,50 @@ backend = "cargo:forgejo-cli"
 specifiers = ["0.7.0"]
 
 [[tools.coder]]
-version = "2.40.3"
+version = "2.40.4"
 backend = "aqua:coder/coder"
-specifiers = ["2.40.3"]
+specifiers = ["2.40.4"]
 
 [tools.coder."platforms.linux-arm64"]
-checksum = "sha256:2047f7d32c3f28a962434cb2a82cc1e07afe8861f32286c66b36c02f53eb3ff9"
-url = "https://github.com/coder/coder/releases/download/v2.40.3/coder_2.40.3_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/coder/coder/releases/assets/924319621"
+checksum = "sha256:2b3f30faaad5d60770b4eb7b64c8de04691a1d295dd388810bccf5a162009804"
+url = "https://github.com/coder/coder/releases/download/v2.40.4/coder_2.40.4_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/coder/coder/releases/assets/930602374"
 provenance = "github-attestations"
 
 [tools.coder."platforms.linux-arm64-musl"]
-checksum = "sha256:2047f7d32c3f28a962434cb2a82cc1e07afe8861f32286c66b36c02f53eb3ff9"
-url = "https://github.com/coder/coder/releases/download/v2.40.3/coder_2.40.3_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/coder/coder/releases/assets/924319621"
+checksum = "sha256:2b3f30faaad5d60770b4eb7b64c8de04691a1d295dd388810bccf5a162009804"
+url = "https://github.com/coder/coder/releases/download/v2.40.4/coder_2.40.4_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/coder/coder/releases/assets/930602374"
 provenance = "github-attestations"
 
 [tools.coder."platforms.linux-x64"]
-checksum = "sha256:8eeac81e084bf686bbb6a49c520b75270d760cb23d8c80f095ba5c9600cf0f4e"
-url = "https://github.com/coder/coder/releases/download/v2.40.3/coder_2.40.3_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/coder/coder/releases/assets/924319129"
+checksum = "sha256:37dca976518546702595ae758dbdb9620fcb95ab62ee7951bc0efda009dd3d8a"
+url = "https://github.com/coder/coder/releases/download/v2.40.4/coder_2.40.4_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/coder/coder/releases/assets/930601759"
 provenance = "github-attestations"
 
 [tools.coder."platforms.linux-x64-musl"]
-checksum = "sha256:8eeac81e084bf686bbb6a49c520b75270d760cb23d8c80f095ba5c9600cf0f4e"
-url = "https://github.com/coder/coder/releases/download/v2.40.3/coder_2.40.3_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/coder/coder/releases/assets/924319129"
+checksum = "sha256:37dca976518546702595ae758dbdb9620fcb95ab62ee7951bc0efda009dd3d8a"
+url = "https://github.com/coder/coder/releases/download/v2.40.4/coder_2.40.4_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/coder/coder/releases/assets/930601759"
 provenance = "github-attestations"
 
 [tools.coder."platforms.macos-arm64"]
-checksum = "sha256:8c71e96debd8ce845a576b8519f3802c7a076002efb8d7cb03a4581a15f77724"
-url = "https://github.com/coder/coder/releases/download/v2.40.3/coder_2.40.3_darwin_arm64.zip"
-url_api = "https://api.github.com/repos/coder/coder/releases/assets/924318398"
+checksum = "sha256:878bd1dd6580e93f661cc4f00d7511e6300621385b5f2c758e777d803a2caf7d"
+url = "https://github.com/coder/coder/releases/download/v2.40.4/coder_2.40.4_darwin_arm64.zip"
+url_api = "https://api.github.com/repos/coder/coder/releases/assets/930600839"
 provenance = "github-attestations"
 
 [tools.coder."platforms.macos-x64"]
-checksum = "sha256:101b1b1d00606a2c81737aeead5e758ea126bf5a9bf86d9bf750e8f5be36c2e6"
-url = "https://github.com/coder/coder/releases/download/v2.40.3/coder_2.40.3_darwin_amd64.zip"
-url_api = "https://api.github.com/repos/coder/coder/releases/assets/924318372"
+checksum = "sha256:9215c8c35b8c17d6484d4c7eaee650d4f57cdd92cba92ab1f540b7ac7705bb10"
+url = "https://github.com/coder/coder/releases/download/v2.40.4/coder_2.40.4_darwin_amd64.zip"
+url_api = "https://api.github.com/repos/coder/coder/releases/assets/930600846"
 provenance = "github-attestations"
 
 [tools.coder."platforms.windows-x64"]
-checksum = "sha256:4e0c16ee5d76c781ea7d8b809e23c7d2ef5114e44f76f17435736a45fbe0bccb"
-url = "https://github.com/coder/coder/releases/download/v2.40.3/coder_2.40.3_windows_amd64.zip"
-url_api = "https://api.github.com/repos/coder/coder/releases/assets/924320961"
+checksum = "sha256:8e85ffbe3dc3482ba0b4c85980ceaad0dfab186de0546055ac41cb5b00ddc9b0"
+url = "https://github.com/coder/coder/releases/download/v2.40.4/coder_2.40.4_windows_amd64.zip"
+url_api = "https://api.github.com/repos/coder/coder/releases/assets/930603368"
 provenance = "github-attestations"
 
 [[tools.direnv]]
