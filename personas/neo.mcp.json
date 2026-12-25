@@ -3,7 +3,7 @@
     "pulumi": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@pulumi/mcp-server@0.2.0", "stdio"],
+      "args": ["-y", "@pulumi/mcp-server@0.3.0", "stdio"],
       "tags": ["infra", "write"],
       "sleep": { "enabled": true, "idleTimeoutMs": 300000 }
     },
