@@ -9,4 +9,4 @@ PERSONA_SECRET_BACKEND = "gopass"
 "~/.config/fnox/backend.local.toml" = { source = "~/dotfiles/.config/fnox/backends/gopass.toml", mode = "symlink" }
 
 [tools]
-gopass = "1.18.2"
+gopass = "1.18.3"
