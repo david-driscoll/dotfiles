@@ -441,85 +441,85 @@ url = "https://github.com/eljulians/skillfile/releases/download/v1.10.0/skillfil
 url_api = "https://api.github.com/repos/eljulians/skillfile/releases/assets/799568715"
 
 [[tools."github:jdx/fnox"]]
-version = "1.54.0"
+version = "1.55.0"
 backend = "github:jdx/fnox"
-specifiers = ["v1.54.0"]
+specifiers = ["v1.55.0"]
 
 [tools."github:jdx/fnox".options]
 asset_pattern = "fnox-aarch64-unknown-linux-gnu.tar.gz"
 
 [tools."github:jdx/fnox"."platforms.linux-arm64"]
-checksum = "sha256:6f107f635092a8757dced7d473c6a746e947f2137717dc23d6414caa058e66b2"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/903684077"
+checksum = "sha256:8ce78051ad9db431afaa07b941005872dab084a0c82b3a1f4e52aad87f7dc020"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/941794576"
 provenance = "github-attestations"
 
 [tools."github:jdx/fnox"."platforms.linux-arm64-musl"]
-checksum = "sha256:6f107f635092a8757dced7d473c6a746e947f2137717dc23d6414caa058e66b2"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/903684077"
+checksum = "sha256:8ce78051ad9db431afaa07b941005872dab084a0c82b3a1f4e52aad87f7dc020"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/941794576"
 provenance = "github-attestations"
 
 [[tools."github:jdx/fnox"]]
-version = "1.54.0"
+version = "1.55.0"
 backend = "github:jdx/fnox"
-specifiers = ["v1.54.0"]
+specifiers = ["v1.55.0"]
 
 [tools."github:jdx/fnox".options]
 asset_pattern = "fnox-x86_64-unknown-linux-gnu.tar.gz"
 
 [tools."github:jdx/fnox"."platforms.linux-x64"]
-checksum = "sha256:ce30a18f373b16e6a5eff53641fe223863589b13a5b572c6e12872cc8d33f9ce"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/903684275"
+checksum = "sha256:f5509433c00514fc4e44f31b186acc0814d11eb2147067f4977cf890a5950f44"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/941795128"
 provenance = "github-attestations"
 
 [tools."github:jdx/fnox"."platforms.linux-x64-musl"]
-checksum = "sha256:ce30a18f373b16e6a5eff53641fe223863589b13a5b572c6e12872cc8d33f9ce"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/903684275"
+checksum = "sha256:f5509433c00514fc4e44f31b186acc0814d11eb2147067f4977cf890a5950f44"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/941795128"
 provenance = "github-attestations"
 
 [[tools."github:jdx/fnox"]]
-version = "1.54.0"
+version = "1.55.0"
 backend = "github:jdx/fnox"
-specifiers = ["v1.54.0"]
+specifiers = ["v1.55.0"]
 
 [tools."github:jdx/fnox".options]
 asset_pattern = "fnox-touch-id-aarch64-apple-darwin.zip"
 
 [tools."github:jdx/fnox"."platforms.macos-arm64"]
-checksum = "sha256:ac74999eb95e1e6716855c7033840650b7ab421e585b52ae876b92c307c3bed7"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-touch-id-aarch64-apple-darwin.zip"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/903684197"
+checksum = "sha256:bd89e585aeea8198c9cec67d0514fcb886197e89ad537f1faede0cd248b1e3f4"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-touch-id-aarch64-apple-darwin.zip"
+url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/941794873"
 provenance = "github-attestations"
 
 [[tools."github:jdx/fnox"]]
-version = "1.54.0"
+version = "1.55.0"
 backend = "github:jdx/fnox"
-specifiers = ["v1.54.0"]
+specifiers = ["v1.55.0"]
 
 [tools."github:jdx/fnox".options]
 asset_pattern = "fnox-touch-id-x86_64-apple-darwin.zip"
 
 [tools."github:jdx/fnox"."platforms.macos-x64"]
-checksum = "sha256:dc191778e808563f45e8fec0c2d027edae3cddfa0aba8248c276c3bf5c26ed46"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-touch-id-x86_64-apple-darwin.zip"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/903684235"
+checksum = "sha256:95fa887fcd13d27018121c6da5564d3e30792e3114ad44716a0a00b6e660b6f1"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-touch-id-x86_64-apple-darwin.zip"
+url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/941794941"
 provenance = "github-attestations"
 
 [[tools."github:jdx/fnox"]]
-version = "1.54.0"
+version = "1.55.0"
 backend = "github:jdx/fnox"
-specifiers = ["v1.54.0"]
+specifiers = ["v1.55.0"]
 
 [tools."github:jdx/fnox".options]
 asset_pattern = "fnox-x86_64-pc-windows-msvc.zip"
 
 [tools."github:jdx/fnox"."platforms.windows-x64"]
-checksum = "sha256:f4cb992d97372db09c85be33f02484d576917ecd226abd87f7ab7bf2104ddbd8"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/903684255"
+checksum = "sha256:722d54b039458be3a6f1c99310043a6ed4b729e6b081db39c5aac658ddb51892"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/jdx/fnox/releases/assets/941795058"
 provenance = "github-attestations"
 
 [[tools."github:microsoft/apm"]]
