@@ -347,51 +347,51 @@ url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606619"
 provenance = "github-attestations"
 
 [[tools."github:1mcp-app/agent"]]
-version = "0.41.0"
+version = "0.42.0"
 backend = "github:1mcp-app/agent"
-specifiers = ["v0.41.0"]
+specifiers = ["v0.42.0"]
 
 [tools."github:1mcp-app/agent"."platforms.linux-arm64"]
-checksum = "sha256:528eec2ecf5c4c5285193631093cf17d74b14b4851044ad7820756806c9d9d1d"
+checksum = "sha256:372d235a5b792842f5a746314225ac6927115b7037cb54df9e84d9c40063257c"
 checksum_source = "mise-versions"
-url = "https://github.com/1mcp-app/agent/releases/download/v0.41.0/1mcp-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/891187871"
+url = "https://github.com/1mcp-app/agent/releases/download/v0.42.0/1mcp-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/934817744"
 
 [tools."github:1mcp-app/agent"."platforms.linux-arm64-musl"]
-checksum = "sha256:528eec2ecf5c4c5285193631093cf17d74b14b4851044ad7820756806c9d9d1d"
+checksum = "sha256:372d235a5b792842f5a746314225ac6927115b7037cb54df9e84d9c40063257c"
 checksum_source = "mise-versions"
-url = "https://github.com/1mcp-app/agent/releases/download/v0.41.0/1mcp-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/891187871"
+url = "https://github.com/1mcp-app/agent/releases/download/v0.42.0/1mcp-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/934817744"
 
 [tools."github:1mcp-app/agent"."platforms.linux-x64"]
-checksum = "sha256:d0ba8542d8bd4a3445bfec180ca6ece6cd19a7fc431bffd594f2c848e16593ff"
+checksum = "sha256:495c4229cd1d74dd6de269afcc4f12a92863cda745072aa0f9478d73b67768a4"
 checksum_source = "mise-versions"
-url = "https://github.com/1mcp-app/agent/releases/download/v0.41.0/1mcp-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/891188147"
+url = "https://github.com/1mcp-app/agent/releases/download/v0.42.0/1mcp-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/934818161"
 
 [tools."github:1mcp-app/agent"."platforms.linux-x64-musl"]
-checksum = "sha256:d0ba8542d8bd4a3445bfec180ca6ece6cd19a7fc431bffd594f2c848e16593ff"
+checksum = "sha256:495c4229cd1d74dd6de269afcc4f12a92863cda745072aa0f9478d73b67768a4"
 checksum_source = "mise-versions"
-url = "https://github.com/1mcp-app/agent/releases/download/v0.41.0/1mcp-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/891188147"
+url = "https://github.com/1mcp-app/agent/releases/download/v0.42.0/1mcp-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/934818161"
 
 [tools."github:1mcp-app/agent"."platforms.macos-arm64"]
-checksum = "sha256:b6141f47e7abb2855bc1c9f2c3863be0f44c6267cf769cc3d902ccf7c7637572"
+checksum = "sha256:cd9404b11e20ce779937fed0d0be0a27c4ae9f2c23da09be38574dbad042ae34"
 checksum_source = "mise-versions"
-url = "https://github.com/1mcp-app/agent/releases/download/v0.41.0/1mcp-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/891187308"
+url = "https://github.com/1mcp-app/agent/releases/download/v0.42.0/1mcp-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/934817252"
 
 [tools."github:1mcp-app/agent"."platforms.macos-x64"]
-checksum = "sha256:b6e8c3909b4bb958cdf2b7e485de196a6928c1165f7e4e9dcd1fe80db2a194ad"
+checksum = "sha256:ff3bbb818501127a23916c6f42d5ba8b7a84f47d3fef929b8a7e9a1fb515fbb1"
 checksum_source = "mise-versions"
-url = "https://github.com/1mcp-app/agent/releases/download/v0.41.0/1mcp-darwin-x64.tar.gz"
-url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/891187596"
+url = "https://github.com/1mcp-app/agent/releases/download/v0.42.0/1mcp-darwin-x64.tar.gz"
+url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/934817555"
 
 [tools."github:1mcp-app/agent"."platforms.windows-x64"]
-checksum = "sha256:d54138e3e9a1bf4bac5352c57ebdef9bb0ab3996d818ed244d7a94b8a7ab1b77"
+checksum = "sha256:688e0daf4ce4d26b91ceaae311f105484729e26995d96ea3e5c1f50b46a18162"
 checksum_source = "mise-versions"
-url = "https://github.com/1mcp-app/agent/releases/download/v0.41.0/1mcp-win32-x64.zip"
-url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/891188469"
+url = "https://github.com/1mcp-app/agent/releases/download/v0.42.0/1mcp-win32-x64.zip"
+url_api = "https://api.github.com/repos/1mcp-app/agent/releases/assets/934818437"
 
 [[tools."github:eljulians/skillfile"]]
 version = "1.10.0"
