@@ -534,8 +534,16 @@ foreach ($path in @($fnoxPersonaTarget, (Join-Path $fnoxConfigDir 'config.global
     }
 }
 if (-not $IsWindows) {
-    & mise dot apply --yes --force "$fnoxTargetRoot/config.local.toml" "$fnoxTargetRoot/config.global.toml" "$fnoxTargetRoot/backend.local.toml"
-    if ($LASTEXITCODE -ne 0) { throw 'mise failed to apply the persona fnox links.' }
+    # From the home, not the caller's directory: a first bootstrap runs inside the
+    # checkout, whose own .config/mise/config.toml then outranks the persona's
+    # layer, and its "no persona" stub for config.local.toml wins over the link.
+    Push-Location -LiteralPath $homeDir
+    try {
+        & mise dot apply --yes --force "$fnoxTargetRoot/config.local.toml" "$fnoxTargetRoot/config.global.toml" "$fnoxTargetRoot/backend.local.toml"
+        if ($LASTEXITCODE -ne 0) { throw 'mise failed to apply the persona fnox links.' }
+    } finally {
+        Pop-Location
+    }
     foreach ($path in @($fnoxPersonaTarget, (Join-Path $fnoxConfigDir 'config.global.toml'), (Join-Path $fnoxConfigDir 'backend.local.toml'))) {
         if ((Get-Item -LiteralPath $path -Force).LinkType -ne 'SymbolicLink') {
             throw "mise did not create a symbolic link at $path."

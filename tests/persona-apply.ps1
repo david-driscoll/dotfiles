@@ -86,11 +86,11 @@ foreach ($name in $managedEnv) { $savedEnv[$name] = [Environment]::GetEnvironmen
 
 # Run the script as the bootstrap hook would, with extra environment for one run.
 function Invoke-Apply {
-    param([string]$Persona, [hashtable]$With = @{})
+    param([string]$Persona, [hashtable]$With = @{}, [string]$From = $workDir)
     $names = @('PERSONA') + @($With.Keys)
     $previous = @{}
     foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
-    Push-Location -LiteralPath $workDir
+    Push-Location -LiteralPath $From
     try {
         Set-TestEnv -Name 'PERSONA' -Value $Persona
         foreach ($name in $With.Keys) { Set-TestEnv -Name $name -Value $With[$name] }
@@ -235,8 +235,12 @@ case "`$*" in *age/morpheus*) cat '$morpheusKeyFile' ;; *) echo 'entry not found
     $run = Invoke-Apply -Persona 'trinity'
     Assert-That ($run.Code -ne 0 -and $run.Output -match 'No age private key matching' -and $run.Output -notmatch 'AGE-SECRET-KEY') 'without a key the run stops and prints no secret' $run.Output
     Set-Content -LiteralPath (Join-Path $fnoxDir 'age.txt') -Value $trinity.SecretKey -Encoding utf8NoBOM
-    $run = Invoke-Apply -Persona 'trinity'
-    Assert-That ($run.Code -eq 0 -and $run.Output -match "Applied persona 'trinity' \(backend=local") 'the local persona applies with the key from age.txt' $run.Output
+    # From inside the checkout, as install.sh runs the first bootstrap of a new
+    # home: there the repository's own mise config outranks the persona's.
+    $result = Get-ChildItem -LiteralPath (Join-Path $dotfiles '.config/mise') -Filter '*.toml' | ForEach-Object { & mise trust --quiet $_.FullName 2>&1 }
+    Assert-That -Condition ($LASTEXITCODE -eq 0) -Message 'the checkout is trusted, as install.sh does' -Detail ($result -join "`n")
+    $run = Invoke-Apply -Persona 'trinity' -From $dotfiles
+    Assert-That -Condition ($run.Code -eq 0 -and $run.Output -match "Applied persona 'trinity' \(backend=local") -Message 'the local persona applies from inside the checkout with the key from age.txt' -Detail $run.Output
     Assert-That ($run.Output -notmatch 'AGE-SECRET-KEY') 'the run prints no secret key'
 
     $personaData = Get-Content -LiteralPath (Join-Path $stateDir 'persona.json') -Raw | ConvertFrom-Json
