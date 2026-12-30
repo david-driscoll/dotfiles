@@ -61,3 +61,8 @@ pre-mortem analysis.
 revision pairing.
 
 **I am advisory unless selected as a gate by the canonical PR policy.**
+
+## Model
+
+- **Preferred:** sonnet
+- **Rationale:** Verification work

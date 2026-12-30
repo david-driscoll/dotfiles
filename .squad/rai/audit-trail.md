@@ -1,5 +1,5 @@
 # RAI Audit Trail
 
-> Append-only. Managed by Rai. Redacted — never contains raw secrets or harmful content.
+> Append-only evidence log. Entries are redacted — never contains raw secrets or harmful content.
 
-<!-- audit entries below -->
+<!-- Rai appends findings below -->

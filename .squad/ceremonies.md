@@ -1,32 +1,41 @@
 # Ceremonies
 
-## Configured Ceremonies
+> Team meetings that happen before or after work.
 
-### Pre-Ship Review
-- **trigger:** manual
-- **when:** before merging to main / publishing a package
-- **facilitator:** Holden
-- **participants:** Naomi, Amos, Bobbie, Rai
-- **purpose:** Confirm tests pass, build is clean, NuGet metadata is correct, no RAI issues
+## Design Review
 
-### Weekly Sync
-- **trigger:** manual
-- **when:** user asks "run a sync" or "what did we do this week"
-- **facilitator:** Holden
-- **participants:** all active agents
-- **purpose:** Summarize recent decisions, open items, knowledge gaps
+| Field | Value |
+|-------|-------|
+| **Trigger** | auto |
+| **When** | before |
+| **Condition** | work involving 2+ members, or a new persona, secret backend or platform layer |
+| **Facilitator** | Mal |
+| **Participants** | all-relevant |
+| **Time budget** | focused |
+| **Enabled** | ✅ yes |
 
-### Architecture Review
-- **trigger:** manual
-- **when:** user asks "architecture review" or introduces a new system/service
-- **facilitator:** Holden
-- **participants:** Naomi, Miller, Amos
-- **purpose:** Review design decisions, flag concerns, align on patterns
+**Agenda:**
+1. Review the task and requirements
+2. Agree which layer (base, platform, backend, persona) each setting belongs in
+3. Check the effect on macOS, Windows, WSL / Linux and Coder
+4. Decide how it is tested without touching the real machine
+5. Assign one owner per file
 
-### Spec Review
-- **trigger:** before
-- **when:** a specification/plan drafted by Fred is about to be decomposed into work items
-- **facilitator:** Avasarala
-- **participants:** Fred, Elvi
-- **purpose:** Confirm the spec serves the overall project, all unknowns are resolved or
-  explicitly flagged as open questions, and the spec is ready to become work items for Ralph
+---
+
+## Retrospective
+
+| Field | Value |
+|-------|-------|
+| **Trigger** | auto |
+| **When** | after |
+| **Condition** | test failure on a PR, or reviewer rejection |
+| **Facilitator** | Mal |
+| **Participants** | all-involved |
+| **Time budget** | focused |
+| **Enabled** | ✅ yes |
+
+**Agenda:**
+1. What happened? (facts only)
+2. Root cause
+3. What should change? Record it as a decision

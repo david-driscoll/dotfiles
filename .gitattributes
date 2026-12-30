@@ -260,3 +260,5 @@ Procfile text
 .squad/orchestration-log/** merge=union
 .squad/rai/audit-trail.md merge=union
 .squad/casting/*.json text eol=lf
+# Squad: merge and line-ending rules for team state files
+.squad/fact-checker/audit-trail.md merge=union
