@@ -169,9 +169,13 @@ if ([string]::IsNullOrWhiteSpace($persona)) {
 }
 # APM sync runs only here, not as a mise postinstall hook, so `mise install`
 # never reinstalls APM dependencies.
-& mise run apm:sync-global
+& mise run apm:sync-bootstrap
 exit $LASTEXITCODE
 '''
+
+[tasks."apm:sync-bootstrap"]
+description = "The APM sync `mise bootstrap` runs (config.coder.toml replaces it)"
+run = [{ task = "apm:sync-global" }]
 
 [tasks."apm:install"]
 description = "Install the current APM project's dependencies"

@@ -38,3 +38,12 @@ SOPS_AGE_KEY_CMD = false
 "~/.bashrc" = { source = "~/dotfiles/.bashrc", mode = "copy" }
 "~/.zprofile" = { source = "~/dotfiles/.zprofile", mode = "copy" }
 "~/.zshrc" = { source = "~/dotfiles/.zshrc", mode = "copy" }
+
+# A full sync takes about five minutes even when nothing changed, and a
+# workspace runs `mise bootstrap` at every start. So here bootstrap only syncs
+# when the manifest, ai/, agents/ or the apm version differ from the last sync,
+# and does that in the background. The Coder workspace image ships a home that
+# is already synced, stamp included. `mise run apm:sync-global` still forces one.
+[tasks."apm:sync-bootstrap"]
+description = "Sync global APM in the background, only when its inputs changed"
+run = "bash ~/.config/mise/scripts/apm-sync-if-changed.sh"

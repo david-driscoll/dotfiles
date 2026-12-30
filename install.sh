@@ -521,7 +521,32 @@ trust_and_bootstrap() {
 	fi
 
 	log "running mise bootstrap --yes --prompt-vars (packages, dotfiles, tools, bootstrap task)"
+	local -a clean_locks=()
+	remember_clean_lockfiles
 	run_bootstrap_with_retry
+	restore_clean_lockfiles
+}
+
+# mise fills in lockfile entries as it installs, which leaves this checkout
+# modified. Coder's dotfiles module runs `git pull --rebase` at the next start,
+# which refuses to run on a modified checkout, so a workspace would never see
+# another dotfiles commit. Put back the lockfiles that were unmodified before
+# bootstrap; one with somebody's own edits is left alone. Coder only: anywhere
+# else those updates are worth committing. Both use the caller's `clean_locks`.
+remember_clean_lockfiles() {
+	[ "$WORKSPACE_ENV" = "coder" ] || return 0
+	local lock
+	while IFS= read -r lock; do
+		if git -C "$REPO_DIR" diff --quiet HEAD -- "$lock" 2>/dev/null; then
+			clean_locks+=("$lock")
+		fi
+	done < <(git -C "$REPO_DIR" ls-files -- 'mise*.lock' '.config/mise/mise*.lock' 2>/dev/null)
+}
+
+restore_clean_lockfiles() {
+	[ "${#clean_locks[@]}" -gt 0 ] || return 0
+	git -C "$REPO_DIR" checkout --quiet HEAD -- "${clean_locks[@]}" ||
+		log "WARNING: couldn't restore the mise lockfiles — the next dotfiles pull may be refused"
 }
 
 # One retry for `mise bootstrap`. mise installs dotnet@10 and dotnet@11 in

@@ -312,6 +312,12 @@ the APM user home (`$APM_HOME` or `~/.apm`). `mise bootstrap` runs
 manifest, if one is selected): it installs the global dependencies, then
 compiles global context. `mise install` does not touch APM.
 
+In a Coder workspace `mise bootstrap` runs at every start, so there it syncs
+only when the manifest, `ai/`, `agents/` or the `apm` version differ from the
+last sync, and does so in the background; the log is
+`~/.local/state/dotfiles/apm-sync.log`. `mise run apm:sync-global` still syncs
+at once.
+
 The sync applies manifest edits (added, removed or re-pinned entries) but keeps
 each dependency at the commit in that machine's `~/.apm/apm.lock.yaml`, so two
 machines can hold different versions of an unpinned dependency. To pull newer
