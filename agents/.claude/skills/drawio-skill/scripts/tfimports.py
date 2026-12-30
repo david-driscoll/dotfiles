@@ -15,7 +15,10 @@ Nodes are the ``resource`` and ``module`` blocks declared in the scanned files;
 data sources, variables, locals and providers are ignored. A reference is any
 ``type.name`` / ``module.name`` token in a resource body that matches a
 declared node — attribute chains (``aws_s3_bucket.logs.arn``), ``"${...}"``
-interpolations and ``depends_on`` entries all count. Transitive reduction
+interpolations and ``depends_on`` entries all count. Each folder is a separate
+Terraform module: a reference prefers the block in its own folder, and a name
+declared in several folders gives one node per folder, with the folder in its
+id and label (``modules/api/aws_iam_role.this``). Transitive reduction
 (Graphviz ``tred``) keeps big graphs readable; ``--no-reduce`` keeps every
 edge. Heredoc bodies with unbalanced braces are the one known parse limit.
 
@@ -93,14 +96,63 @@ QUERY_OVERRIDES = {
     "google_storage_bucket": "gcp cloud storage",
 }
 
-_COMMENT = re.compile(r"/\*.*?\*/|(?:#|//)[^\n]*", re.S)
 _BLOCK = re.compile(r'^[ \t]*(resource|module)[ \t]+"([\w.-]+)"(?:[ \t]+"([\w.-]+)")?[ \t]*\{', re.M)
 _REF = re.compile(r"\b([a-z][a-z0-9_]*\.[A-Za-z_][A-Za-z0-9_-]*)")
 
 
+def strip_comments(text):
+    """Drop ``#``, ``//`` and ``/* */`` comments, keeping quoted strings whole.
+
+    ``"https://${aws_lb.main.dns_name}"``, ``"${aws_s3_bucket.b.arn}/*"`` and
+    ``"web#1"`` hold comment markers that are not comments; a plain regex cut
+    the reference out of the URL, or ate every block up to the next ``*/``.
+    A ``${...}`` / ``%{...}`` inside a string may hold strings of its own. A
+    string still open at the end of a line is closed there (HCL strings do
+    not span lines), so one stray quote cannot hide the rest of the file.
+    """
+    out, i, n = [], 0, len(text)
+    stack = []  # "s": inside a quoted string, "t": inside a string's ${...}
+    while i < n:
+        c = text[i]
+        if stack and stack[-1] == "s":
+            if c == "\\":
+                step = 2                          # escaped character
+            elif text.startswith(("$${", "%%{"), i):
+                step = 3                          # a literal ${ / %{
+            elif text.startswith(("${", "%{"), i):
+                stack.append("t")
+                step = 2
+            else:
+                if c == '"':
+                    stack.pop()
+                elif c == "\n":
+                    stack.clear()
+                step = 1
+            out.append(text[i:i + step])
+            i += step
+            continue
+        if c == '"':
+            stack.append("s")
+        elif stack and c == "{":
+            stack.append("t")
+        elif stack and c == "}":
+            stack.pop()
+        elif not stack and (c == "#" or text.startswith("//", i)):
+            end = text.find("\n", i)
+            i = n if end < 0 else end
+            continue
+        elif not stack and text.startswith("/*", i):
+            end = text.find("*/", i + 2)
+            i = n if end < 0 else end + 2
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def parse_blocks(text):
     """Yield (kind, label1, label2, body) for resource/module blocks."""
-    text = _COMMENT.sub("", text)
+    text = strip_comments(text)
     for m in _BLOCK.finditer(text):
         depth, i = 1, m.end()
         while i < len(text) and depth:
@@ -207,27 +259,46 @@ def main():
              else sorted(glob.glob(os.path.join(args.path, "**", "*.tf"), recursive=True)))
     blocks = []
     for path in files:
+        folder = os.path.dirname(os.path.relpath(path, args.path)).replace(os.sep, "/")
         with open(path, encoding="utf-8") as f:
-            blocks.extend(parse_blocks(f.read()))
+            blocks.extend((folder, *block) for block in parse_blocks(f.read()))
     if not blocks:
         sys.exit(f"error: no resource/module blocks found under {args.path}")
 
-    declared = {}                                    # node id -> (rtype or None, name, body)
-    for kind, l1, l2, body in blocks:
-        nid = f"{l1}.{l2}" if kind == "resource" else f"module.{l1}"
-        declared[nid] = (l1 if kind == "resource" else None, l2 or l1, body)
+    declared = {}                                    # (folder, address) -> (rtype or None, name, body)
+    folders = {}                                     # address -> folders declaring it
+    for folder, kind, l1, l2, body in blocks:
+        addr = f"{l1}.{l2}" if kind == "resource" else f"module.{l1}"
+        declared[folder, addr] = (l1 if kind == "resource" else None, l2 or l1, body)
+        folders.setdefault(addr, set()).add(folder)
 
-    edges = sorted({(nid, ref) for nid, (_, _, body) in declared.items()
-                    for ref in _REF.findall(body) if ref in declared and ref != nid})
+    def nid(folder, addr):
+        """The address, prefixed with its folder when other folders declare it too."""
+        return f"{folder}/{addr}" if folder and len(folders[addr]) > 1 else addr
+
+    def resolve(folder, ref):
+        homes = folders.get(ref, ())
+        if folder in homes:
+            return nid(folder, ref)                  # the block in the same module
+        return ref if len(homes) == 1 else None      # else only if unambiguous
+
+    edges = set()
+    for (folder, addr), (_, _, body) in declared.items():
+        source = nid(folder, addr)
+        for ref in _REF.findall(body):
+            target = resolve(folder, ref)
+            if target and target != source:
+                edges.add((source, target))
+    edges = sorted(edges)
     raw = len(edges)
     if not args.no_reduce:
-        edges = transitive_reduce(list(declared), edges)
+        edges = transitive_reduce([nid(*key) for key in declared], edges)
 
     resolver = None if args.no_icons else IconResolver()
     unmatched = []
     nodes = []
-    for nid, (rtype, name, _) in declared.items():
-        node = {"id": nid, "label": name}
+    for (folder, addr), (rtype, name, _) in declared.items():
+        node = {"id": nid(folder, addr), "label": name}
         icon = resolver.resolve(rtype) if resolver and rtype else None
         if icon:
             node.update(style=icon["style"], width=icon["w"], height=icon["h"])
@@ -236,6 +307,8 @@ def main():
             node["label"] = f"{name}\n{rtype}" if rtype else f"module {name}"
             if rtype:
                 unmatched.append(rtype)
+        if node["id"] != addr:                       # same name in another folder
+            node["label"] += f"\n{folder}"
         if args.group and rtype and "_" in rtype:
             node["group"] = rtype.split("_")[1]
         nodes.append(node)

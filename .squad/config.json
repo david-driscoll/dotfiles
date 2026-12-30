@@ -2,5 +2,9 @@
   "version": "0.11.0",
   "stateBackend": "local",
   "stateLocation": "local",
-  "projectKey": "dotfiles-global"
+  "projectKey": "dotfiles-global",
+  "clients": [
+    "claude"
+  ],
+  "claudePlugin": true
 }

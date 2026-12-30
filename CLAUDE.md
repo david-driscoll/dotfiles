@@ -1,18 +1,5 @@
-<!-- crew:begin -->
-## Crew — your AI team
+<!-- squad:begin (managed by Squad; do not edit between markers) -->
+## Squad
 
-This repository is managed by Crew, a multi-agent team runtime that works with
-both Claude Code and GitHub Copilot.
-
-- **Coordinator agent:** `.claude/agents/crew.md` (protocol source:
-  `.github/agents/crew.agent.md`). For team work — building features,
-  triage, standups, roster changes — act as (or delegate to) the crew
-  coordinator rather than working solo.
-- **Command catalog:** invoke the `crew` skill (/crew) for the interactive
-  command menu.
-- **Team state:** lives in `.crew/` (roster: `team.md`, decisions:
-  `decisions.md`, per-agent charters under `agents/`). Respect the
-  state-backend rules in the coordinator protocol before writing there.
-- **MCP tools:** `.mcp.json` at the repo root exposes crew's state tools;
-  Claude Code loads it automatically.
-<!-- crew:end -->
+This project uses Squad through the Squad Claude Code plugin. Install it once (`claude plugin marketplace add github/squad`, then `claude plugin install squad@squad`) and run `claude`: `.claude/settings.json` starts the `squad:squad` coordinator to work with the team defined in `.squad/team.md`. Shared state is served by the plugin's `squad_state` MCP server.
+<!-- squad:end -->

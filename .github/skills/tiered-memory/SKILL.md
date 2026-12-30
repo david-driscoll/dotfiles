@@ -8,11 +8,11 @@ source: design proposal
 
 # Skill: Tiered Agent Memory
 
-> **Status (v0.10.0):** This skill describes a **design proposal**, not a shipped runtime. Skill files install via `crew init`/`upgrade`, but the underlying tier scaffolding (`.crew/memory/hot/`, `cold/`, `wiki/`), Scribe promotion logic, and spawn-template tier-aware reads are tracked in [Blacklite/crew#1264](https://github.com/Blacklite/crew/issues/1264). Until those land, agents continue to load full `history.md` + `decisions.md` on every spawn.
+> **Status (v0.10.0):** This skill describes a **design proposal**, not a shipped runtime. Skill files install via `squad init`/`upgrade`, but the underlying tier scaffolding (`.squad/memory/hot/`, `cold/`, `wiki/`), Scribe promotion logic, and spawn-template tier-aware reads are tracked in [bradygaster/squad#1264](https://github.com/github/squad/issues/1264). Until those land, agents continue to load full `history.md` + `decisions.md` on every spawn.
 
 ## Overview
 
-Crew agents today load their full context history on every spawn, which grows unboundedly across sessions. The Tiered Agent Memory model proposes a three-tier separation so agents only load the bytes that are actually relevant to the current task, with older context kept available on demand.
+Squad agents today load their full context history on every spawn, which grows unboundedly across sessions. The Tiered Agent Memory model proposes a three-tier separation so agents only load the bytes that are actually relevant to the current task, with older context kept available on demand.
 
 ---
 
@@ -75,7 +75,7 @@ Add `--include-cold` when the task needs history:
 {hot_context}
 
 ### Cold (summarized history — load on demand)
-See: .crew/memory/cold/{agent-name}.md
+See: .squad/memory/cold/{agent-name}.md
 ```
 
 Add `--include-wiki` when the task needs domain knowledge:
@@ -86,7 +86,7 @@ Add `--include-wiki` when the task needs domain knowledge:
 {hot_context}
 
 ### Wiki (durable reference)
-See: .crew/memory/wiki/{topic}.md
+See: .squad/memory/wiki/{topic}.md
 ```
 
 ---
@@ -99,26 +99,26 @@ Scribe is the proposed memory coordinator for this system. Once the runtime land
 2. **Aged cold entries:** Promote Cold → Wiki for decisions/facts that aged into stable knowledge
 3. **On-demand wiki writes:** Any agent can request Scribe to write a wiki entry mid-session
 
-Until then, see the Scribe charter for current behavior: `.crew/agents/scribe/charter.md`
+Until then, see the Scribe charter for current behavior: `.squad/agents/scribe/charter.md`
 
 ---
 
 ## Implementation Checklist (tracked in #1264)
 
-- [ ] Scribe writes Hot context file at session start (`.crew/memory/hot/{agent}.md`)
+- [ ] Scribe writes Hot context file at session start (`.squad/memory/hot/{agent}.md`)
 - [ ] Scribe compresses and writes Cold summary at session end
 - [ ] Spawn templates default to Hot-only
 - [ ] Coordinators add `--include-cold` / `--include-wiki` flags as needed
-- [ ] Wiki entries stored in `.crew/memory/wiki/`
-- [ ] Cold entries stored in `.crew/memory/cold/` with rolling TTL
+- [ ] Wiki entries stored in `.squad/memory/wiki/`
+- [ ] Cold entries stored in `.squad/memory/cold/` with rolling TTL
 
 ---
 
 ## References
 
-- Tracking issue: [Blacklite/crew#1264](https://github.com/Blacklite/crew/issues/1264) — installation gap + runtime status
-- Original design spike: [Blacklite/crew#686](https://github.com/Blacklite/crew/issues/686) — tiered memory implementation plan
-- Related: [Blacklite/crew#600](https://github.com/Blacklite/crew/issues/600) — context payload growth
+- Tracking issue: [bradygaster/squad#1264](https://github.com/github/squad/issues/1264) — installation gap + runtime status
+- Original design spike: [bradygaster/squad#686](https://github.com/github/squad/issues/686) — tiered memory implementation plan
+- Related: [bradygaster/squad#600](https://github.com/github/squad/issues/600) — context payload growth
 
 ---
 
@@ -126,7 +126,7 @@ Until then, see the Scribe charter for current behavior: `.crew/agents/scribe/ch
 
 # Spawn Template: Agent with Tiered Memory
 
-Use this template when spawning any Crew agent. By default it loads **Hot tier only**. Add optional sections as needed.
+Use this template when spawning any Squad agent. By default it loads **Hot tier only**. Add optional sections as needed.
 
 ---
 
@@ -166,7 +166,7 @@ Talking to: {current_interlocutor}
 > Load on demand. Do not inline unless specifically needed.
 
 Summarized cross-session history is at:
-`.crew/memory/cold/{agent-name}.md`
+`.squad/memory/cold/{agent-name}.md`
 
 Include when:
 - Resuming interrupted work
@@ -177,7 +177,7 @@ Include when:
 
 ```
 ## Cold Memory Summary
-{contents_of_.crew/memory/cold/{agent-name}.md}
+{contents_of_.squad/memory/cold/{agent-name}.md}
 ```
 
 ---
@@ -186,7 +186,7 @@ Include when:
 
 > Load on demand. Reference specific wiki docs by path.
 
-Wiki entries are at: `.crew/memory/wiki/`
+Wiki entries are at: `.squad/memory/wiki/`
 
 Include when:
 - Implementing against an ADR or spec
@@ -197,7 +197,7 @@ Include when:
 
 ```
 ## Wiki Reference
-{contents_of_.crew/memory/wiki/{topic}.md}
+{contents_of_.squad/memory/wiki/{topic}.md}
 ```
 
 ---
@@ -205,10 +205,10 @@ Include when:
 ## Escalation
 
 If blocked or uncertain:
-- Architecture questions → @picard
-- Security concerns → @worf
-- Infrastructure/deployment → @belanna
-- Memory/history questions → @scribe
+- Architecture questions → current architecture owner from `routing.md`
+- Security concerns → current security owner from `routing.md`
+- Infrastructure/deployment → current delivery owner from `routing.md`
+- Memory/history questions → current memory owner from `routing.md`
 
 ---
 
@@ -217,5 +217,4 @@ If blocked or uncertain:
 - Hot tier is always included; keep it focused
 - Cold adds a summary; only include when history is relevant
 - Wiki adds variable size; only include specific relevant docs
-- Runtime backing is tracked in [Blacklite/crew#1264](https://github.com/Blacklite/crew/issues/1264) — until those changes land, this skill is design-only and agents continue to load full history.md + decisions.md on every spawn
-
+- Runtime backing is tracked in [bradygaster/squad#1264](https://github.com/github/squad/issues/1264) — until those changes land, this skill is design-only and agents continue to load full history.md + decisions.md on every spawn

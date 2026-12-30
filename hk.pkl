@@ -15,7 +15,8 @@ steps {
     }
 }
 
-exclude = List("**/.agents/**", "**/.claude/**", "**/.github/**")
+// .squad/templates is rewritten by `squad upgrade`, so it is not linted here.
+exclude = List("**/.agents/**", "**/.claude/**", "**/.github/**", "**/.squad/templates/**")
 
 hooks {
     ["pre-commit"] {

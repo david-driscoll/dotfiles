@@ -8,7 +8,7 @@ license: MIT
 
 # Iterative Retrieval Skill
 
-Crew agents frequently spawn sub-agents to complete scoped work. Without structure, these
+Squad agents frequently spawn sub-agents to complete scoped work. Without structure, these
 handoffs become vague, cycles multiply, and outputs land without being checked. The
 **Iterative Retrieval Pattern** caps cycles at 3, mandates WHY context in every spawn, and
 requires the coordinator to validate agent output before closing an issue.
@@ -57,7 +57,7 @@ Example:
    before accepting it or spawning the next cycle.
 2. **Objective context forward**: each subsequent spawn includes a summary of what was tried
    and what is still missing — not just a repeat of the original task.
-3. **Cycle 3 exhausted** → escalate: write a summary to `.crew/decisions/inbox/`, label the
+3. **Cycle 3 exhausted** → escalate: write a summary to `.squad/decisions/inbox/`, label the
    issue `status:needs-decision`, and notify the user.
 
 ---
@@ -115,7 +115,7 @@ concrete action before the cycle is closed. Acceptable follow-up actions:
 
 - GitHub issue created documenting the findings and next steps
 - PR opened implementing a recommendation
-- Decision recorded in `.crew/decisions/inbox/`
+- Decision recorded in `.squad/decisions/inbox/`
 - Documented recommendation with a named assignee and due date
 
 **Pure analysis reports without actionable follow-up will be rejected during triage.**
@@ -140,7 +140,7 @@ If no action is warranted, the agent must explicitly state why and get coordinat
 ### Good spawn prompt
 ```
 ## Task
-Add an "Iterative Retrieval Protocol" section to `.crew/agents/coordinator/charter.md` explaining
+Add an "Iterative Retrieval Protocol" section to `.squad/agents/coordinator/charter.md` explaining
 the 3-cycle rule, WHY format, and validation checklist.
 
 ## WHY this matters

@@ -1,10 +1,9 @@
 ## REPO-LOCAL mise config — NOT symlinked anywhere. Only active when your cwd is
-## inside this checkout of dotfiles. Per review on #78, crew tooling (the crew
-## CLI itself, its personal-dir/cache env, gh extension bootstrapping) is NOT
+## inside this checkout of dotfiles. Per review on #78, agent tooling (the squad
+## CLI, apm, skillfile) and gh extension bootstrapping are NOT
 ## repo-specific — it should work from any directory — so all of that now
 ## lives in the GLOBAL config: `.config/mise/config.toml` (symlinked to
-## `~/.config/mise/config.toml` by the installers). apm and skillfile moved
-## there too, for the same reason.
+## `~/.config/mise/config.toml` by the installers).
 ##
 ## What's left here is genuinely repo-specific: `update-agents` only makes
 ## sense run from inside this checkout, since it operates on this repo's own

@@ -1,6 +1,6 @@
 ---
 name: "agent-collaboration"
-description: "Standard collaboration patterns for all crew agents — worktree awareness, decisions, cross-agent communication"
+description: "Standard collaboration patterns for all squad agents — worktree awareness, decisions, cross-agent communication"
 domain: "team-workflow"
 confidence: "high"
 source: "extracted from charter boilerplate — identical content in 18+ agent charters"
@@ -15,11 +15,11 @@ The coordinator's spawn prompt already instructs agents to read decisions.md and
 ## Patterns
 
 ### Worktree Awareness
-Use the `TEAM ROOT` path provided in your spawn prompt. All `.crew/` paths are relative to this root. If TEAM ROOT is not provided (rare), run `git rev-parse --show-toplevel` as fallback. Never assume CWD is the repo root.
+Use the `TEAM ROOT` path provided in your spawn prompt. All `.squad/` paths are relative to this root. If TEAM ROOT is not provided (rare), run `git rev-parse --show-toplevel` as fallback. Never assume CWD is the repo root.
 
 ### Decision Recording
 After making a decision that affects other team members, write it to:
-`.crew/decisions/inbox/{your-name}-{brief-slug}.md`
+`.squad/decisions/inbox/{your-name}-{brief-slug}.md`
 
 Format:
 ```
@@ -37,6 +37,6 @@ If you have reviewer authority and reject work: the original author is locked ou
 
 ## Anti-Patterns
 - Don't read all agent charters — you only need your own context + decisions.md
-- Don't write directly to `.crew/decisions.md` — always use the inbox drop-box
+- Don't write directly to `.squad/decisions.md` — always use the inbox drop-box
 - Don't modify other agents' history.md files — that's Scribe's job
 - Don't assume CWD is the repo root — always use TEAM ROOT

@@ -1,0 +1,9 @@
+{
+  "mcp": {
+    "flux-schema-catalog": {
+      "type": "remote",
+      "enabled": true,
+      "url": "https://schemas.fluxoperator.dev/mcp"
+    }
+  }
+}

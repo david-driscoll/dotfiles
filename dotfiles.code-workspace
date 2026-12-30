@@ -48,7 +48,8 @@
 			"statusBar.border": "#0302db",
 			"statusBar.debuggingBorder": "#dadb02",
 			"tab.activeBorder": "#4646fd",
-			"titleBar.border": "#0302db"
+			"titleBar.border": "#0302db",
+			"modernActivityBarItem.activeForeground": "#e7e7e7"
 		},
 		"peacock.color": "#1413fd"
 	}

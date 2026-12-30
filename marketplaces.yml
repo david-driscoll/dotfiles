@@ -63,3 +63,5 @@ marketplaces:
     name: claude-code-lsps
   - repo: fluxcd/agent-skills
     name: fluxcd
+  - repo: github/squad
+    name: squad

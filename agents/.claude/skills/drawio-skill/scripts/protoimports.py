@@ -54,7 +54,7 @@ TOKEN_RE = re.compile(
     r"""
     (?P<STRING>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')
   | (?P<COMMENT>//[^\n]*|/\*[\s\S]*?\*/)
-  | (?P<NUM>-?[0-9]+(?:\.[0-9]+)?)
+  | (?P<NUM>-?(?:0[xX][0-9A-Fa-f]+|[0-9]+(?:\.[0-9]+)?))
   | (?P<IDENT>[A-Za-z_][A-Za-z0-9_.]*)
   | (?P<SYM>[{}();=<>:,\[\]])
   | (?P<WS>\s+)
@@ -128,6 +128,10 @@ def parse_proto(text, file_path=""):
             elif t.value == "}":
                 depth -= 1
                 if depth <= 0 and bracket_depth == 0:
+                    # An aggregate option (`option (x) = { ... };`) ends in
+                    # `};`. Take the `;` too, or it starts the next statement.
+                    if depth == 0 and idx < n and tokens[idx].value == ";":
+                        advance()
                     break
             elif t.value == "[":
                 bracket_depth += 1
@@ -226,12 +230,25 @@ def parse_proto(text, file_path=""):
             "package": package,
         })
 
-    def parse_message(scope=""):
+    def parse_group(scope):
+        # A proto2 group (`group Result = 1 { ... }`, `group` already read)
+        # declares a nested message `Result` and a field `result` of it.
+        name_tok = peek()
+        if not name_tok:
+            return None
+        parse_message(scope=scope, group=True)
+        return name_tok.value.lower(), name_tok.value
+
+    def parse_message(scope="", group=False):
         msg_tok = advance()
         name = msg_tok.value
         full_name = f"{scope}.{name}" if scope else name
         line = msg_tok.line
         fields = []
+        if group:
+            # Skip the group's field number and options to reach its body.
+            while idx < n and tokens[idx].value != "{":
+                advance()
         if not match("{"):
             return
         while idx < n:
@@ -254,7 +271,21 @@ def parse_proto(text, file_path=""):
                         if not o_tok or o_tok.value == "}":
                             advance()
                             break
+                        if o_tok.value == "option":
+                            skip_until_semi()
+                            continue
                         f_type = advance().value
+                        if f_type == "group":
+                            g = parse_group(full_name)
+                            if g:
+                                fields.append({
+                                    "name": g[0],
+                                    "type": g[1],
+                                    "modifier": "oneof",
+                                    "oneof": oneof_name,
+                                    "line": o_tok.line,
+                                })
+                            continue
                         f_name = advance().value
                         f_line = o_tok.line
                         fields.append({
@@ -265,7 +296,7 @@ def parse_proto(text, file_path=""):
                             "line": f_line,
                         })
                         skip_until_semi()
-            elif t.value in ("option", "reserved", "extensions"):
+            elif t.value in ("option", "reserved", "extensions", "extend"):
                 skip_until_semi()
             elif t.value == "map":
                 advance()
@@ -290,6 +321,16 @@ def parse_proto(text, file_path=""):
                     modifier = advance().value
                 f_type_tok = advance()
                 f_type = f_type_tok.value
+                if f_type == "group":
+                    g = parse_group(full_name)
+                    if g:
+                        fields.append({
+                            "name": g[0],
+                            "type": g[1],
+                            "modifier": modifier,
+                            "line": f_type_tok.line,
+                        })
+                    continue
                 f_name_tok = advance()
                 f_name = f_name_tok.value
                 fields.append({
@@ -368,6 +409,9 @@ def build(proto_data_list, group=False, direction="TB"):
     # Also index by package
     all_symbols = {}
     package_symbols = {}
+    # Package -> package-relative full name (Cart.Item) -> node_id, for
+    # scoped lookups. Short names alone collide across parent messages.
+    full_symbols = {}
 
     # Assign IDs
     # If package exists, prefix with package to ensure uniqueness across packages
@@ -388,6 +432,7 @@ def build(proto_data_list, group=False, direction="TB"):
             all_symbols[m["name"]] = nid
             package_symbols.setdefault(pkg, {})[m["full_name"]] = nid
             package_symbols.setdefault(pkg, {})[m["name"]] = nid
+            full_symbols.setdefault(pkg, {})[m["full_name"]] = nid
 
         for e in data["enums"]:
             nid = f"{pkg}.{e['full_name']}" if pkg else e["full_name"]
@@ -397,10 +442,19 @@ def build(proto_data_list, group=False, direction="TB"):
             all_symbols[e["name"]] = nid
             package_symbols.setdefault(pkg, {})[e["full_name"]] = nid
             package_symbols.setdefault(pkg, {})[e["name"]] = nid
+            full_symbols.setdefault(pkg, {})[e["full_name"]] = nid
 
-    def resolve(type_name, current_pkg=""):
+    def resolve(type_name, current_pkg="", scope=""):
         if type_name in SCALAR_TYPES:
             return None
+        # Search the enclosing message scopes innermost first, as protoc does,
+        # so a nested `Item` only shadows a top-level `Item` inside its parent.
+        full_map = full_symbols.get(current_pkg, {})
+        parts = scope.split(".") if scope else []
+        for i in range(len(parts), -1, -1):
+            candidate = ".".join(parts[:i] + [type_name])
+            if candidate in full_map:
+                return full_map[candidate]
         # Check current package first
         pkg_map = package_symbols.get(current_pkg, {})
         if type_name in pkg_map:
@@ -480,7 +534,7 @@ def build(proto_data_list, group=False, direction="TB"):
 
             for f in m["fields"]:
                 ref_type = f.get("val_type") or f["type"]
-                target = resolve(ref_type, pkg)
+                target = resolve(ref_type, pkg, m["full_name"])
                 if target:
                     add_edge(m["id"], target, REF_EDGE, f["name"], f["line"], m["file"])
 

@@ -290,8 +290,8 @@ See the [v2 migration guide](https://hk.jdx.dev/migration-v2) and
 `.config/mise/config.toml` is the **global** config: general-purpose CLI
 tools (`[tools]`), the cross-platform `[dotfiles]` table, `[bootstrap.*]`,
 and settings that should apply no matter what directory you're standing in
-— it's symlinked to `~/.config/mise/config.toml` on every machine. Crew
-tooling (the `crew` CLI itself, `apm`, `skillfile`, and their env/hooks)
+— it's symlinked to `~/.config/mise/config.toml` on every machine. Agent
+tooling (the `squad` CLI, `apm`, `skillfile`, and their env/hooks)
 lives here specifically because it needs to work from any directory, not
 just inside this checkout.
 
