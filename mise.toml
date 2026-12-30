@@ -78,6 +78,3 @@ run = [
     "cd {{config_root}}/ai && apm update",
     "cd {{config_root}}/agents && apm update",
 ]
-
-[tools]
-rust = "1.101.0"

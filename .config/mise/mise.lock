@@ -1051,6 +1051,11 @@ checksum = "sha256:5f86919ccc4cfaf3483af0232d074fe2504682f46e08f28a27f34c98523ee
 url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.15.3+20261208-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
+[[tools.rust]]
+version = "1.101.0"
+backend = "core:rust"
+specifiers = ["1.101.0"]
+
 [[tools.shellcheck]]
 version = "0.12.0"
 backend = "aqua:koalaman/shellcheck"
