@@ -11,6 +11,8 @@
   "policy": {
     "rejectForbidden": true,
     "rejectTransientDurableWrites": true,
-    "auditContent": false
+    "auditContent": false,
+    "auditMaxBytes": 1048576,
+    "auditMaxArchives": 3
   }
 }

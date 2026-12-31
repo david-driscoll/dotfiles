@@ -1,5 +1,9 @@
-# Current Focus
+---
+updated_at: 2026-12-30T22:57:24.999Z
+focus_area: New team, no active work
+active_issues: []
+---
 
-**Last updated:** 2026-07-14
+# What We're Focused On
 
-Team just initialized. No active focus yet.
+The team was set up on 2026-12-30. No work is in progress; issues start only when David asks.

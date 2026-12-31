@@ -1,129 +1,54 @@
 {
   "schema": "squad-agent-provenance/v1",
   "schema_version": 1,
-  "revision": 1,
-  "generated_at": "2026-12-30T21:12:38.628Z",
+  "revision": 6,
+  "generated_at": "2026-12-30T22:57:32.860Z",
   "agents": {
-    "holden": {
-      "persistent_name": "Holden",
+    "mal": {
+      "display_name": "Mal",
+      "persistent_name": "Mal",
       "role": "Lead / Architect",
-      "universe": "the-expanse",
-      "created_at": "2026-07-14T14:13:13-04:00",
-      "legacy_named": false,
+      "universe": "cli-cast",
       "status": "active",
-      "display_name": "Holden",
-      "updated_at": "2026-07-14T14:13:13-04:00"
+      "created_at": "2026-12-30T22:57:31.685Z",
+      "updated_at": "2026-12-30T22:57:31.685Z"
     },
-    "naomi": {
-      "persistent_name": "Naomi",
-      "role": "Modern .NET Developer",
-      "universe": "the-expanse",
-      "created_at": "2026-07-14T14:13:13-04:00",
-      "legacy_named": false,
+    "kaylee": {
+      "display_name": "Kaylee",
+      "persistent_name": "Kaylee",
+      "role": "mise and Bootstrap Engineer",
+      "universe": "cli-cast",
       "status": "active",
-      "display_name": "Naomi",
-      "updated_at": "2026-07-14T14:13:13-04:00"
+      "created_at": "2026-12-30T22:57:31.985Z",
+      "updated_at": "2026-12-30T22:57:31.985Z"
     },
-    "miller": {
-      "persistent_name": "Miller",
-      "role": "Preview .NET Developer",
-      "universe": "the-expanse",
-      "created_at": "2026-07-14T14:13:13-04:00",
-      "legacy_named": false,
+    "zoe": {
+      "display_name": "Zoe",
+      "persistent_name": "Zoe",
+      "role": "Personas and Secrets Engineer",
+      "universe": "cli-cast",
       "status": "active",
-      "display_name": "Miller",
-      "updated_at": "2026-07-14T14:13:13-04:00"
+      "created_at": "2026-12-30T22:57:32.255Z",
+      "updated_at": "2026-12-30T22:57:32.255Z"
     },
-    "amos": {
-      "persistent_name": "Amos",
-      "role": "MSBuild / NuGet Developer",
-      "universe": "the-expanse",
-      "created_at": "2026-07-14T14:13:13-04:00",
-      "legacy_named": false,
+    "wash": {
+      "display_name": "Wash",
+      "persistent_name": "Wash",
+      "role": "Shells and OS Setup Engineer",
+      "universe": "cli-cast",
       "status": "active",
-      "display_name": "Amos",
-      "updated_at": "2026-07-14T14:13:13-04:00"
+      "created_at": "2026-12-30T22:57:32.574Z",
+      "updated_at": "2026-12-30T22:57:32.574Z"
     },
-    "alex": {
-      "persistent_name": "Alex",
-      "role": "PowerShell Specialist",
-      "universe": "the-expanse",
-      "created_at": "2026-07-14T14:13:13-04:00",
-      "legacy_named": false,
+    "river": {
+      "display_name": "River",
+      "persistent_name": "River",
+      "role": "Agent Tooling Engineer",
+      "universe": "cli-cast",
       "status": "active",
-      "display_name": "Alex",
-      "updated_at": "2026-07-14T14:13:13-04:00"
-    },
-    "bobbie": {
-      "persistent_name": "Bobbie",
-      "role": "Git / GitHub Specialist",
-      "universe": "the-expanse",
-      "created_at": "2026-07-14T14:13:13-04:00",
-      "legacy_named": false,
-      "status": "active",
-      "display_name": "Bobbie",
-      "updated_at": "2026-07-14T14:13:13-04:00"
-    },
-    "drummer": {
-      "persistent_name": "Drummer",
-      "role": "Azure DevOps Specialist",
-      "universe": "the-expanse",
-      "created_at": "2026-07-14T14:13:13-04:00",
-      "legacy_named": false,
-      "status": "active",
-      "display_name": "Drummer",
-      "updated_at": "2026-07-14T14:13:13-04:00"
-    },
-    "avasarala": {
-      "persistent_name": "Avasarala",
-      "role": "Project Manager",
-      "universe": "the-expanse",
-      "created_at": "2026-07-15T13:38:56-04:00",
-      "legacy_named": false,
-      "status": "active",
-      "display_name": "Avasarala",
-      "updated_at": "2026-07-15T13:38:56-04:00"
-    },
-    "fred": {
-      "persistent_name": "Fred",
-      "role": "Technical Planner",
-      "universe": "the-expanse",
-      "created_at": "2026-07-15T13:38:56-04:00",
-      "legacy_named": false,
-      "status": "active",
-      "display_name": "Fred",
-      "updated_at": "2026-07-15T13:38:56-04:00"
-    },
-    "elvi": {
-      "persistent_name": "Elvi",
-      "role": "Technical Researcher",
-      "universe": "the-expanse",
-      "created_at": "2026-07-15T13:38:56-04:00",
-      "legacy_named": false,
-      "status": "active",
-      "display_name": "Elvi",
-      "updated_at": "2026-07-15T13:38:56-04:00"
-    },
-    "sakai": {
-      "persistent_name": "Sakai",
-      "role": "Graph Database Engineer",
-      "universe": "the-expanse",
-      "created_at": "2026-07-15T14:46:54-04:00",
-      "legacy_named": false,
-      "status": "active",
-      "display_name": "Sakai",
-      "updated_at": "2026-07-15T14:46:54-04:00"
-    },
-    "ashford": {
-      "persistent_name": "Ashford",
-      "role": "SQL & Cosmos DBA",
-      "universe": "the-expanse",
-      "created_at": "2026-07-16T15:11:18-04:00",
-      "legacy_named": false,
-      "status": "active",
-      "display_name": "Ashford",
-      "updated_at": "2026-07-16T15:11:18-04:00"
+      "created_at": "2026-12-30T22:57:32.860Z",
+      "updated_at": "2026-12-30T22:57:32.860Z"
     }
   },
-  "transaction_id": "a78685e9-3743-46e2-a6e5-99efa9a2d72d"
+  "transaction_id": "0355d895-d981-4e34-b7ab-e907a36d30bc"
 }
