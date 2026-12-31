@@ -636,6 +636,20 @@ setup/setup-macos.sh   # macOS
 setup\setup.ps1        # Windows
 ```
 
+**Clean up old branches** — deletes local branches of `~/dotfiles` whose work
+is already merged, squash merges included. It saves them under
+`.git/branch-backups` first and never touches a branch checked out in a
+worktree:
+
+```sh
+mise run dotfiles:clean-branches -WhatIf            # only list them
+mise run dotfiles:clean-branches                    # delete the merged ones
+mise run dotfiles:clean-branches -IncludeUnmerged   # delete the rest too
+```
+
+Branches made before 2026-12-30 still carry the history that was rewritten
+that day, so delete them and never push them.
+
 **Check for drift** without changing anything:
 
 ```sh
